@@ -71,6 +71,19 @@ and proves in `uniform_iff_bias` that the conjecture holds exactly when all seve
 
 The [Wolfram Rule 30 Prizes](https://www.rule30prize.org/) ask about a single nonzero cell evolving over time. Here we study a distribution over random initial rows at each fixed depth. We make no priority claim.
 
+### What does the left-permutive bijection prove?
+
+For fixed center and right neighbors, Rule 30 maps the left bit bijectively to the output. The same fact propagates through a light cone. Toggling the input at $x-t$ flips the output at position $x$ and time $t$. This is the standard leftmost-input property, proved for left-permutive elementary rules in [Chan-López and Martín-Ruiz, Proposition 4](https://arxiv.org/pdf/2604.00165v3#page=13). The repo proves the Rule 30 case in [`step30_left_flip`](LeanGCT/Rule30.lean).
+
+[LeftPermutive.lean](LeanGCT/LeftPermutive.lean) formalizes the [distinct-endpoint argument](https://math.orchardai.ai/uploads/?id=1884371058283150). Fix every initial bit except the distinct positions $x_i-t_i$. The outputs at the specified observations form a permutation of the possible input words. Two different words must give different observations at their rightmost differing endpoint. This is a known argument and we claim no priority.
+
+| Experiment | Left endpoints | Consequence |
+|---|---|---|
+| Center at times 1 through $t$, with the initial center and right side fixed | $-1,\ldots,-t$ | Each center history occurs exactly once as the left inputs vary. |
+| Four corners at time $t$ on the same background | The same $-t$ in all four runs | Flipping this bit complements all four outputs. Their three-bit pair code stays the same. |
+
+Each corner individually gives a permutation of histories. The four permutations act on the **same** input word. The bijection does not give independence across those four evaluations. For a counterexample to that inference, Rule 240 copies its left neighbor. It has the same center-history bijection, yet all four outputs coincide at every positive depth. Lean checks `copy_collision_one`, which gives shared collision probability 1 for that rule. This counterexample concerns the inference from permutivity alone. The Rule 30 conjecture remains open here.
+
 ### How much can the far right change a correlation?
 
 [RightTail.lean](LeanGCT/RightTail.lean) proves an exponential bound on the effect of replacing the **last** $d=\lfloor t/5\rfloor$ **bits** of the $2t+1$ initial cells. This is one fifth of the right half. The replacement may depend on the entire random row. Use the same replacement in all four evaluations. Write $b'_m(t)$ for the resulting bias.
@@ -143,6 +156,24 @@ The right-tail argument also applies inside this conditional average. By `left_t
 | 17 | 0.128995 | 0.092112 | 0.502014 |
 
 The collision probability rises from 15 to 16, and the largest whole-left bound rises from 16 to 17. Neither sequence decreases at every step. The [enumerator and cross-check](experiments/rule30/#shared-right-collisions) run outside Lean.
+
+### How much does sharing the right half cost?
+
+[SharedDecay.lean](LeanGCT/SharedDecay.lean) proves the exact identity
+
+$$
+8(H_t-C_t)=\sum_{m\ne 0}\operatorname{Var}_r(u_m(r)).
+$$
+
+In particular $1/8\le C_t\le H_t$. At depth 17 the independent collision probability is 0.127924. Sharing the right half adds 0.001071, giving 0.128995. Both contributions above 1/8 must vanish for the desired limit.
+
+**A conditional route to convergence.** Write $D_t=H_t-1/8$. If there are a starting depth $N$ and a fixed $0\le q<1$ with $D_{t+2}\le q D_t$ for every $t\ge N$, then Lean proves
+
+$$
+0\le D_{N+n}\le (7/8)q^{\lfloor n/2\rfloor}.
+$$
+
+The theorem `shared_limit_of_two_step` takes this two-step inequality as a hypothesis. **We have not proved the inequality for all depths.** The [exact check](experiments/rule30/verify_energy.py) covers starting depths 1 through 15. The largest observed ratio is about 0.928420 from depth 15 to 17. Finite checks cannot establish a uniform contraction.
 
 ## Explore generation 12
 
@@ -260,7 +291,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 4,394 jobs. The audit checked 194 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,398 jobs. The audit checked 215 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 

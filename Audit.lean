@@ -48,3 +48,10 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.PairLaw.left_decay_iff_shared
 #print axioms LeanGCT.Circuit.PairLaw.left_tail_bound
 #print axioms LeanGCT.Circuit.PairLaw.left_decay_iff_edited
+#print axioms LeanGCT.Circuit.PairLaw.observations_bijective
+#print axioms LeanGCT.Circuit.PairLaw.center_history_bijective
+#print axioms LeanGCT.Circuit.PairLaw.outcome_toggle_left
+#print axioms LeanGCT.Circuit.PairLaw.copy_history_bijective
+#print axioms LeanGCT.Circuit.PairLaw.copy_collision_one
+#print axioms LeanGCT.Circuit.PairLaw.shared_increment
+#print axioms LeanGCT.Circuit.PairLaw.shared_limit_of_two_step

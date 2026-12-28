@@ -6,3 +6,5 @@ public import LeanGCT.PairLaw
 public import LeanGCT.RightTail
 public import LeanGCT.LeftCancellation
 public import LeanGCT.LeftEnergy
+public import LeanGCT.LeftPermutive
+public import LeanGCT.SharedDecay
