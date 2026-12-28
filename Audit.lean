@@ -63,3 +63,7 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.PairLaw.collision_edit_bound
 #print axioms LeanGCT.Circuit.PairLaw.two_step_of_fixed_edge
 #print axioms LeanGCT.Circuit.PairLaw.shared_limit_of_fixed_edge
+#print axioms LeanGCT.Circuit.PairLaw.edge_average
+#print axioms LeanGCT.Circuit.PairLaw.shared_exact
+#print axioms LeanGCT.Circuit.PairLaw.averaged_contraction
+#print axioms LeanGCT.Circuit.PairLaw.averaged_three_five

@@ -71,6 +71,20 @@ and proves in `uniform_iff_bias` that the conjecture holds exactly when all seve
 
 The [Wolfram Rule 30 Prizes](https://www.rule30prize.org/) ask about a single nonzero cell evolving over time. Here we study a distribution over random initial rows at each fixed depth. We make no priority claim.
 
+### What overlaps with existing Lean work?
+
+The [Wolfram Institute Rule30PrizeKit](https://github.com/WolframInstitute/Rule30PrizeKit/tree/d21a0ec7e678d5018ce13e6acfb89831801dac7b) already covers several ingredients. These links pin the revision reviewed. We claim no priority for the ingredients or the collision question.
+
+| Topic | Existing Lean result | How this project uses it |
+|---|---|---|
+| Left permutivity | [Column realization](https://github.com/WolframInstitute/Rule30PrizeKit/blob/d21a0ec7e678d5018ce13e6acfb89831801dac7b/lean/Ruliology/CellularAutomata/Rule30Realization.lean#L187) and [fixed-right temporal equilibration](https://github.com/WolframInstitute/Rule30PrizeKit/blob/d21a0ec7e678d5018ce13e6acfb89831801dac7b/lean/Ruliology/CellularAutomata/Rule30BiasContraction.lean#L2511) | We give a finite distinct-endpoint proof and explain why four corners with a common left endpoint are different. |
+| Western mixed derivatives | [Binomial stencil law](https://github.com/WolframInstitute/Rule30PrizeKit/blob/d21a0ec7e678d5018ce13e6acfb89831801dac7b/lean/Ruliology/CellularAutomata/Rule30ConeWesternInfluence.lean#L454) | Our `mixed_left` is the case $k=1$. We use cancellation across corner evaluations. |
+| Eastern influence | [OR of the final two bits and exact individual influences](https://github.com/WolframInstitute/Rule30PrizeKit/blob/d21a0ec7e678d5018ce13e6acfb89831801dac7b/lean/Ruliology/CellularAutomata/Rule30ConeNoiseStability.lean#L963) | We transfer the OR identity to shared-background collisions. A bound for arbitrary edits to a growing suffix has a different quantifier. |
+| Walsh analysis | [Walsh inversion and energy conservation](https://github.com/WolframInstitute/Rule30PrizeKit/blob/d21a0ec7e678d5018ce13e6acfb89831801dac7b/lean/Ruliology/CellularAutomata/Rule30WalshFourier.lean) | We use the standard transform on the three-bit code for complementary shapes. |
+| Bias contraction | [Strict contraction for biased Bernoulli inputs](https://github.com/WolframInstitute/Rule30PrizeKit/blob/d21a0ec7e678d5018ce13e6acfb89831801dac7b/lean/Ruliology/CellularAutomata/Rule30BiasContraction.lean#L1390) | The kit compares output bias with input bias. Our proposed two-step inequality compares the excess collision probabilities at two depths under fair inputs. |
+
+The research question here concerns **two evaluations with independent left halves and a shared right half**, each evaluation using all four axis settings. Neither the single-output bias theorem nor a bijection for one center trace gives a joint law for this sampling scheme. The two-step estimate for arbitrarily large depths is unresolved in this project.
+
 ### What does the left-permutive bijection prove?
 
 For fixed center and right neighbors, Rule 30 maps the left bit bijectively to the output. The same fact propagates through a light cone. Toggling the input at $x-t$ flips the output at position $x$ and time $t$. This is the standard leftmost-input property, proved for left-permutive elementary rules in [Chan-López and Martín-Ruiz, Proposition 4](https://arxiv.org/pdf/2604.00165v3#page=13). The repo proves the Rule 30 case in [`step30_left_flip`](LeanGCT/Rule30.lean).
@@ -199,6 +213,21 @@ Let $F_t$ be the collision probability at depth $t+2$ with just the two newly ex
 
 **Evidence beyond exact enumeration.** Through depth 17 the largest exact fixed-edge ratio was 0.9284304 rounded upward. A separate [Monte Carlo run](experiments/rule30/two_step_sample.csv) estimated the original ratios $D_{t+2}/D_t$ for starting depths 16–40. The point estimates ranged from 0.8572 to 0.9296. The [sampling method](experiments/rule30/#two-step-tests) has uncertainty, and no tested range establishes the eventual bound.
 
+### What is proved after averaging over right backgrounds?
+
+At depths 3 and 5, the direction of change depends on which right backgrounds we use.
+
+| Shared right background | Depth 3 | Depth 5 |
+|---|---:|---:|
+| All zeros | $1/4$ | $21/64$ |
+| Uniform over all backgrounds | $1/4$ | $113/512$ |
+
+[AveragedCheck.lean](LeanGCT/AveragedCheck.lean) proves the counting formula for every depth $n+1$. For each of the $2^n$ right words, count how many of the $2^n$ left words produce each complementary pair. Squaring each count gives the number of ordered left-word pairs that agree in that bin. Sum over bins and right words and divide by $2^{3n}$. The outermost left bit only complements the table, so it can be omitted.
+
+Lean's kernel verifies the first five numerators as 1, 6, 16, 132 and 904. For $D_t=H_t-1/8$, this gives $D_{t+2}\le (49/64)D_t$ for $t=1,2,3$, with equality at $t=3$. **This is a finite check.** The eventual contraction question remains open here.
+
+[EdgeAverage.lean](LeanGCT/EdgeAverage.lean) also proves $4H_{t+2}=F_t+3A_t$ for every $t\ge 1$. Here $A_t$ sets the two new right bits to 11. Their OR is the only information that enters the output, so 01, 10 and 11 contribute identically. Both runs use the same two bits.
+
 ## Explore generation 12
 
 [Open the 25-cell viewer](https://keithadler.github.io/lean-gct/?generation=12). The full multilinear polynomial has **26,942,695 nonzero terms**. The viewer computes only the two-variable slice you select.
@@ -315,7 +344,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 4,400 jobs. The audit checked 259 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,404 jobs. The audit checked 291 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 

@@ -9,3 +9,5 @@ public import LeanGCT.LeftEnergy
 public import LeanGCT.LeftPermutive
 public import LeanGCT.SharedDecay
 public import LeanGCT.TwoUpdates
+public import LeanGCT.EdgeAverage
+public import LeanGCT.AveragedCheck
