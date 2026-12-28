@@ -67,3 +67,10 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.PairLaw.shared_exact
 #print axioms LeanGCT.Circuit.PairLaw.averaged_contraction
 #print axioms LeanGCT.Circuit.PairLaw.averaged_three_five
+#print axioms LeanGCT.Circuit.Timing.waves_agree
+#print axioms LeanGCT.Circuit.Timing.cycle_settled
+#print axioms LeanGCT.Circuit.Timing.run_period
+#print axioms LeanGCT.Circuit.Timing.ring_never_settles
+#print axioms LeanGCT.Circuit.Timing.hardware30_correct
+#print axioms LeanGCT.Circuit.Timing.glitch30_iff
+#print axioms LeanGCT.Circuit.Timing.glitchWindow_count

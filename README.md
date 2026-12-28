@@ -6,6 +6,42 @@
 
 [![Generation 100 with a Boolean initial row, two continuous axes and an XOR surface](docs/Generation100.png)](https://keithadler.github.io/lean-gct/?generation=100)
 
+## Watch real circuits over time
+
+**[Open the 3D circuits](https://keithadler.github.io/lean-gct/circuits.html)**
+
+[![Nine circuits drawn as 3D schematics, each wire trailing its past behind it](docs/Circuits.png)](https://keithadler.github.io/lean-gct/circuits.html)
+
+Each circuit runs one gate delay at a time. The front plane is the circuit now. Behind each gate is a trail of its past: thick where the wire was 1, thin where it was 0, and orange where it glitched. Flip any input bit, select a gate to trace what feeds it, or load your own netlist in the ISCAS `.bench` format. The page saves pictures and videos.
+
+The nine built-in circuits include the published benchmarks [s27 and c17](https://github.com/ispras/hdl-benchmarks), an adder, a multiplier, a flip-flop made of six NAND gates, and Rule 30 as clocked hardware.
+
+**What Lean proves.** [Timing.lean](LeanGCT/Timing.lean) models netlists in which every gate takes one unit of time.
+
+| Theorem | Statement |
+|---|---|
+| `cycle_settled` | If the delay after a clock edge covers the longest path, every wire has settled. |
+| `run_period` | Any two clock periods that are long enough give the same results, whatever glitches occurred. |
+| `hardware30_correct` | On the infinite line, the Rule 30 circuit holds generation $k$ after $k$ clock cycles. |
+| `glitch30_iff`, `glitchWindow_count` | A Rule 30 cell glitches exactly when two specific signals both change. This happens for 6 of the 32 settings of the five nearby registers. |
+| `ring_never_settles` | Five inverters in a loop have no stable state. |
+
+**What is tested, not proved.** The browser simulator is JavaScript, and Lean does not verify its code. `check.sh` replays its traces using the Lean definitions from the theorems. The nine circuits and 600 random ones, including loops, agree on every wire at every tick. The random circuits cover every gate type with every input combination for up to four inputs.
+
+**What the timing study found.** The [study](experiments/timing/study.mjs) tries every change from one input setting to another.
+
+| Circuit | Input changes | Longest path | Average settling time | Input changes with a glitch | Switching beyond what was needed |
+|---|---:|---:|---:|---:|---:|
+| c17 | 1,024 | 3 | 1.73 | 12.1% | 12.3% |
+| 4-bit adder | 65,536 | 7 | 3.68 | 47.4% | 24.0% |
+| 4 × 4 multiplier | 65,536 | 17 | 8.60 | 70.1% | 48.4% |
+
+Times are in gate delays. Some input change reaches the longest path in all three circuits. Glitches in array multipliers are well known, and these numbers apply only to these netlists with equal gate delays and no wire delay. Real chips differ. We make no priority claim.
+
+**Related work.** Time as a third axis is not new. A [microfluidic chip simulator](https://microfluidics.cs.ucr.edu/dmfb_static_simulator/visualization) stacks scheduled operations upward in time, and a [survey of quantum circuit visualizations](https://arxiv.org/abs/2607.24042) covers related designs. Settling within the longest path is standard digital design. A brief search of the web and GitHub in December 2026 found no earlier statement of the Rule 30 glitch condition and no logic simulator that draws each wire's past behind a 3D schematic. That search was not exhaustive.
+
+Run `node experiments/timing/study.mjs` to repeat the study and `node scripts/video.mjs media` to render the videos. The videos need Chrome and ffmpeg.
+
 ## Two continuous inputs, up to 10,000 generations
 
 [Try generation 100](https://keithadler.github.io/lean-gct/?generation=100) · [Try generation 1,000](https://keithadler.github.io/lean-gct/?generation=1000) · [Try generation 10,000](https://keithadler.github.io/lean-gct/?generation=10000)

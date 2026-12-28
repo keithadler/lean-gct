@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-if grep -nE '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide)([^[:alnum:]_]|$)' Studio.lean scripts/Generations.lean LeanGCT.lean LeanGCT/*.lean Audit.lean; then
+if grep -nE '(^|[^[:alnum:]_])(sorry|admit|axiom|native_decide)([^[:alnum:]_]|$)' Studio.lean scripts/Generations.lean scripts/Waves.lean LeanGCT.lean LeanGCT/*.lean Audit.lean; then
   echo 'Unexpected proof placeholder or trust extension' >&2
   exit 1
 fi
@@ -9,3 +9,13 @@ lake env lean Audit.lean
 lake env lean "$PWD/Studio.lean"
 actual=$(lake env lean --run scripts/Generations.lean)
 printf '%s\n' "$actual" | cmp - widget/Rule30.json
+
+# Replay the browser's gate-delay traces with the definitions used in the proofs.
+if command -v node >/dev/null; then
+  cases=$(mktemp)
+  trap 'rm -f "$cases"' EXIT
+  node scripts/machine-test.mjs "$cases"
+  lake env lean --run scripts/Waves.lean "$cases"
+else
+  echo 'Node.js not found: skipped the browser trace comparison' >&2
+fi

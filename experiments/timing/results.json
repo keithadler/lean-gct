@@ -1,0 +1,74 @@
+{
+ "c17": {
+  "transitions": 1024,
+  "depth": 3,
+  "worstSettle": 3,
+  "meanSettle": 1.73046875,
+  "settleCounts": [
+   282,
+   0,
+   454,
+   288
+  ],
+  "gateSwitches": 3120,
+  "neededSwitches": 2736,
+  "wastedFraction": 0.12307692307692308,
+  "withGlitch": 0.12109375
+ },
+ "adder": {
+  "transitions": 65536,
+  "depth": 7,
+  "worstSettle": 7,
+  "meanSettle": 3.681884765625,
+  "settleCounts": [
+   1512,
+   1296,
+   15000,
+   14064,
+   14848,
+   7552,
+   8192,
+   3072
+  ],
+  "gateSwitches": 631808,
+  "neededSwitches": 480000,
+  "wastedFraction": 0.24027552674230146,
+  "withGlitch": 0.4736328125
+ },
+ "multiplier": {
+  "transitions": 65536,
+  "depth": 17,
+  "worstSettle": 17,
+  "meanSettle": 8.59716796875,
+  "settleCounts": [
+   1216,
+   0,
+   116,
+   1447,
+   2231,
+   3663,
+   4807,
+   14004,
+   5604,
+   7264,
+   6140,
+   6764,
+   5690,
+   3658,
+   1652,
+   768,
+   456,
+   56
+  ],
+  "gateSwitches": 2861344,
+  "neededSwitches": 1477356,
+  "wastedFraction": 0.48368459017860144,
+  "withGlitch": 0.70135498046875
+ },
+ "rule30": {
+  "rows": 32,
+  "leftChanges": 16,
+  "orChanges": 12,
+  "glitches": 6
+ }
+}

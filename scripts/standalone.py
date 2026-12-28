@@ -13,3 +13,8 @@ html = """<!doctype html>
 """ + js + "const gen = new URLSearchParams(location.search).get('generation');\nmount(document.getElementById('widget'),/^[1-9][0-9]*$/.test(gen)&&Number(gen)>=6&&Number(gen)<=10000?'Rule30('+gen+')':/^[2-5]$/.test(gen)?generations[Number(gen)-1].source:undefined);\n</script>\n"
 for path in ("Circuit.html", "docs/index.html"):
     (root / path).write_text(html, encoding="utf-8")
+
+# The circuits-over-time page has its own engine and shares nothing with the widget above.
+page = (root / "widget/Machine.html").read_text(encoding="utf-8")
+engine = (root / "widget/Machine.js").read_text(encoding="utf-8")
+(root / "docs/circuits.html").write_text(page.replace("/*MACHINE*/", engine), encoding="utf-8")
