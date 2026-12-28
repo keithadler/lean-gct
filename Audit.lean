@@ -35,3 +35,5 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.iterate30_gate
 #print axioms LeanGCT.Circuit.iterate30_multilinear
 #print axioms LeanGCT.Circuit.centerTable_counts
+#print axioms LeanGCT.Circuit.PairLaw.uniform_iff_collision
+#print axioms LeanGCT.Circuit.PairLaw.uniform_iff_bias

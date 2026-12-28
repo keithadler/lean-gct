@@ -11,3 +11,7 @@ At each generation t we draw new fair binary rows of width 2t+1 with seed 300000
 For each pair we overwrite the two bits and run Rule 30 to the center for each of 00, 10, 01, 11. The outputs in this order are the low to high bits of the shape index in counts.csv. The four outputs determine a unique bilinear surface. Rotations, reflections and complements are counted separately when their truth tables differ. Import the truth column as text to preserve leading zeros.
 
 The simulation compares selected packed runs with a scalar implementation through t=1000. validate.py checks totals and allowed edge shapes and exhaustively checks the right edge sensitivity formula through t=10. Report intervals are pointwise Wilson intervals. The simulation and the edge calculation have not been verified in Lean.
+
+## Exact small depths
+
+Run `python3 exact.py` with Python 3.10 or newer to enumerate every background through generation 12. Each output row gives the exact collision probability and seven signed biases as rational numbers. Mask bits 1, 2 and 4 select the differences of corners 10, 01 and 11 from 00 respectively. The script checks the sum of squares against independently counted complementary pairs and verifies that the collision probability rises between generations 4 and 5.

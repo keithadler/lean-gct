@@ -57,7 +57,17 @@ $$
 C_t-\frac18=\sum_{i=1}^8\left(q_i(t)-\frac18\right)^2.
 $$
 
-This follows by expanding the squares and using $C_t=\sum_i q_i(t)^2$. Proving that this excess tends to zero would settle the conjecture. The simulations do not establish that limit. The collision identity is given here on paper.
+This follows by expanding the squares and using $C_t=\sum_i q_i(t)^2$. Proving that this excess tends to zero would settle the conjecture. The simulations do not establish that limit. [PairLaw.lean](LeanGCT/PairLaw.lean) checks the identity and both directions of the limit equivalence (`uniform_iff_collision`). It defines the exact distribution on all initial rows of length $2t+1$ and counts collisions of two independent draws, including repeats.
+
+**Seven correlations.** Label the four outputs $A,B,C,D$ in input order $00,10,01,11$. The three differences $(A\oplus B,A\oplus C,A\oplus D)$ label the complementary pair. For each nonempty subset of these differences, take its XOR and define its bias as the probability of zero minus the probability of one. Six biases compare two outputs. The seventh measures the parity of all four. Lean checks the identity
+
+$$
+\sum_{m\ne 0} b_m(t)^2 = 8(C_t-1/8)
+$$
+
+and proves in `uniform_iff_bias` that the conjecture holds exactly when all seven biases tend to zero. Establishing their decay from the Rule 30 update is the unresolved step.
+
+**A failed approach.** The collision probability can increase. [Exhaustive enumeration](experiments/rule30/exact.py) gives $77/512$ at depth 4 and $679/4096$ at depth 5. These finite values come from Python, outside the Lean audit. They rule out an argument based on monotone decrease from the first generation.
 
 The [Wolfram Rule 30 Prizes](https://www.rule30prize.org/) ask about a single nonzero cell evolving over time. Here we study a distribution over random initial rows at each fixed depth. We make no priority claim.
 
@@ -177,7 +187,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 3,858 jobs. The audit checked 109 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,300 jobs. The audit checked 128 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 
