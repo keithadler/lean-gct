@@ -93,6 +93,31 @@ If only the right neighbor is sensitive, it can affect the update only when the 
 
 **What this proves about the limit.** By `bias_tail_decay`, the difference above tends to zero. By `uniform_iff_trimmed`, it suffices to prove that the seven biases tend to zero with those last bits fixed to zero. That step is still open here. A small change in a correlation does not imply that the correlation itself is small.
 
+### Which left inputs cancel?
+
+[LeftCancellation.lean](LeanGCT/LeftCancellation.lean) studies the signs whose average gives each bias. At any depth $t\ge 3$, hold all background bits fixed except positions $1-t$ and $2-t$, the second and third cells from the left. For each mask, the four assignments give **four identical signs or two of each sign**. A three-to-one split is impossible.
+
+The reason comes from Rule 30 itself. For a single output, XORing the four values obtained by varying those two bits gives the parity of $t$ (`mixed_left`). The left term in the update carries the previous XOR forward and the OR term flips it once per step. Comparing corners cancels this row-independent parity. Thus a balanced block contributes exactly zero to the bias (`bias_cancel`).
+
+Write $S_m(t)$ for the fraction of blocks with four identical signs. Counting those blocks has a provable limitation. Two changes of a three-bit code always share a nonzero orthogonal mask. At every depth, some mask therefore has $S_m(t)\ge 1/7$ (`survivor_obstruction`). The mask may vary with depth. This puts a floor on the counting bound alone. Positive and negative blocks can still cancel.
+
+A stronger bound $L_m(t)$ averages the signs over all $t$ left inputs for each fixed right side, then averages the absolute values of those means. Lean proves
+
+$$
+|b_m(t)| \le L_m(t) \le S_m(t).
+$$
+
+[Exact enumeration](experiments/rule30/cancellation.py) gives these maxima over the seven masks, rounded to five decimal places. The numerical values are computed in Python.
+
+| Depth | Maximum absolute bias | Whole left bound | Two-bit bound |
+|---:|---:|---:|---:|
+| 7 | 0.21289 | 0.22461 | 0.40039 |
+| 8 | 0.20801 | 0.26953 | 0.42676 |
+| 10 | 0.16418 | 0.16583 | 0.39133 |
+| 12 | 0.11956 | 0.12139 | 0.39429 |
+
+By `uniform_of_left_decay`, proving that all seven whole-left averages of absolute values tend to zero would settle the conjecture. This sufficient condition remains unproved. The increase at depth 8 rules out monotone decrease from the start.
+
 ## Explore generation 12
 
 [Open the 25-cell viewer](https://keithadler.github.io/lean-gct/?generation=12). The full multilinear polynomial has **26,942,695 nonzero terms**. The viewer computes only the two-variable slice you select.
@@ -209,7 +234,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 4,390 jobs. The audit checked 151 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,392 jobs. The audit checked 176 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 

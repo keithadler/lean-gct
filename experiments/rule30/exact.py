@@ -2,7 +2,7 @@
 from fractions import Fraction
 
 
-def stats(t, *, trim=False):
+def differences(t, *, trim=False):
     n = 1 << (2*t - 1)
     ones = (1 << n) - 1
     # Bit b of column i is bit i of the background number b.
@@ -27,6 +27,12 @@ def stats(t, *, trim=False):
 
     base = corner(0, 0)
     diffs = [base ^ corner(x, y) for x, y in [(ones, 0), (0, ones), (ones, ones)]]
+    return n, diffs
+
+
+def stats(t, *, trim=False):
+    n, diffs = differences(t, trim=trim)
+    ones = (1 << n) - 1
     counts = []
     biases = []
     for k in range(8):

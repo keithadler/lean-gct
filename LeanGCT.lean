@@ -4,3 +4,4 @@ public import LeanGCT.Orbit
 public import LeanGCT.Rule30
 public import LeanGCT.PairLaw
 public import LeanGCT.RightTail
+public import LeanGCT.LeftCancellation

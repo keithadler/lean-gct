@@ -40,3 +40,8 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.PairLaw.bias_tail_bound
 #print axioms LeanGCT.Circuit.PairLaw.bias_tail_decay
 #print axioms LeanGCT.Circuit.PairLaw.uniform_iff_trimmed
+#print axioms LeanGCT.Circuit.PairLaw.mixed_left
+#print axioms LeanGCT.Circuit.PairLaw.bias_cancel
+#print axioms LeanGCT.Circuit.PairLaw.survivor_obstruction
+#print axioms LeanGCT.Circuit.PairLaw.left_le_survivors
+#print axioms LeanGCT.Circuit.PairLaw.uniform_of_left_decay
