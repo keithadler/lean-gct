@@ -1,12 +1,14 @@
-"""Package the same widget for offline use, without the React adapter."""
+"""Package the same widget for GitHub Pages and offline use, without the React adapter."""
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 js = (root / "widget/Circuit.js").read_text().split("export default function")[0]
 js = js.replace("import * as React from 'react';", "")
-(root / "Circuit.html").write_text("""<!doctype html>
+html = """<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Circuit → Polynomial · Lean GCT</title>
 <style>body{margin:0;background:#070e18;padding:clamp(6px,2vw,32px)}#widget{max-width:1200px;margin:auto}</style>
 <div id="widget"></div><script>
-""" + js + "mount(document.getElementById('widget'));\n</script>\n")
+""" + js + "mount(document.getElementById('widget'));\n</script>\n"
+for path in ("Circuit.html", "docs/index.html"):
+    (root / path).write_text(html, encoding="utf-8")

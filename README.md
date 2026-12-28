@@ -2,13 +2,15 @@
 
 **Turn a Boolean circuit into a polynomial you can rotate.** Then see how the geometry of a polynomial can prove a lower bound on the size of a determinant.
 
-[Download the interactive widget](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
+**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
-![The Rule 30 circuit and its cubic polynomial beside a rotatable slice with the left cell fixed at zero](docs/Rule30.png)
+[![The Rule 30 circuit and its cubic polynomial beside a rotatable slice with the left cell fixed at zero](docs/Rule30.png)](https://keithadler.github.io/lean-gct/)
 
 ## Try Rule 30
 
-Download **Circuit.html** above and open it locally in a modern browser. Everything runs offline. In [Lean Studio](https://github.com/keithadler/leanstudio), build the project, open [Studio.lean](Studio.lean), select **Infoview** and put the cursor on the last `#widget` line.
+[Open the explorer in your browser](https://keithadler.github.io/lean-gct/) and drag the surface to rotate it. No download or sign-in required. For offline use, download **Circuit.html** above.
+
+In [Lean Studio](https://github.com/keithadler/leanstudio), build the project, open [Studio.lean](Studio.lean), select **Infoview** and put the cursor on the last `#widget` line.
 
 Rule 30 decides the next state of a cell using its left, center and right neighbors. Its entire update rule is `l XOR (c OR r)`. Replace OR with $a+b-ab$ and XOR with $a+b-2ab$ to get
 
@@ -21,7 +23,7 @@ $$P(l,c,r) = l+c+r-cr-2lc-2lr+2lcr.$$
 
 The editor accepts up to eight single-letter inputs, 0, 1, parentheses and the gates NOT, AND, XOR and OR. Select any two axes and use the other sliders to take a slice. Very large expansions are limited to keep the interface responsive.
 
-[The Lean circuit model](LeanGCT/Circuit.lean) proves that gate translation preserves every Boolean evaluation. It also proves the Rule 30 polynomial identity and all eight outputs. The JavaScript parser, numerical plot and renderer are tested separately. To test the polynomial engine, run `node scripts/test.mjs`. To regenerate the offline page from [the widget source](widget/Circuit.js), run `python3 scripts/standalone.py`.
+[The Lean circuit model](LeanGCT/Circuit.lean) proves that gate translation preserves every Boolean evaluation. It also proves the Rule 30 polynomial identity and all eight outputs. The JavaScript parser, numerical plot and renderer are tested separately. To test the polynomial engine, run `node scripts/test.mjs`. To regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js), run `python3 scripts/standalone.py`.
 
 ## How small can a determinant be?
 
