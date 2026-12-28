@@ -24,3 +24,6 @@ open LeanGCT
 #print axioms dc_bound
 #print axioms glAction
 #print axioms closure_of_orbit
+#print axioms LeanGCT.Circuit.correct
+#print axioms LeanGCT.Circuit.rule30_polynomial
+#print axioms LeanGCT.Circuit.rule30_table

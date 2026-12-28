@@ -1,6 +1,31 @@
 # lean-gct
 
-Lean 4 proofs of the Mignon–Ressayre lower bound and two small permanent identities.
+**Turn a Boolean circuit into a polynomial you can rotate.** Then see how the geometry of a polynomial can prove a lower bound on the size of a determinant.
+
+[Download the interactive widget](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
+
+![The Rule 30 circuit and its cubic polynomial beside a rotatable slice with the left cell fixed at zero](docs/Rule30.png)
+
+## Try Rule 30
+
+Download **Circuit.html** above and open it locally in a modern browser. Everything runs offline. In [Lean Studio](https://github.com/keithadler/leanstudio), build the project, open [Studio.lean](Studio.lean), select **Infoview** and put the cursor on the last `#widget` line.
+
+Rule 30 decides the next state of a cell using its left, center and right neighbors. Its entire update rule is `l XOR (c OR r)`. Replace OR with $a+b-ab$ and XOR with $a+b-2ab$ to get
+
+$$P(l,c,r) = l+c+r-cr-2lc-2lr+2lcr.$$
+
+1. Drag the surface or press **Spin**. With the left input at zero, the surface is OR.
+2. Move **l** to 0.5. The entire surface becomes a plane at height 0.5. At 1, the surface is the complement of OR.
+3. Select a truth-table row to jump to a Boolean vertex. Reading from 111 through 000 gives **00011110**, or 30 in binary.
+4. Try `x AND x`. Switch **Gate expansion** to **Multilinear** to see why $x^2$ and $x$ agree at Boolean inputs but differ between them.
+
+The editor accepts up to eight single-letter inputs, 0, 1, parentheses and the gates NOT, AND, XOR and OR. Select any two axes and use the other sliders to take a slice. Very large expansions are limited to keep the interface responsive.
+
+[The Lean circuit model](LeanGCT/Circuit.lean) proves that gate translation preserves every Boolean evaluation. It also proves the Rule 30 polynomial identity and all eight outputs. The JavaScript parser, numerical plot and renderer are tested separately. To test the polynomial engine, run `node scripts/test.mjs`. To regenerate the offline page from [the widget source](widget/Circuit.js), run `python3 scripts/standalone.py`.
+
+## How small can a determinant be?
+
+The circuit example shows how logic becomes a polynomial. The second part of this project asks a different question about a particular polynomial, the **permanent**. How small can a matrix of affine forms be if its determinant must equal the permanent exactly?
 
 For every field K of characteristic zero, the permanent of an n × n matrix of independent variables satisfies **dc(permₙ) ≥ ⌈n²/2⌉**. The main theorem has no rank hypotheses.
 
@@ -36,7 +61,7 @@ All polynomial identities use Mathlib's `MvPolynomial`, `Matrix.permanent` and `
 
 ## Reproduce the check
 
-With Git and [Elan](https://github.com/leanprover/elan) installed and access to this repository, run
+With Git and [Elan](https://github.com/leanprover/elan) installed, run
 
 ```sh
 git clone https://github.com/keithadler/lean-gct.git
@@ -50,12 +75,12 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 ## Check record
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
-- Local rebuild with project build artifacts removed and the pinned dependency cache retained.
-- Passed `./check.sh` on 2026-12-27. Lake completed 3,850 jobs. The audit checked 51 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget.
+- Passed `./check.sh` on 2026-12-27. Lake completed 3,854 jobs. The audit checked 88 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 
-The mathematical argument is due to Thierry Mignon and Nicolas Ressayre, *A quadratic bound for the determinant and permanent problem* (2004).
+The determinant lower bound is due to Thierry Mignon and Nicolas Ressayre, *A quadratic bound for the determinant and permanent problem* (2004).
 
 [futurepaul/bitcoinmath](https://github.com/futurepaul/bitcoinmath/tree/bff9a597cc478e9d46c00308589cad66adbd699d/packages/algebraic-rigidity-and-ips/AlgebraicRigidityIPS) supplies the Apache-2.0 determinant-side proof. This project extracts definitions and proofs from `Statements/DeterminantsAndIPS.lean` and `DeterminantsAndIPS.lean`, adjusts imports and namespaces, and adapts the differentiation argument to the unsigned permanent. See the file headers and [license](LICENSE).
 
