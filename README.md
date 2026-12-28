@@ -118,6 +118,32 @@ $$
 
 By `uniform_of_left_decay`, proving that all seven whole-left averages of absolute values tend to zero would settle the conjecture. This sufficient condition remains unproved. The increase at depth 8 rules out monotone decrease from the start.
 
+### Does the whole-left bound vanish?
+
+[LeftEnergy.lean](LeanGCT/LeftEnergy.lean) reduces this question to a single probability. Draw **one shared right half** and two independent left halves. Let $H_t$ be the probability that the resulting two shapes agree up to complementation. The earlier $C_t$ uses two independent right halves as well.
+
+For a fixed right side $r$, write $u_m(r)$ for the average parity sign over all left inputs, so $L_m(t)=\mathbb E_r |u_m(r)|$. Theorems `moment_bounds` and `shared_identity` give
+
+$$
+L_m(t)^2 \le \mathbb E_r[u_m(r)^2] \le L_m(t), \qquad
+\sum_{m\ne 0}\mathbb E_r[u_m(r)^2] = 8H_t - 1.
+$$
+
+Thus **all seven whole-left bounds tend to zero if and only if $H_t$ tends to $1/8$** (`left_decay_iff_shared`). This is a criterion. Proving that the excess $8H_t-1$ vanishes still requires an estimate on the Rule 30 dynamics.
+
+The right-tail argument also applies inside this conditional average. By `left_tail_bound`, replacing the last $\lfloor t/5\rfloor$ bits changes each $L_m(t)$ by at most $[8(41/64)^5]^{\lfloor t/5\rfloor}$. In particular the limit question is unchanged if those bits are fixed to zero. The size of the remaining term is still unknown.
+
+[Exhaustive counts](experiments/rule30/energy.csv) extend through depth 17. In the last column we take the largest absolute conditional mean over **all** right halves and masks, instead of averaging over right halves. Values below are rounded.
+
+| Depth | Shared collision probability | Largest whole-left bound | Worst fixed right side |
+|---:|---:|---:|---:|
+| 12 | 0.132558 | 0.121390 | 0.574219 |
+| 15 | 0.129303 | 0.093166 | 0.503662 |
+| 16 | 0.129376 | 0.090053 | 0.519043 |
+| 17 | 0.128995 | 0.092112 | 0.502014 |
+
+The collision probability rises from 15 to 16, and the largest whole-left bound rises from 16 to 17. Neither sequence decreases at every step. The [enumerator and cross-check](experiments/rule30/#shared-right-collisions) run outside Lean.
+
 ## Explore generation 12
 
 [Open the 25-cell viewer](https://keithadler.github.io/lean-gct/?generation=12). The full multilinear polynomial has **26,942,695 nonzero terms**. The viewer computes only the two-variable slice you select.
@@ -234,7 +260,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 4,392 jobs. The audit checked 176 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,394 jobs. The audit checked 194 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 

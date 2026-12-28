@@ -21,3 +21,16 @@ The same script compares all seven biases against a second enumeration with the 
 ## Left-side cancellation
 
 Run `python3 cancellation.py` for exact fractions for every mask at depths 3 through 12. The positive and negative columns give the fractions of constant-sign blocks when varying positions 1−t and 2−t. Their difference is the bias and their sum is the surviving fraction. The final column averages the absolute conditional biases after all left inputs vary. The script checks the two bounds and the aggregate lower bound from [LeftCancellation.lean](../../LeanGCT/LeftCancellation.lean).
+
+## Shared-right collisions
+
+From this directory run
+
+    clang++ -std=c++17 -O3 energy.cpp -o /tmp/lean-gct-energy
+    /tmp/lean-gct-energy > /tmp/lean-gct-energy.csv
+    diff energy.csv /tmp/lean-gct-energy.csv
+    python3 verify_energy.py
+
+The C++ program enumerates every background up to depth 17 modulo the common complement. It fixes the leftmost bit since flipping that bit preserves the pair code. The two axes are overwritten, leaving t−1 free bits on each side. For each right side and code, the square of the number of matching left halves counts ordered pairs of left halves with replacement. The last two columns give the exact numerator and denominator of the collision probability. The energy column is eight times that probability minus one.
+
+The maximum whole-left bound takes an absolute conditional average for each right side, averages over right sides, then maximizes over masks. The worst conditional bias maximizes over right sides and masks. The Python check independently derives the collision probability from seven squared conditional means at depths 3 through 12.

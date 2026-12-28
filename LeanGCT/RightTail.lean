@@ -202,9 +202,10 @@ theorem sign_bound (t : ℕ) (ht : 0 < t) (m : Pair) (a : Row t) (b : ℤ → Bo
   unfold sign
   split_ifs <;> norm_num
 
-/-- Exponential stability of all seven biases under arbitrary right-tail edits. -/
-theorem bias_tail_bound (t : ℕ) (ht : 0 < t) (m : Pair) (b : Row t → ℤ → Bool) :
-    |bias t m - patchedBias t m b| ≤ rate^(t/5) := by
+/-- Absolute values may be taken before averaging over the random row. -/
+theorem sign_tail_bound (t : ℕ) (ht : 0 < t) (m : Pair) (b : Row t → ℤ → Bool) :
+    (∑ a, |sign m (outcome t a) - sign m (code (centerTable t (patch t a (b a))))|) /
+      Fintype.card (Row t) ≤ rate^(t/5) := by
   have he : (∑ a : Row t, 2 * ∑ u : Bool, ∑ v : Bool,
       risk (cutoff t) t 0 (rowAt t (toggles t u v a))) = 8 * totalRisk t (cutoff t) t 0 := by
     rw [← mul_sum, sum_comm]
@@ -219,12 +220,18 @@ theorem bias_tail_bound (t : ℕ) (ht : 0 < t) (m : Pair) (b : Row t → ℤ →
     simp_rw [hv]
     simp
     ring
-  rw [bias_as_average, patchedBias, ← sub_div, abs_div, abs_of_nonneg (Nat.cast_nonneg (Fintype.card (Row t)) : (0:ℝ) ≤ _),
-    div_le_iff₀ (by positivity), ← sum_sub_distrib]
-  refine (abs_sum_le_sum_abs _ _).trans ((sum_le_sum (fun a _ =>
-    sign_bound t ht m a (b a))).trans ?_)
+  rw [div_le_iff₀ (by positivity)]
+  refine (sum_le_sum (fun a _ => sign_bound t ht m a (b a))).trans ?_
   rw [he]
   linarith [risk_decay t]
+
+/-- Exponential stability of all seven biases under arbitrary right-tail edits. -/
+theorem bias_tail_bound (t : ℕ) (ht : 0 < t) (m : Pair) (b : Row t → ℤ → Bool) :
+    |bias t m - patchedBias t m b| ≤ rate^(t/5) := by
+  rw [bias_as_average, patchedBias, ← sub_div, abs_div,
+    abs_of_nonneg (Nat.cast_nonneg (Fintype.card (Row t)) : (0:ℝ) ≤ _), ← sum_sub_distrib]
+  exact (div_le_div_of_nonneg_right (abs_sum_le_sum_abs _ _) (Nat.cast_nonneg _)).trans
+    (sign_tail_bound t ht m b)
 
 theorem bias_tail_decay (m : Pair) (b : ∀ t, Row t → ℤ → Bool) :
     Tendsto (fun t => bias t m - patchedBias t m (b t)) atTop (𝓝 0) := by
