@@ -8,3 +8,4 @@ public import LeanGCT.LeftCancellation
 public import LeanGCT.LeftEnergy
 public import LeanGCT.LeftPermutive
 public import LeanGCT.SharedDecay
+public import LeanGCT.TwoUpdates

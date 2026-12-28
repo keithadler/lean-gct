@@ -175,6 +175,30 @@ $$
 
 The theorem `shared_limit_of_two_step` takes this two-step inequality as a hypothesis. **We have not proved the inequality for all depths.** The [exact check](experiments/rule30/verify_energy.py) covers starting depths 1 through 15. The largest observed ratio is about 0.928420 from depth 15 to 17. Finite checks cannot establish a uniform contraction.
 
+### What can two Rule 30 updates change?
+
+[TwoUpdates.lean](LeanGCT/TwoUpdates.lean) proves an exact local formula. For five consecutive cells $A,B,C,D,E$ at time $t$, the center at $t+2$ is
+
+$$
+A\oplus\bigl((B=C)\land(D\lor E)\bigr).
+$$
+
+To compare depths on one probability space, sample the enlarged rows at depth $t+2$ and omit two cells from each end for depth $t$. Lean checks that this gives the original distribution at both depths. The theorem `two_step_balance` says $H_t-H_{t+2}$ equals the probability of losing a match minus the probability of gaining one. A match means the two shapes agree up to complementation. A factor $q$ requires the net loss to be at least $(1-q)(H_t-1/8)$.
+
+**A limitation of pointwise arguments.** With the entire right background fixed to zero, the conditional collision probability rises from $16/64$ at depth 3 to $336/1024$ at depth 5. Lean checks the two counts in `zero_side_values`. This example rules out contraction for every right background at every positive depth. It leaves eventual contraction of the average undecided.
+
+**An unconditional bound on the new right inputs.** At depth $n$, replacing the two outermost right inputs changes the shared collision probability by at most
+
+$$
+8(2n+1)2^{-n}.
+$$
+
+The replacement can depend on the row. The proof bounds the chance of sensitivity to the last two inputs in a single run by $(2n+1)2^{-n}$, then covers four corners in each of two runs. At depth 42 the bound is below $1.55\times10^{-10}$.
+
+Let $F_t$ be the collision probability at depth $t+2$ with just the two newly exposed right inputs set to zero. The old right background stays random. If $F_t-1/8\le q(H_t-1/8)$ eventually for some fixed $q<1$, then `shared_limit_of_fixed_edge` proves convergence by absorbing the error into a decreasing allowance. **This inequality remains a hypothesis.** For contraction of the original sequence itself, `two_step_of_fixed_edge` includes the error bound on the left of the hypothesis.
+
+**Evidence beyond exact enumeration.** Through depth 17 the largest exact fixed-edge ratio was 0.9284304 rounded upward. A separate [Monte Carlo run](experiments/rule30/two_step_sample.csv) estimated the original ratios $D_{t+2}/D_t$ for starting depths 16–40. The point estimates ranged from 0.8572 to 0.9296. The [sampling method](experiments/rule30/#two-step-tests) has uncertainty, and no tested range establishes the eventual bound.
+
 ## Explore generation 12
 
 [Open the 25-cell viewer](https://keithadler.github.io/lean-gct/?generation=12). The full multilinear polynomial has **26,942,695 nonzero terms**. The viewer computes only the two-variable slice you select.
@@ -291,7 +315,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 4,398 jobs. The audit checked 215 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,400 jobs. The audit checked 259 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 

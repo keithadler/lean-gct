@@ -53,3 +53,28 @@ print('Largest observed two-step ratio:', float(max(ratios)),
       'starting at depth', ratios.index(max(ratios)) + 1)
 print('Depth 17 ordinary, increment, shared:', float(ordinary),
       float(shared - ordinary), float(shared))
+
+# At depth t+2, fix only the new two right inputs, keeping the old ones random.
+fixed_ratios = []
+for before, row in zip(excess, rows[2:]):
+    n = int(row['depth'])
+    shared = Fraction(int(row['collision_numerator']), int(row['denominator']))
+    fixed = Fraction(int(row['fixed_num']), int(row['fixed_den']))
+    assert abs(shared-fixed) <= Fraction(8*(2*n+1), 2**n)
+    fixed_ratios.append((fixed - Fraction(1, 8)) / before)
+assert max(fixed_ratios) < Fraction(15, 16)
+print('Largest fixed-edge ratio:', float(max(fixed_ratios)))
+zero = [Fraction(int(row['zero_right_num']), int(row['zero_right_den'])) for row in rows]
+assert zero[2] == Fraction(1, 4) and zero[4] == Fraction(21, 64)
+
+with open('two_step_sample.csv', newline='') as f:
+    sample = list(csv.DictReader(f))
+assert [int(row['t']) for row in sample] == list(range(16, 43))
+for row in sample:
+    assert float(row['standard_error']) > 0
+for t in (16, 17):
+    row = sample[t-16]
+    assert abs(8*excess[t-1] - float(row['energy'])) < 4*float(row['standard_error'])
+estimates = [float(row['energy']) for row in sample]
+sample_ratios = [b/a for a, b in zip(estimates, estimates[2:])]
+print('Sample two-step ratios, min and max:', min(sample_ratios), max(sample_ratios))

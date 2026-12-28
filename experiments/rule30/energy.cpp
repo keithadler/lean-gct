@@ -17,11 +17,12 @@ static W corner(Words a, int t, W x, W y) {
     return a[0];
 }
 int main() {
-    std::cout << "depth,shared_collision,energy,max_left_bound,worst_conditional_bias,collision_numerator,denominator,n0,n1,n2,n3,n4,n5,n6,n7\n";
+    std::cout << "depth,shared_collision,energy,max_left_bound,worst_conditional_bias,collision_numerator,denominator,n0,n1,n2,n3,n4,n5,n6,n7,fixed_num,fixed_den,zero_right_num,zero_right_den\n";
     for(int t=1;t<=limit;++t) {
         const int size=1<<(t-1);
         std::array<W,8> freq{};
-        W collision=0, largest=0;
+        W collision=0, largest=0, fixed=0, zeroRight=0;
+        const int prefix=std::max(1,size/4);
         std::array<W,8> totals{};
         Words row{};
         for(int i=1;i<=std::min(t-1,6);++i)
@@ -38,7 +39,12 @@ int main() {
                     counts[k]+=__builtin_popcountll(valid & (k&1?b:~b) & (k&2?c:~c) & (k&4?d:~d));
             }
             for(int k=0;k<8;k++) freq[k]+=counts[k];
-            for(int k=0;k<8;k++) collision+=W(counts[k])*counts[k];
+            W hits=0;
+            for(int k=0;k<8;k++) hits+=W(counts[k])*counts[k];
+            collision+=hits;
+            // The rightmost inputs are the high bits of r.
+            if(r<prefix) fixed+=hits;
+            if(!r) zeroRight=hits;
             for(int m=1;m<8;m++) {
                 int signedSum=0;
                 for(int k=0;k<8;k++)
@@ -54,6 +60,7 @@ int main() {
                  <<double(*std::max_element(totals.begin(),totals.end()))/size/size<<','
                  <<double(largest)/size<<','<<collision<<','<<denominator;
         for(W f:freq) std::cout<<','<<f;
-        std::cout<<std::endl;
+        std::cout<<','<<fixed<<','<<W(prefix)*size*size
+                 <<','<<zeroRight<<','<<W(size)*size<<std::endl;
     }
 }

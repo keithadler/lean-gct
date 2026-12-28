@@ -36,3 +36,15 @@ The C++ program enumerates every background up to depth 17 modulo the common com
 The maximum whole-left bound takes an absolute conditional average for each right side, averages over right sides, then maximizes over masks. The worst conditional bias maximizes over right sides and masks. The Python check independently derives the collision probability from seven squared conditional means at depths 3 through 12.
 
 Columns n0 through n7 count each complementary pair over all backgrounds after fixing the leftmost bit. Their normalized squared frequencies sum to the independent collision probability. The Python check compares this with direct enumeration through depth 12. It also computes exact two-step ratios of the shared collision excess over 1/8 for starting depths 1 through 15. These ratios describe the finite data only.
+
+## Two-step tests
+
+In energy.csv the fixed_num and fixed_den columns count collisions when the two farthest right background inputs are fixed to zero (or all available right background inputs for depths 1 and 2). The zero_right columns fix the entire right background to zero. The axis bits still vary. The independent left sides include the same fixed leftmost bit as in the original enumeration, which has no effect on the pair code.
+
+Reproduce the separate Monte Carlo run with
+
+    clang++ -std=c++17 -O3 two_step_sample.cpp -o /tmp/lean-gct-sample
+    /tmp/lean-gct-sample > /tmp/lean-gct-sample.csv
+    diff two_step_sample.csv /tmp/lean-gct-sample.csv
+
+At each depth from 16 to 42, the program samples 50,000 right backgrounds and 512 left backgrounds per right background. For a fixed right side, if code k appears c times, it supplies c(c−1) matching ordered pairs of distinct draws. Dividing the total by 512×511 estimates the conditional collision probability without pairing a draw with itself. The energy column estimates eight times the mean collision probability minus one. Standard errors refer to that column, computed across the 50,000 independent groups. Ratios of point estimates have sampling error in both terms and do not certify a contraction factor. The seeded source and the CSV are separate from the Lean audit.

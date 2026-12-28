@@ -55,3 +55,11 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.PairLaw.copy_collision_one
 #print axioms LeanGCT.Circuit.PairLaw.shared_increment
 #print axioms LeanGCT.Circuit.PairLaw.shared_limit_of_two_step
+#print axioms LeanGCT.Circuit.PairLaw.step_pair
+#print axioms LeanGCT.Circuit.PairLaw.two_step_balance
+#print axioms LeanGCT.Circuit.PairLaw.contraction_iff_balance
+#print axioms LeanGCT.Circuit.PairLaw.zero_side_increases
+#print axioms LeanGCT.Circuit.PairLaw.narrow_risk
+#print axioms LeanGCT.Circuit.PairLaw.collision_edit_bound
+#print axioms LeanGCT.Circuit.PairLaw.two_step_of_fixed_edge
+#print axioms LeanGCT.Circuit.PairLaw.shared_limit_of_fixed_edge
