@@ -157,6 +157,101 @@ function drawCone(names,values,el,reduced){
   }
   el.innerHTML='<svg style="display:block;margin:auto;max-width:100%" width="'+w+'" viewBox="0 0 '+w+' '+h+'">'+lines+nodes+'</svg>';
 }
+// For dense slices, cache the last eight Rule 30 updates on 17 bits.
+// Never allocate a generation-12 table. Sparse slices run the steps directly.
+let tail8;
+function tailLookup(){
+  if(!tail8){
+    tail8=new Uint8Array(1<<17);
+    for(let i=0;i<tail8.length;i++){
+      let row=i;
+      for(let k=0;k<8;k++)row=(row>>>2)^((row>>>1)|row);
+      tail8[i]=row&1;
+    }
+  }
+  return tail8;
+}
+function weightedRows(base,lo,t,tail){
+  let sum=0;
+  for(let j=0;j<lo.n;j++){
+    let bits=base|lo.rows[j];
+    for(let s=0;s<t;s++)bits=(bits>>>2)^((bits>>>1)|bits);
+    sum+=lo.w[j]*(tail?tail[bits&131071]:bits&1);
+  }
+  return sum;
+}
+
+// Multilinear extension = expectation over independent Bernoulli inputs.
+// Keep 2 axes free, plus an optional third for repeated slider movement.
+// Yield bounded chunks so rotation, new requests and cancellation stay live.
+function* cornerJobs(prob,axes){
+  const t=(prob.length-1)/2, leftAxis=axes.indexOf(0);
+  let fixed=0;
+  const masks=[],weights=[];
+  for(let j=1;j<prob.length;j++){
+    if(axes.includes(j))continue;
+    const mask=1<<(2*t-j),p=prob[j];
+    if(p===1)fixed|=mask;
+    else if(p!==0){masks.push(mask);weights.push(p)}
+  }
+  // Rule 30 is left-permutive. Flipping the leftmost cell flips
+  // the result, since only the left parent can depend on that cell.
+  const out=[];
+  // Split the active bits in half. Only the two short lists of partial
+  // assignments are stored (at most 2 × 2,048 even at generation 12).
+  function half(start,end){
+    const n=1<<(end-start),rows=new Uint32Array(n),w=new Float64Array(n);
+    w[0]=1;
+    for(let i=start;i<end;i++){
+      const bit=1<<(i-start);
+      for(let j=0;j<bit;j++){
+        rows[j+bit]=rows[j]|masks[i];
+        w[j+bit]=w[j]*weights[i];
+        w[j]*=1-weights[i];
+      }
+    }
+    return {n,rows,w};
+  }
+  const mid=masks.length>>1,lo=half(0,mid),hi=half(mid,masks.length);
+  const tail=t>8&&masks.length>=17?tailLookup():null;
+  const steps=tail?t-8:t;
+  function* chunks(row){
+    let sum=0;
+    for(let i=0;i<hi.n;i++){
+      const base=row|hi.rows[i];
+      sum+=hi.w[i]*weightedRows(base,lo,steps,tail);
+      if(((i+1)*lo.n)%16384===0)yield;
+    }
+    return Math.min(1,Math.max(0,sum));
+  }
+  for(let k=0;k<1<<axes.length;k++){
+    if(leftAxis>=0&&(k&(1<<leftAxis))){
+      out.push(1-out[k^(1<<leftAxis)]);
+      continue;
+    }
+    const p=leftAxis<0?prob[0]:0;
+    if(p===.5){out.push(.5);continue}
+    let row=fixed;
+    axes.forEach((j,i)=>{if(k&(1<<i))row|=1<<(2*t-j)});
+    const z=yield* chunks(row);
+    out.push((1-p)*z+p*(1-z));
+  }
+  return out;
+}
+function blend(c,x,y){
+  return (1-y)*((1-x)*c[0]+x*c[1])+y*((1-x)*c[2]+x*c[3]);
+}
+function sliceFormula([a,b,c,d]){
+  const parts=[];
+  for(const [coef,key] of [[a,""],[b-a,"x"],[c-a,"y"],[a-b-c+d,"xy"]]){
+    const m=Number(Math.abs(coef).toFixed(7));
+    if(!m)continue;
+    parts.push((coef<0?(parts.length?" − ":"−"):parts.length?" + ":"")+
+      (key&&m===1?"":String(m))+key);
+  }
+  return "P "+([a,b,c,d].every(z=>z===0||z===1)?"= ":"≈ ")+(parts.join("")||"0");
+}
+
 function drawTree(root,el){
   let rows=0,lines="",nodes="";
   function visit(t){
@@ -217,7 +312,21 @@ function mount(host,initial=examples["Rule 30"]){
   #strip{width:100%;height:80px;display:block;margin-top:12px;image-rendering:pixelated}
   #value{font:italic 21px Georgia,serif;color:#ffe48c}
   .spacer{flex:1}.hint{margin:-2px 0 16px;justify-content:space-between}
-  @container(max-width:780px){.split{display:flex;flex-direction:column}aside{display:contents}section,article{padding:14px!important;margin:0!important}section:nth-child(n+3){order:3}header{padding:12px}#tree{max-height:124px}#map{height:340px}.tray{padding:11px}.hint{margin-top:6px}}
+  @container(min-width:1000px){#corners{grid-template-columns:repeat(4,1fr)}#corners button{padding:14px 2px}}
+  @container(max-width:780px){.split{display:flex;flex-direction:column}aside{display:contents}.split>article,aside>section{padding:14px!important;margin:0!important}section:nth-child(n+3){order:3}header{padding:12px}#tree{max-height:124px}#map{height:340px}.tray{padding:11px}.hint{margin-top:6px}}
+  #gen{display:grid;grid-template-columns:repeat(6,1fr)}
+  #gen .label{grid-column:1/-1;margin-bottom:4px}
+  #bank{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px 0}
+  #bank button{background:linear-gradient(to top,#1f5054 var(--p),#122237 var(--p));padding:5px 0;min-width:0;font:13px ui-monospace,monospace}
+  #bank button[aria-pressed=true]{border-color:var(--mint);color:var(--mint)}
+  #bank small{display:block;font-size:10px;margin-top:3px;color:#a0c9d7}
+  #cornerPanel{margin-top:18px}#corners{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #corners button{font:12px ui-monospace,monospace;padding:8px 2px}
+  #cellPanel{margin-top:16px}
+  #cellPanel .slider{margin:12px 0}
+  #cellLabel{min-width:60px}
+  #cellPanel button{padding:5px 8px}
+  #gen button{min-width:0}
   </style>
   <main>
   <header><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#70edca" stroke-width="1.7"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
@@ -227,14 +336,19 @@ function mount(host,initial=examples["Rule 30"]){
   <form class="row"><input type="text" id="src" spellcheck="false" autocomplete="off"><button class="primary">Plot</button></form>
   <div role="alert" id="error"></div>
   <details><summary>Input syntax</summary>Use single letters, 0, 1, parentheses and NOT (!), AND (&amp;), XOR (^), OR (|), in that precedence order. Up to 8 inputs.</details>
-  <div id="gen" class="row"><span class="label">Generation</span><span class="spacer"></span><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
+  <div id="gen" class="row"><span class="label">Generation</span>${Array.from({length:12},(_,i)=>'<button>'+(i+1)+'</button>').join("")}</div>
+  <div id="cellPanel" hidden>
+  <div class="bar"><span class="label" id="cellCount"></span><button id="mix">Random bits</button><button id="clear">Reset inputs</button></div>
+  <div id="bank"></div>
+  <div class="slider"><label for="probe" id="cellLabel"></label><input id="probe" type="range" min="0" max="1" step=".01"><output id="probeValue"></output></div>
+  <div class="sub">Select a cell to adjust it. Offsets count from the center cell 0. Choose the two axes below the plot.</div></div>
   <div id="tree"></div><div id="coneNote" class="sub"></div></section>
-  <section><div class="bar"><span class="label">Polynomial</span><button id="copy">Copy</button></div>
+  <section><div class="bar"><span class="label" id="polyTitle">Polynomial</span><button id="copy">Copy</button></div>
   <div id="poly"></div><div class="row"><select id="mode" aria-label="Polynomial form"><option>Gate expansion</option><option>Multilinear</option></select><span class="sub" id="degree"></span></div>
   <details id="verified" class="sub"><summary>✓ Lean-verified translation</summary>
   <p id="scope"></p><a id="proof" target="_blank" rel="noopener">Read the proof ↗</a></details>
   <div class="sub" id="explain" style="margin-top:9px"></div></section>
-  <section><div class="bar"><span class="label">Truth table</span><span class="mono" id="order"></span></div>
+  <section id="truth"><div class="bar"><span class="label">Truth table</span><span class="mono" id="order"></span></div>
   <div id="rows"></div><div class="sub" style="margin-top:9px">Select a row to inspect its point.</div></section>
   <section id="history"><div class="bar"><span class="label">Rule 30</span><span class="sub">32 generations</span></div><canvas id="strip" width="97" height="32"></canvas></section>
   </aside>
@@ -243,7 +357,7 @@ function mount(host,initial=examples["Rule 30"]){
   <canvas id="map" tabindex="0" aria-label="Polynomial surface. Drag or use arrow keys to rotate."></canvas>
   <div class="row hint"><span class="sub">Drag to rotate · Scroll to zoom</span><div class="legend">0<i></i>1</div></div>
   <div class="tray"><div class="row"><label for="ax">X</label><select id="ax"></select><label for="ay">Y</label><select id="ay"></select><span class="spacer"></span><output id="value"></output></div>
-  <div id="vars"></div></div></article></div></main>`;
+  <div id="vars"></div></div><section id="cornerPanel" hidden><div class="bar"><span class="label">Slice corners</span><span class="sub">(x, y) → P</span></div><div id="corners"></div></section></article></div></main>`;
   const $=id=>root.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
   let tree,vars,values,terms,forms,generation,ax,ay,points,angle=.39,pitch=.65,zoom=1,spin=false,frame,prev,drag;
@@ -255,9 +369,137 @@ function mount(host,initial=examples["Rule 30"]){
     const v=Math.max(0,Math.min(1,z))*2.9999,i=Math.floor(v);
     return "rgb("+palette[i].map((a,j)=>Math.round(a+(palette[i+1][j]-a)*(v-i))).join(",")+")";
   }
+  let corners,cache,jobTimer,selected,busy=false,worker=null;
+  function stopJob(){
+    worker?.terminate();worker=null;
+    clearTimeout(jobTimer);cache=null;busy=false;
+    $("save").disabled=$("copy").disabled=false;
+    $("map").style.opacity="";
+  }
+  function resetCells(){
+    for(const v of vars)values[v]=v===ax?.32:v===ay?.64:0;
+    refresh();
+  }
+  function cellControls(){
+    $("bank").replaceChildren();
+    for(const v of vars){
+      const b=document.createElement("button");
+      b.innerHTML='<strong>'+v+'</strong><small></small>';
+      b.onclick=()=>{selected=v;syncCells()};
+      $("bank").append(b);
+    }
+    $("probe").oninput=e=>{
+      values[selected]=+e.target.value;
+      refresh(selected!==ax&&selected!==ay,selected);
+    };
+    $("clear").onclick=resetCells;
+    $("mix").onclick=()=>{
+      for(const v of vars)if(v!==ax&&v!==ay)values[v]=Math.random()<.5?0:1;
+      refresh();
+    };
+    $("corners").replaceChildren();
+    for(let k=0;k<4;k++){
+      const b=document.createElement("button");
+      b.onclick=()=>{values[ax]=k&1;values[ay]=k>>1;refresh(false)};
+      $("corners").append(b);
+    }
+  }
+  function syncCells(){
+    $("cellLabel").textContent="Cell "+selected;
+    $("probe").value=values[selected];
+    $("probeValue").textContent=values[selected].toFixed(2);
+    vars.forEach((v,i)=>{
+      const b=$("bank").children[i];
+      b.setAttribute("aria-pressed",v===selected);
+      b.style.setProperty("--p",(100*values[v])+"%");
+      b.lastChild.textContent=(v===ax?"X ":v===ay?"Y ":"")+values[v].toFixed(2);
+    });
+    for(const v of vars){
+      $("in"+v).parentElement.hidden=v!==ax&&v!==ay;
+    }
+  }
+  function updateSlice(changed){
+    syncCells();
+    const free=changed&&changed!==ax&&changed!==ay?changed:null;
+    function paint(){
+      const v=cache.free?values[cache.free]:0;
+      corners=cache.data.slice(0,4).map((a,k)=>cache.free?(1-v)*a+v*cache.data[k+4]:a);
+      $("poly").textContent=sliceFormula(corners);
+      $("value").textContent="P = "+fmt(current());
+      $("degree").textContent="x = "+ax+"   ·   y = "+ay;
+      $("explain").textContent="The other "+(vars.length-2)+" cells stay fixed. The four corner values determine this entire slice.";
+      for(let k=0;k<4;k++){
+        const b=$("corners").children[k];
+        b.disabled=false;
+        b.textContent="("+(k&1)+", "+(k>>1)+") → "+fmt(corners[k]);
+      }
+      busy=false;
+      $("save").disabled=$("copy").disabled=false;
+      $("map").style.opacity="";
+      sample();draw();
+    }
+    if(free&&cache?.free===free){
+      if(cache.data)paint();
+      return;
+    }
+    stopJob();
+    cache={free};
+    const axes=[vars.indexOf(ax),vars.indexOf(ay)];
+    if(free)axes.push(vars.indexOf(free));
+    const prob=vars.map(v=>values[v]);
+    const jobs=cornerJobs(prob,axes);
+    function pending(){
+      if(busy)return;
+      busy=true;
+      $("poly").textContent="Computing slice…";
+      $("value").textContent="Updating…";
+      $("map").style.opacity=".4";
+      $("save").disabled=$("copy").disabled=true;
+      for(const b of $("corners").children)b.disabled=true;
+    }
+    function pump(){
+      const deadline=performance.now()+7;
+      do{
+        const part=jobs.next();
+        if(part.done){
+          cache.data=part.value;
+          paint();
+          return;
+        }
+      }while(performance.now()<deadline);
+      pending();
+      jobTimer=setTimeout(pump,0);
+    }
+    // Only dense slices need a worker. Restricted webviews can fall back
+    // to the identical generator in short, cancellable main-thread batches.
+    const active=prob.filter((v,i)=>i>0&&!axes.includes(i)&&v>0&&v<1).length;
+    if(active>=16&&typeof Worker!=="undefined"){
+      const task=cache;
+      const code=["let tail8;",tailLookup,weightedRows,cornerJobs,
+        "onmessage=({data})=>{const g=cornerJobs(data.prob,data.axes);let r;"+
+        "do{r=g.next()}while(!r.done);postMessage(r.value)}"].join("\n");
+      const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
+      try{
+        worker=new Worker(url);
+        worker.onmessage=e=>{
+          if(cache!==task)return;
+          worker.terminate();worker=null;
+          cache.data=e.data;paint();
+        };
+        worker.onerror=e=>{
+          if(cache!==task)return;
+          e.preventDefault();worker.terminate();worker=null;pump();
+        };
+        worker.postMessage({prob,axes});pending();return;
+      }catch{
+        worker?.terminate();worker=null;
+      }finally{URL.revokeObjectURL(url)}
+    }
+    pump();
+  }
   function sample(){
     const n=32;
-    const at=$("mode").selectedIndex?slice(terms,values,ax,ay):
+    const at=generation>5?(x,y)=>blend(corners,x,y):$("mode").selectedIndex?slice(terms,values,ax,ay):
       (x,y)=>run(tree,{...values,[ax]:x,[ay]:y});
     points=Array.from({length:n+1},(_,i)=>Array.from({length:n+1},(_,j)=>{
       const x=i/n,y=j/n;
@@ -332,13 +574,21 @@ function mount(host,initial=examples["Rule 30"]){
     label(fmt(z),pin,0,-14,"#fff",13);
   }
   function current(){
+    if(generation>5)return blend(corners,values[ax],values[ay]);
     return $("mode").selectedIndex?evaluate(terms,values):run(tree,values)
   }
-  function refresh(resample=true){
+  function refresh(resample=true,changed=null){
     for(const v of Object.keys(values)){
       $("val"+v).textContent=values[v].toFixed(2);
       $("in"+v).value=values[v];
       $("name"+v).textContent=v+(v===ax?" · X":v===ay?" · Y":"");
+    }
+    if(generation>5){
+      if(resample)return updateSlice(changed);
+      syncCells();
+      if(busy)return;
+      $("value").textContent="P = "+fmt(current());
+      draw();return;
     }
     $("value").textContent="P = "+fmt(current());
     const word=vars.map(v=>values[v]).join("");
@@ -353,6 +603,12 @@ function mount(host,initial=examples["Rule 30"]){
     if(resample)sample();draw()
   }
   function show(){
+    if(generation>5){
+      terms=[];
+      $("scope").textContent="Lean proves the Rule 30 circuit for all generations and uniqueness of the multilinear extension. These slices use a separate floating-point JavaScript evaluator. Lean does not check the displayed numbers.";
+      $("proof").href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/Rule30.lean";
+      refresh();return;
+    }
     const reduced=$("mode").selectedIndex===1;
     terms=forms[Number(reduced)];
     $("scope").textContent=(reduced?"Lean proves uniqueness and agreement on all bit inputs.":"Lean proves agreement on all bit inputs.")+
@@ -367,7 +623,14 @@ function mount(host,initial=examples["Rule 30"]){
     refresh()
   }
   function load(src){
-    try{
+    const deep=/^rule30\((6|7|8|9|10|11|12)\)$/i.exec(src.trim());
+    if(deep){
+      generation=Number(deep[1]);
+      vars=Array.from({length:2*generation+1},(_,j)=>j>generation?"+"+(j-generation):String(j-generation));
+      tree=null;forms=null;
+      $("mode").selectedIndex=1;
+      $("mode").disabled=true;
+    }else try{
       const t=parse(src),names=[];
       function walk(q){if(q.v){if(/[a-z]/.test(q.v)&&!names.includes(q.v))names.push(q.v)}else{walk(q.a);if(q.b)walk(q.b)}}
       const n=generationOf(t);
@@ -380,17 +643,25 @@ function mount(host,initial=examples["Rule 30"]){
     }catch(e){$("error").textContent=e.message+" Showing the last valid plot.";return}
     $("error").textContent="";$("src").value=src;
     $("demo").value=Object.keys(examples).find(k=>examples[k]===src)||"Custom";
-    generation=generationOf(tree);
+    stopJob();
+    if(!deep)generation=generationOf(tree);
+    $("tree").hidden=$("truth").hidden=!!deep;
+    $("cellPanel").hidden=$("cornerPanel").hidden=!deep;
+    $("verified").querySelector("summary").textContent=deep?"Lean proof and numerical method":"✓ Lean-verified translation";
+    $("polyTitle").textContent=deep?"Slice polynomial":"Polynomial";
+    $("cellCount").textContent=vars.length+" cells";
+    $("poly").scrollTop=0;
     const rule=generation>0;
     if(rule)$("demo").value="Rule 30";
     $("gen").hidden=!rule;
     $("gen").querySelectorAll("button").forEach((b,i)=>{
       b.setAttribute("aria-pressed",generation===i+1);
-      b.onclick=()=>load(i?generations[i].source:examples["Rule 30"]);
+      b.onclick=()=>load(i>=5?"Rule30("+(i+1)+")":i?generations[i].source:examples["Rule 30"]);
     });
     const dims=vars.slice();
     for(const d of ["x","y"])if(dims.length<2&&!dims.includes(d))dims.push(d);
     ax=rule?"c":dims[0];ay=generation===4?"g":rule?"r":dims[1];
+    if(deep){ax=vars[0];ay=vars[vars.length-1];selected="0"}
     values=Object.fromEntries(dims.map((v,i)=>[v,v===ax?.32:v===ay?.64:0]));
     for(const id of ["ax","ay"])options($(id),dims);
     $("ax").value=ax;$("ay").value=ay;
@@ -400,9 +671,10 @@ function mount(host,initial=examples["Rule 30"]){
     $("rows").classList.toggle("long",vars.length>8);
     $("vars").innerHTML=dims.map(v=>`<div class="slider"><span id="name${v}"></span><input aria-label="${v}" id="in${v}" type="range" min="0" max="1" step=".01"><output id="val${v}"></output></div>`).join("");
     for(const v of dims)$("in"+v).oninput=e=>{values[v]=+e.target.value;refresh(v!==ax&&v!==ay)};
+    if(deep)cellControls();
     $("rows").scrollTop=0;
     $("rows").replaceChildren();$("order").textContent=vars.join(" ")+" → P";
-    for(let i=(1<<vars.length)-1;i>=0;i--){
+    if(!deep)for(let i=(1<<vars.length)-1;i>=0;i--){
       const word=vars.length?i.toString(2).padStart(vars.length,"0"):"";
       const a=Object.fromEntries(vars.map((v,j)=>[v,+word[j]]));
       const b=document.createElement("button");b.dataset.word=word;
@@ -410,7 +682,7 @@ function mount(host,initial=examples["Rule 30"]){
       b.onclick=()=>{Object.assign(values,a);refresh()};
       $("rows").append(b)
     }
-    if(rule&&[...$("rows").querySelectorAll("b")].map(b=>b.textContent).join("")!==generations[generation-1].bits)
+    if(!deep&&rule&&[...$("rows").querySelectorAll("b")].map(b=>b.textContent).join("")!==generations[generation-1].bits)
       throw Error("Rule 30 disagrees with Lean");
     $("history").hidden=!rule;
     if(rule){
@@ -432,7 +704,7 @@ function mount(host,initial=examples["Rule 30"]){
     ax=$("ax").value;ay=$("ay").value;refresh()
   };
   $("copy").onclick=async()=>{
-    try{await navigator.clipboard.writeText($("poly").textContent);$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy",1400)}
+    try{await navigator.clipboard.writeText($("poly").textContent+(generation>5?"  ("+$("degree").textContent+")":""));$("copy").textContent="Copied";setTimeout(()=>$("copy").textContent="Copy",1400)}
     catch{const r=document.createRange();r.selectNodeContents($("poly"));getSelection().removeAllRanges();getSelection().addRange(r)}
   };
   function rotate(dx,dy){angle+=dx;pitch=Math.max(.08,Math.min(1.54,pitch+dy));draw()}
@@ -448,16 +720,20 @@ function mount(host,initial=examples["Rule 30"]){
   $("plus").onclick=()=>magnify(1.15);$("minus").onclick=()=>magnify(1/1.15);
   $("reset").onclick=()=>{spinning(false);angle=.39;pitch=.65;zoom=1;draw()};
   $("save").onclick=()=>{
-    const c=document.createElement("canvas");c.width=canvas.width;c.height=canvas.height+180;
+    const c=document.createElement("canvas");c.width=canvas.width;c.height=canvas.height+(generation>5?260:180);
     const g=c.getContext("2d");g.fillStyle="#0e1826";g.fillRect(0,0,c.width,c.height);g.fillStyle="#ecf5ff";g.font="bold 26px sans-serif";
     g.fillText(generation?"Rule 30   /   Generation "+generation:$("demo").value+"   /   "+$("src").value,20,44,c.width-40);
     g.fillStyle="#70edca";g.font="italic 30px Georgia";g.fillText(terms.length>10?$("mode").value+" · "+$("degree").textContent:$("poly").textContent,20,94,c.width-40);
-    g.drawImage(canvas,0,108);g.font="20px monospace";g.fillText(Object.entries(values).map(([k,v])=>k+"="+v).join("  ")+"   P="+fmt(current()),20,c.height-22,c.width-40);
+    g.drawImage(canvas,0,108);g.font="20px monospace";
+    if(generation>5){
+      g.fillText($("degree").textContent+"    P="+fmt(current()),20,c.height-112,c.width-40);
+      for(let i=0;i<vars.length;i+=9)g.fillText(vars.slice(i,i+9).map(k=>k+"="+values[k]).join("  "),20,c.height-82+30*(i/9),c.width-40);
+    }else g.fillText(Object.entries(values).map(([k,v])=>k+"="+v).join("  ")+"   P="+fmt(current()),20,c.height-22,c.width-40);
     const a=document.createElement("a");a.href=c.toDataURL();a.download="circuit-surface.png";a.click()
   };
   load(initial);
   const observer=new ResizeObserver(draw);observer.observe(canvas);
-  return ()=>{observer.disconnect();cancelAnimationFrame(frame);root.replaceChildren()}
+  return ()=>{stopJob();observer.disconnect();cancelAnimationFrame(frame);root.replaceChildren()}
 }
 
 export default function CircuitWidget({source}){

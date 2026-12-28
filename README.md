@@ -4,7 +4,17 @@
 
 **[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
-[![Rule 30 after three generations with a seven-cell dependency diagram and a rotating polynomial surface](docs/Generation3.png)](https://keithadler.github.io/lean-gct/?generation=3)
+[![Generation 12 with 25 inputs and a rotatable slice through the two outermost cells](docs/Generation12.png)](https://keithadler.github.io/lean-gct/?generation=12)
+
+## Explore generation 12
+
+[Open the 25-cell viewer](https://keithadler.github.io/lean-gct/?generation=12). The full multilinear polynomial has **26,942,695 nonzero terms**. The viewer computes only the two-variable slice you select.
+
+1. The starting axes are the outermost cells, −12 and +12. With the other 23 cells zero, the slice is XOR, $x+y-2xy$. Click any corner to move the marker there.
+2. Pick a cell in the grid and move its slider. The surface and the displayed slice equation update together. **Random bits** changes the cells off the axes.
+3. Choose different axes below the plot. For a flat slice, try putting both axes inside the neighborhood and setting the leftmost cell to 0.5. Flipping that cell always flips the output, so the two cases average to 0.5.
+
+Generations 6–12 use this view. Offsets are relative to the center cell at time zero. The surface height is the multilinear extension of the center cell at the selected generation. The 32-generation strip shows a separate single-seed example.
 
 ## Try Rule 30
 
@@ -41,19 +51,23 @@ The letters run from left to right with **c** at the center. Each row of the dia
 
 ### How far does this scale?
 
-The viewer computes integer coefficients using a subset Möbius transform on the truth table. For $n=2t+1$ input cells this takes $O(n2^n)$ arithmetic operations and $O(2^n)$ storage. Each extra generation quadruples the table size. Once the other inputs are fixed, any two-axis slice has the form $a+bx+cy+dxy$. The viewer evaluates four corners and interpolates the mesh.
+For Rule 30 generations 1–5 the viewer computes integer coefficients using a subset Möbius transform on the truth table. For $n=2t+1$ input cells this takes $O(n2^n)$ arithmetic operations and $O(2^n)$ storage. Each extra generation quadruples the table size. Once the other inputs are fixed, any two-axis slice has the form $a+bx+cy+dxy$. The viewer evaluates four corners and interpolates the mesh.
 
-Run `node scripts/scale.mjs 12` to count terms without building the gate polynomial or rendering the expressions. This separate benchmark uses an array of signed 32-bit coefficients. At generation 12 it handles 33,554,432 input patterns and counts 26,942,695 nonzero terms. The coefficient array alone occupies 128 MiB. Generations 6–12 are benchmark measurements outside the interactive viewer and its Lean-exported test cases.
+For generations 6–12, interpret each fractional input as the probability of an independent initial bit being one. The expected Boolean output is multilinear and agrees at every vertex, so it equals the unique multilinear extension. The viewer weights the possible initial rows, runs Rule 30 using bit operations and interpolates the four slice corners. It uses floating-point arithmetic and no random sampling. It never expands the full polynomial.
+
+Binary inputs off the axes cost no branching. Each fractional input off the axes can double the work. The evaluator uses the leftmost bit symmetry, small lists of weighted partial assignments, and a 128 KiB lookup for the last eight steps of dense cases. A background worker handles large updates where supported. While dragging the same slider, the viewer reuses its two endpoint slices. Changing axes or adjusting a different cell can require a fresh calculation.
+
+Run `node scripts/scale.mjs 12` to count terms without building the gate polynomial or rendering the expressions. This separate benchmark uses an array of signed 32-bit coefficients. At generation 12 it handles 33,554,432 input patterns and counts 26,942,695 nonzero terms. The coefficient array alone occupies 128 MiB. The interactive slice evaluator does not allocate that array.
 
 ## What the verification badge means
 
 - [Gate expansion](LeanGCT/Circuit.lean) preserves every Boolean evaluation. Lean also checks the one-step Rule 30 polynomial and truth table.
 - [Multilinearization](LeanGCT/Multilinear.lean) replaces positive exponents with one and collects like terms. Lean proves that the result agrees on all bit inputs and is the **unique** integer polynomial of degree at most one in each variable with those values. This allows constants and products of different variables.
-- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers both modes for generations 1–3 and multilinear mode for 4–5.
+- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers both modes for generations 1–3 and multilinear mode for 4–5. Generations 6–12 display only the selected multilinear slice.
 
 The uniqueness proof uses a small witness. Suppose two multilinear polynomials differ. Choose a nonzero term of their difference involving the fewest variables. Set those variables to one and all others to zero. Only the chosen term survives, contradicting agreement on all bit inputs.
 
-The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The five Rule 30 circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to check every multilinear polynomial against all its bit inputs (2,728 neighborhoods in total) and compare gate expansions for generations 1–3. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
+The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The first five Rule 30 circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to check every multilinear polynomial against all its bit inputs (2,728 neighborhoods in total) and compare gate expansions for generations 1–3. The tests also compare the slice evaluator with the small polynomials, independently simulate selected neighborhoods through generation 12, and check dense slices under changes of axes. The numerical evaluator itself has no Lean certificate. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
 
 ## How small can a determinant be?
 
