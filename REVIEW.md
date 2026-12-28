@@ -26,6 +26,18 @@ GCT turns Valiant's permanent-versus-determinant question into geometry: is the 
 - **Symmetries are proved, characterization is not.** That the determinant and permanent are determined by their stabilizers (Frobenius for the determinant, Marcus and May for the permanent) is not in Lean here.
 - **No representation theory.** GCT's obstructions are representation-theoretic multiplicities. None of that machinery is formalized here.
 
+## Related formal work
+
+Other Lean projects cover nearby ground. This list comes from a search in December 2026 and may be incomplete.
+
+| Project | What it formalizes | How it relates |
+|---|---|---|
+| [OpenAI, cubic bound](https://github.com/openai/math/tree/main/lean/OAI/Algebra/Determinantal) | Exact and border determinantal complexity of the complex m × m permanent is at least m³/(5529600e) for m ≥ 1408 (`permanent_cubic_lower_bounds`) | A far stronger bound than n²/2 as m grows. It passes n²/2 only when m exceeds about 7.5 million. It does not define the determinant's orbit closure or the padded permanent. At commit 0364b3e the proof is 57 files, about 21,000 lines, with no `sorry`. We did not build it. |
+| [prasincs/formal-math, orbit-closure](https://github.com/prasincs/formal-math/tree/main/orbit-closure) | Claims the padded permanent is not in the orbit closure of the determinant of size mᶜ + 1 over ℂ, and that border complexity is superpolynomial | This is the separation that `GCT` states. It is derived from [Anthropic's VP ≠ VNP formalization](https://github.com/anthropics/formal-math/tree/main/vp-vnp), which was written by AI models and which its README says no human mathematician has checked. Its README says the step from representations to orbit-closure membership, proved here, is not formalized there. |
+| [cslib-community](https://github.com/cslib-community/complexitylib/issues/3384) and [arXiv 2612.23453](https://arxiv.org/abs/2612.23453) | The Mignon–Ressayre bound, and machine-checked bounds for regular representations at n = 5, 6, 7 | Overlaps with [Rank.lean](LeanGCT/Rank.lean). |
+
+So the n²/2 bound and stronger bounds exist elsewhere in Lean. We found no other formalization of `subst_mem_closure`, `exact_mem_closure` or `gct_dc`. We did not check one further project that is said to cover the consequence for orbit closures, so we make no priority claim.
+
 ## Where GCT stands
 
 - Mulmuley and Sohoni, *Geometric Complexity Theory I* (SIAM J. Comput., 2001) and *II* (2008), set out the program.
