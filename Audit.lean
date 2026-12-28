@@ -27,3 +27,10 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.correct
 #print axioms LeanGCT.Circuit.rule30_polynomial
 #print axioms LeanGCT.Circuit.rule30_table
+#print axioms LeanGCT.Circuit.multilinearize_degree
+#print axioms LeanGCT.Circuit.multilinearize_eval
+#print axioms LeanGCT.Circuit.multilinear_unique
+#print axioms LeanGCT.Circuit.circuit_unique
+#print axioms LeanGCT.Circuit.iterate30_correct
+#print axioms LeanGCT.Circuit.iterate30_gate
+#print axioms LeanGCT.Circuit.iterate30_multilinear

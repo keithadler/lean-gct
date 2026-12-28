@@ -39,7 +39,36 @@ function run(t,x) {
   return t.op==="and"?a*b:t.op==="or"?a+b-a*b:a+b-2*a*b;
 }
 // A sorted string represents the variables of a monomial, including repetitions.
+// At t=3 there are 27 leaves and seven distinct inputs. Encode each
+// exponent as a base-32 digit, so adding keys multiplies monomials
+// without carries. Keep coefficients exact, even before cancellation.
+function expandThird(t){
+  const letters="abcdelr";
+  function rec(t){
+    if(t.v)return new Map([[32**letters.indexOf(t.v),1n]]);
+    const a=rec(t.a),b=rec(t.b),p=new Map(a),factor=t.op==="xor"?-2n:-1n;
+    function add(k,c){
+      const z=(p.get(k)||0n)+c;
+      if(z)p.set(k,z);else p.delete(k);
+    }
+    for(const [k,c] of b)add(k,c);
+    for(const [u,x] of a)for(const [v,y] of b)add(u+v,factor*x*y);
+    return p;
+  }
+  return [...rec(t)].map(([k,c])=>{
+    let key="";
+    for(const v of letters){key+=v.repeat(k%32);k=Math.floor(k/32)}
+    return [key,c];
+  }).sort(([a],[b])=>a.length-b.length||a.localeCompare(b));
+}
+const ruleTrees=generations.map(g=>parse(g.source));
+const reducedTrees=ruleTrees.map(t=>compile(t,true));
+function generationOf(t){
+  const key=JSON.stringify(t);
+  return 1+ruleTrees.findIndex(q=>JSON.stringify(q)===key);
+}
 function compile(t,reduce=false){
+  if(!reduce&&generationOf(t)===3)return expandThird(t);
   let budget=60000;
   function rec(t){
     if(t.v)return new Map(t.v==="0"?[]:[[t.v==="1"?"":t.v,1n]]);
@@ -66,6 +95,33 @@ function polynomial(p){
     const term=k.replace(/(.)\1*/g,s=>s[0]+(s.length===1?"":String(s.length).replace(/\d/g,n=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[n])));
     return (c<0n?(i?" − ":"−"):i?" + ":"")+(k&&a===1n?"":String(a))+term;
   }).join("")||"0"
+}
+// The same intermediate cell can feed three successors.
+function drawCone(names,values,el,reduced){
+  // In multilinear mode evaluate each dependency cone from the original
+  // inputs. Feeding fractional intermediate values back into XOR would
+  // reintroduce powers of shared variables.
+  function evaluateWindow(step,index){
+    const inputs=names.slice(index,index+2*step+1);
+    const canonical="ablcrde".slice(3-step,4+step);
+    const env=Object.fromEntries(inputs.map((v,i)=>[canonical[i],values[v]]));
+    return reducedTrees[step-1].reduce((v,[k,c])=>v+[...k].reduce((a,s)=>a*env[s],Number(c)),0);
+  }
+  const w=names.length*41,h=20*(names.length+1);
+  let row=names.map(v=>values[v]),lines="",nodes="";
+  for(let step=0;row.length;step++){
+    row.forEach((z,i)=>{
+      const x=20.5+41*(i+step),y=20+40*step;
+      if(step)for(const delta of [-41,0,41])
+        lines+='<path d="M'+x+' '+y+'l'+delta+' -40" stroke="#526785"/>';
+      const text=step?Number(z.toFixed(2)).toString().replace(/^0[.]/,"."):names[i];
+      nodes+='<circle cx="'+x+'" cy="'+y+'" r="16" fill="'+(step?'#1c3147':'#122334')+
+        '" stroke="'+(step?'#7c9cd1':'#64ebc5')+'"/><text text-anchor="middle" x="'+x+
+        '" y="'+(y+4)+'" fill="#dffbf9" font-size="12">'+text+'</text>';
+    });
+    row=row.slice(1,-1).map((v,i)=>reduced?evaluateWindow(step+1,i):run(ruleTrees[0],{l:row[i],c:v,r:row[i+2]}));
+  }
+  el.innerHTML='<svg style="display:block;margin:auto;max-width:100%" width="'+w+'" viewBox="0 0 '+w+' '+h+'">'+lines+nodes+'</svg>';
 }
 function drawTree(root,el){
   let rows=0,lines="",nodes="";
@@ -104,6 +160,11 @@ function mount(host,initial=examples["Rule 30"]){
   input[type=text]{font:15px ui-monospace,monospace;flex:1;min-width:105px;background:#09111c;height:36px}
   input[type=range]{flex:1;min-width:95px;accent-color:var(--mint);padding:0;margin:0}
   .sub,summary{font-size:12px;color:#9db0c6}summary{cursor:pointer;margin-top:8px}
+  [hidden]{display:none!important}
+  #gen{margin:14px 0 0}#gen button{padding:4px 12px}
+  #verified summary{color:var(--mint);font-size:12px}
+  #verified a{color:#94c6ff}#verified p{margin:5px 0}
+  #rows.wide{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
   #error{color:#ffac98;margin-top:6px}#tree{overflow:auto;margin:14px auto 0;max-height:226px;font-family:ui-monospace,monospace}
   #poly{font:italic 20px/1.48 Georgia,serif;letter-spacing:.35px;color:var(--mint);max-height:140px;overflow:auto;overflow-wrap:anywhere;margin:6px 0 10px}
   #map{display:block;width:100%;height:clamp(330px,42cqw,540px);cursor:grab;touch-action:none}#map:active{cursor:grabbing}
@@ -132,9 +193,12 @@ function mount(host,initial=examples["Rule 30"]){
   <form class="row"><input type="text" id="src" spellcheck="false" autocomplete="off"><button class="primary">Plot</button></form>
   <div role="alert" id="error"></div>
   <details><summary>Input syntax</summary>Use single letters, 0, 1, parentheses and NOT (!), AND (&amp;), XOR (^), OR (|), in that precedence order. Up to 8 inputs.</details>
-  <div id="tree"></div></section>
+  <div id="gen" class="row"><span class="label">Generation</span><span class="spacer"></span><button>1</button><button>2</button><button>3</button></div>
+  <div id="tree"></div><div id="coneNote" class="sub"></div></section>
   <section><div class="bar"><span class="label">Polynomial</span><button id="copy">Copy</button></div>
   <div id="poly"></div><div class="row"><select id="mode" aria-label="Polynomial form"><option>Gate expansion</option><option>Multilinear</option></select><span class="sub" id="degree"></span></div>
+  <details id="verified" class="sub"><summary>✓ Lean-verified translation</summary>
+  <p id="scope"></p><a id="proof" target="_blank" rel="noopener">Read the proof ↗</a></details>
   <div class="sub" id="explain" style="margin-top:9px"></div></section>
   <section><div class="bar"><span class="label">Truth table</span><span class="mono" id="order"></span></div>
   <div id="rows"></div><div class="sub" style="margin-top:9px">Select a row to inspect its point.</div></section>
@@ -148,7 +212,7 @@ function mount(host,initial=examples["Rule 30"]){
   <div id="vars"></div></div></article></div></main>`;
   const $=id=>root.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
-  let tree,vars,values,terms,ax,ay,points,angle=.39,pitch=.65,zoom=1,spin=false,frame,prev,drag;
+  let tree,vars,values,terms,forms,generation,ax,ay,points,angle=.39,pitch=.65,zoom=1,spin=false,frame,prev,drag;
   const options=(el,list)=>el.replaceChildren(...list.map(x=>new Option(x,x)));
   options($("demo"),[...Object.keys(examples),"Custom"]);
   const fmt=z=>String(+z.toFixed(4));
@@ -244,13 +308,24 @@ function mount(host,initial=examples["Rule 30"]){
     $("value").textContent="P = "+fmt(current());
     const word=vars.map(v=>values[v]).join("");
     for(const b of $("rows").children)b.classList.toggle("chosen",b.dataset.word===word);
+    if(generation>1){
+      drawCone(vars,values,$("tree"),$("mode").selectedIndex===1);
+      $("coneNote").textContent=$("mode").selectedIndex
+        ?"Each node shows its multilinear polynomial evaluated on the original inputs. Values are rounded."
+        :"Each node applies Rule 30 to the three cells above it. Values are rounded.";
+    }
     if(resample)sample();draw()
   }
   function show(){
-    terms=compile(tree,$("mode").selectedIndex===1);
+    const reduced=$("mode").selectedIndex===1;
+    terms=forms[Number(reduced)];
+    $("scope").textContent=(reduced?"Lean proves uniqueness and agreement on all bit inputs.":"Lean proves agreement on all bit inputs.")+
+      (generation?" This circuit and its truth table were exported from Lean.":"")+" The JavaScript display and plotting code are tested separately.";
+    $("proof").href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/"+(reduced?"Multilinear":"Circuit")+".lean";
     $("poly").textContent="P = "+polynomial(terms);
-    $("degree").textContent="Degree "+Math.max(0,...terms.map(([k])=>k.length));
-    $("explain").textContent=$("mode").selectedIndex?"Powers collapse by x² = x. Boolean outputs stay fixed, but the surface between them can change.":"Each gate becomes arithmetic. Repeated inputs can produce higher powers.";
+    $("poly").scrollTop=0;
+    $("degree").textContent="Degree "+Math.max(0,...terms.map(([k])=>k.length))+" · "+terms.length.toLocaleString("en-US")+(terms.length===1?" term":" terms");
+    $("explain").textContent=$("mode").selectedIndex?"Powers collapse by x² = x. This is the unique multilinear polynomial with this truth table.":"Each gate becomes arithmetic. Repeated inputs can produce higher powers.";
     refresh()
   }
   function load(src){
@@ -258,19 +333,28 @@ function mount(host,initial=examples["Rule 30"]){
       const t=parse(src),names=[];
       function walk(q){if(q.v){if(/[a-z]/.test(q.v)&&!names.includes(q.v))names.push(q.v)}else{walk(q.a);if(q.b)walk(q.b)}}
       walk(t);if(names.length>8)throw Error("Use at most eight different inputs.");
-      compile(t);compile(t,true);
+      forms=[compile(t),compile(t,true)];
       tree=t;vars=names;
     }catch(e){$("error").textContent=e.message+" Showing the last valid plot.";return}
     $("error").textContent="";$("src").value=src;
     $("demo").value=Object.keys(examples).find(k=>examples[k]===src)||"Custom";
-    const rule=JSON.stringify(tree)===JSON.stringify(parse(examples["Rule 30"]));
+    generation=generationOf(tree);
+    const rule=generation>0;
+    if(rule)$("demo").value="Rule 30";
+    $("gen").hidden=!rule;
+    $("gen").querySelectorAll("button").forEach((b,i)=>{
+      b.setAttribute("aria-pressed",generation===i+1);
+      b.onclick=()=>load(i?generations[i].source:examples["Rule 30"]);
+    });
     const dims=vars.slice();
     for(const d of ["x","y"])if(dims.length<2&&!dims.includes(d))dims.push(d);
     ax=rule?"c":dims[0];ay=rule?"r":dims[1];
     values=Object.fromEntries(dims.map((v,i)=>[v,v===ax?.32:v===ay?.64:0]));
     for(const id of ["ax","ay"])options($(id),dims);
     $("ax").value=ax;$("ay").value=ay;
-    drawTree(tree,$("tree"));
+    $("coneNote").textContent="";
+    if(generation<=1)drawTree(tree,$("tree"));
+    $("rows").classList.toggle("wide",vars.length>=5);
     $("vars").innerHTML=dims.map(v=>`<div class="slider"><span id="name${v}"></span><input aria-label="${v}" id="in${v}" type="range" min="0" max="1" step=".01"><output id="val${v}"></output></div>`).join("");
     for(const v of dims)$("in"+v).oninput=e=>{values[v]=+e.target.value;refresh(v!==ax&&v!==ay)};
     $("rows").replaceChildren();$("order").textContent=vars.join(" ")+" → P";
@@ -282,6 +366,8 @@ function mount(host,initial=examples["Rule 30"]){
       b.onclick=()=>{Object.assign(values,a);refresh()};
       $("rows").append(b)
     }
+    if(rule&&[...$("rows").querySelectorAll("b")].map(b=>b.textContent).join("")!==generations[generation-1].bits)
+      throw Error("Rule 30 disagrees with Lean");
     $("history").hidden=!rule;
     if(rule){
       const c=$("strip").getContext("2d");
@@ -289,7 +375,7 @@ function mount(host,initial=examples["Rule 30"]){
       c.clearRect(0,0,97,32);c.fillStyle="#70edca";
       for(let j=0;j<32;j++){
         row.forEach((b,i)=>{if(b)c.fillRect(i,j,1,1)});
-        row=row.map((b,i)=>run(tree,{l:row[i-1]||0,c:b,r:row[i+1]||0}))
+        row=row.map((b,i)=>run(ruleTrees[0],{l:row[i-1]||0,c:b,r:row[i+1]||0}))
       }
     }
     show()
@@ -320,12 +406,12 @@ function mount(host,initial=examples["Rule 30"]){
   $("save").onclick=()=>{
     const c=document.createElement("canvas");c.width=canvas.width;c.height=canvas.height+180;
     const g=c.getContext("2d");g.fillStyle="#0e1826";g.fillRect(0,0,c.width,c.height);g.fillStyle="#ecf5ff";g.font="bold 26px sans-serif";
-    g.fillText($("demo").value+"   /   "+$("src").value,20,44,c.width-40);
-    g.fillStyle="#70edca";g.font="italic 30px Georgia";g.fillText($("poly").textContent,20,94,c.width-40);
+    g.fillText(generation?"Rule 30   /   Generation "+generation:$("demo").value+"   /   "+$("src").value,20,44,c.width-40);
+    g.fillStyle="#70edca";g.font="italic 30px Georgia";g.fillText(terms.length>10?$("mode").value+" · "+$("degree").textContent:$("poly").textContent,20,94,c.width-40);
     g.drawImage(canvas,0,108);g.font="20px monospace";g.fillText(Object.entries(values).map(([k,v])=>k+"="+v).join("  ")+"   P="+fmt(current()),20,c.height-22,c.width-40);
     const a=document.createElement("a");a.href=c.toDataURL();a.download="circuit-surface.png";a.click()
   };
-  load(JSON.stringify(parse(initial))===JSON.stringify(parse(examples["Rule 30"])) ? examples["Rule 30"] : initial);
+  load(initial);
   const observer=new ResizeObserver(draw);observer.observe(canvas);
   return ()=>{observer.disconnect();cancelAnimationFrame(frame);root.replaceChildren()}
 }

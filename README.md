@@ -4,7 +4,7 @@
 
 **[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
-[![The Rule 30 circuit and its cubic polynomial beside a rotatable slice with the left cell fixed at zero](docs/Rule30.png)](https://keithadler.github.io/lean-gct/)
+[![Rule 30 after three generations with a seven-cell dependency diagram and a rotating polynomial surface](docs/Generation3.png)](https://keithadler.github.io/lean-gct/?generation=3)
 
 ## Try Rule 30
 
@@ -23,7 +23,27 @@ $$P(l,c,r) = l+c+r-cr-2lc-2lr+2lcr.$$
 
 The editor accepts up to eight single-letter inputs, 0, 1, parentheses and the gates NOT, AND, XOR and OR. Select any two axes and use the other sliders to take a slice. Very large expansions are limited to keep the interface responsive.
 
-[The Lean circuit model](LeanGCT/Circuit.lean) proves that gate translation preserves every Boolean evaluation. It also proves the Rule 30 polynomial identity and all eight outputs. The JavaScript parser, numerical plot and renderer are tested separately. To test the polynomial engine, run `node scripts/test.mjs`. To regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js), run `python3 scripts/standalone.py`.
+## What changes after three generations?
+
+[Jump to generation 3](https://keithadler.github.io/lean-gct/?generation=3) and switch between **Gate expansion** and **Multilinear**. Both surfaces pass through every Boolean vertex. Between vertices, a shared input can appear with higher powers in the gate expansion. Watch the blue nodes to see how each intermediate cell changes.
+
+| Generation | Initial cells | Boolean neighborhoods | Gate terms | Multilinear terms |
+| --- | --- | ---: | ---: | ---: |
+| 1 | l c r | 8 | 7 | 7 |
+| 2 | b l c r d | 32 | 143 | 25 |
+| 3 | a b l c r d e | 128 | 25,087 | 101 |
+
+The letters run from left to right with **c** at the center. Each row of the diagram advances one generation. The large surface shows the final center cell. The 32-generation strip below the truth table is a separate example starting from a single live cell.
+
+## What the verification badge means
+
+- [Gate expansion](LeanGCT/Circuit.lean) preserves every Boolean evaluation. Lean also checks the one-step Rule 30 polynomial and truth table.
+- [Multilinearization](LeanGCT/Multilinear.lean) replaces positive exponents with one and collects like terms. Lean proves that the result agrees on all bit inputs and is the **unique** integer polynomial of degree at most one in each variable with those values. This allows constants and products of different variables.
+- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers generations 1–3.
+
+The uniqueness proof uses a small witness. Suppose two multilinear polynomials differ. Choose a nonzero term of their difference involving the fewest variables. Set those variables to one and all others to zero. Only the chosen term survives, contradicting agreement on all bit inputs.
+
+The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The three example circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to compare both modes with all 168 neighborhoods. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
 
 ## How small can a determinant be?
 
@@ -77,8 +97,8 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 ## Check record
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
-- Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget.
-- Passed `./check.sh` on 2026-12-27. Lake completed 3,854 jobs. The audit checked 88 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
+- Passed `./check.sh` on 2026-12-27. Lake completed 3,858 jobs. The audit checked 105 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 
