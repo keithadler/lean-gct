@@ -10,6 +10,6 @@ html = """<!doctype html>
 <title>Circuit → Polynomial · Lean GCT</title>
 <style>body{margin:0;background:#070e18;padding:clamp(6px,2vw,32px)}#widget{max-width:1200px;margin:auto}</style>
 <div id="widget"></div><script>
-""" + js + "const gen = new URLSearchParams(location.search).get('generation');\nmount(document.getElementById('widget'),gen==='2'||gen==='3'?generations[Number(gen)-1].source:undefined);\n</script>\n"
+""" + js + "const gen = new URLSearchParams(location.search).get('generation');\nmount(document.getElementById('widget'),/^[2-5]$/.test(gen)?generations[Number(gen)-1].source:undefined);\n</script>\n"
 for path in ("Circuit.html", "docs/index.html"):
     (root / path).write_text(html, encoding="utf-8")

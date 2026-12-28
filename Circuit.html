@@ -3,7 +3,7 @@
 <title>Circuit → Polynomial · Lean GCT</title>
 <style>body{margin:0;background:#070e18;padding:clamp(6px,2vw,32px)}#widget{max-width:1200px;margin:auto}</style>
 <div id="widget"></div><script>
-const generations = [{"bits":"00011110","source":"(l XOR (c OR r))"},{"bits":"00011111111100011110000000001110","source":"((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d))))"},{"bits":"00011111111100000000000011110000000000000000111011100000111100011110000000001111111111110000111111111111111100010001111100001110","source":"(((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) XOR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) OR ((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e))))))"}]
+const generations = [{"bits":"00011110","source":"(l XOR (c OR r))"},{"bits":"00011111111100011110000000001110","source":"((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d))))"},{"bits":"00011111111100000000000011110000000000000000111011100000111100011110000000001111111111110000111111111111111100010001111100001110","source":"(((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) XOR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) OR ((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e))))))"},{"bits":"00011111111100000000000000001111111111111111000111111111111100011110000000001111111111111111111100000000000011101111111100001111111111111111000000000000111111111111111111111111000111110000111100000000000011111111111100001111000000000000000000011111111100011110000000001111111111111111000000000000000011100000000000001110000111111111000000000000000000001111111111110001000000001111000000000000000011111111111100000000000000000000000011100000111100001111111111110000000000001111000011111111111111111110000000001110","source":"((((g XOR (a OR b)) XOR ((a XOR (b OR l)) OR (b XOR (l OR c)))) XOR (((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) OR ((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))))) XOR ((((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) XOR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) OR ((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))))) OR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) XOR (((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))) OR ((c XOR (r OR d)) XOR ((r XOR (d OR e)) OR (d XOR (e OR h))))))))"},{"bits":"00011111111100000000000011110000000000000000111011111111111111111111111111111111111111111111111111111111111111110000000011110000000000000000111111111111000000000000000000000000111111111111000011111111111100000000000000000000000000000000000000011111111100000000000000001111111111111111000000000000000011100000000000000000000000000000000000000000000000000000000000000000111111110000000000000000000011111111111111111111111111111111111100011111000011110000000000001111111111110000111111111111111111110000000011110000000000000000111111111111000000000000000000000000111111111111000111100000000011111111111111111111111111111111000100000000000000000000000000000000000000000000000000000000000000001110000011110000111111111111000000000000111100000000000000000000000000000000111011100000000011111111111111111111111111111111111111111111111100011110000000001111111111111111111111111111111100010000000000001111111111111111111111111111000000000000000000000000111111111111000011111111111100000000000000000000000000000000000011100000111100011110000000001111111111110000111111111111111100010000000000000000000000000000000000000000000000000000000000000000111111110000111111111111111100000000000011111111111111111111111100000000000011110000000000001111111111111111111111111111111111111110000000001111111111111111000000000000000011111111111111110001111111111111111111111111111111111111111111111111111111111111111100000000111111111111111111110000000000000000000000000000000000001110000011110000111111111111000000000000111100000000000000000000111111110000111111111111111100000000000011111111111111111111111100000000000011100001111111110000000000000000000000000000000011101111111111111111111111111111111111111111111111111111111111111111000111110000111100000000000011111111111100001111111111111111111111111111111100010001111111110000000000000000000000000000000000000000000000001110000111111111000000000000000000000000000000001110111111111111000000000000000000000000000011111111111111111111111100000000000011110000000000001111111111111111111111111111111111110001111100001110","source":"(((((f XOR (g OR a)) XOR ((g XOR (a OR b)) OR (a XOR (b OR l)))) XOR (((g XOR (a OR b)) XOR ((a XOR (b OR l)) OR (b XOR (l OR c)))) OR ((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))))) XOR ((((g XOR (a OR b)) XOR ((a XOR (b OR l)) OR (b XOR (l OR c)))) XOR (((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) OR ((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))))) OR (((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) XOR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) OR ((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))))))) XOR (((((g XOR (a OR b)) XOR ((a XOR (b OR l)) OR (b XOR (l OR c)))) XOR (((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) OR ((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))))) XOR ((((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) XOR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) OR ((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))))) OR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) XOR (((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))) OR ((c XOR (r OR d)) XOR ((r XOR (d OR e)) OR (d XOR (e OR h)))))))) OR ((((a XOR (b OR l)) XOR ((b XOR (l OR c)) OR (l XOR (c OR r)))) XOR (((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) OR ((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))))) XOR ((((b XOR (l OR c)) XOR ((l XOR (c OR r)) OR (c XOR (r OR d)))) XOR (((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))) OR ((c XOR (r OR d)) XOR ((r XOR (d OR e)) OR (d XOR (e OR h)))))) OR (((l XOR (c OR r)) XOR ((c XOR (r OR d)) OR (r XOR (d OR e)))) XOR (((c XOR (r OR d)) XOR ((r XOR (d OR e)) OR (d XOR (e OR h)))) OR ((r XOR (d OR e)) XOR ((d XOR (e OR h)) OR (e XOR (h OR i))))))))))"}]
 ;
 
 
@@ -14,7 +14,7 @@ const examples = {
   "Repeated input": "(x XOR y) AND (x OR y)"
 };
 function parse(src) {
-  if(src.length>320) throw Error("Limit the expression to 320 characters.");
+  if(src.length>320&&!generations.some(g=>g.source===src)) throw Error("Limit the expression to 320 characters.");
   const t=src.toLowerCase().match(/and|xor|not|or|[^\s]/g)||[];
   let i=0;
   function atom(){
@@ -69,13 +69,47 @@ function expandThird(t){
   }).sort(([a],[b])=>a.length-b.length||a.localeCompare(b));
 }
 const ruleTrees=generations.map(g=>parse(g.source));
-const reducedTrees=ruleTrees.map(t=>compile(t,true));
+// Tables arrive in descending binary order. The subset Möbius transform
+// computes multilinear coefficients directly, with no gate expansion.
+function fromTable(bits,names){
+  if(bits.length!==2**names.length)throw Error("Inconsistent truth table");
+  const c=Array.from(bits,BigInt).reverse();
+  for(let bit=1;bit<c.length;bit*=2)
+    for(let mask=0;mask<c.length;mask++)if(mask&bit)c[mask]-=c[mask-bit];
+  const terms=[];
+  for(let mask=0;mask<c.length;mask++)if(c[mask]){
+    const key=names.filter((_,j)=>mask&(1<<(names.length-1-j))).sort().join("");
+    terms.push([key,c[mask]]);
+  }
+  return terms.sort(([a],[b])=>a.length-b.length||a.localeCompare(b));
+}
+const cells=generations.map(g=>[...new Set(g.source.match(/[a-z]/g))]);
+const reducedTrees=generations.map((g,i)=>fromTable(g.bits,cells[i]));
+function evaluate(terms,env){
+  let sum=0;
+  for(const [key,c] of terms){
+    let v=Number(c);
+    for(const letter of key)v*=env[letter];
+    sum+=v;
+  }
+  return sum;
+}
+// With all other variables fixed, a multilinear polynomial is bilinear
+// plus affine terms. Its four corner values determine the entire slice.
+function slice(terms,env,ax,ay){
+  const at=(x,y)=>evaluate(terms,{...env,[ax]:x,[ay]:y});
+  const a=at(0,0),b=at(1,0),c=at(0,1),d=at(1,1);
+  return (x,y)=>(1-y)*((1-x)*a+x*b)+y*((1-x)*c+x*d);
+}
 function generationOf(t){
   const key=JSON.stringify(t);
   return 1+ruleTrees.findIndex(q=>JSON.stringify(q)===key);
 }
 function compile(t,reduce=false){
-  if(!reduce&&generationOf(t)===3)return expandThird(t);
+  const n=generationOf(t);
+  if(n&&reduce)return reducedTrees[n-1];
+  if(n>3)throw Error("Only multilinear mode is available for generations 4 and 5.");
+  if(n===3)return expandThird(t);
   let budget=60000;
   function rec(t){
     if(t.v)return new Map(t.v==="0"?[]:[[t.v==="1"?"":t.v,1n]]);
@@ -110,9 +144,9 @@ function drawCone(names,values,el,reduced){
   // reintroduce powers of shared variables.
   function evaluateWindow(step,index){
     const inputs=names.slice(index,index+2*step+1);
-    const canonical="ablcrde".slice(3-step,4+step);
+    const canonical=cells[step-1];
     const env=Object.fromEntries(inputs.map((v,i)=>[canonical[i],values[v]]));
-    return reducedTrees[step-1].reduce((v,[k,c])=>v+[...k].reduce((a,s)=>a*env[s],Number(c)),0);
+    return evaluate(reducedTrees[step-1],env);
   }
   const w=names.length*41,h=20*(names.length+1);
   let row=names.map(v=>values[v]),lines="",nodes="";
@@ -168,7 +202,7 @@ function mount(host,initial=examples["Rule 30"]){
   input[type=range]{flex:1;min-width:95px;accent-color:var(--mint);padding:0;margin:0}
   .sub,summary{font-size:12px;color:#9db0c6}summary{cursor:pointer;margin-top:8px}
   [hidden]{display:none!important}
-  #gen{margin:14px 0 0}#gen button{padding:4px 12px}
+  #gen{margin:14px 0 0}#gen button{padding:4px 9px}#gen{gap:5px}#mode:disabled{opacity:1}#rows.long{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#rows.long button{font-size:11px}
   #verified summary{color:var(--mint);font-size:12px}
   #verified a{color:#94c6ff}#verified p{margin:5px 0}
   #rows.wide{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
@@ -200,7 +234,7 @@ function mount(host,initial=examples["Rule 30"]){
   <form class="row"><input type="text" id="src" spellcheck="false" autocomplete="off"><button class="primary">Plot</button></form>
   <div role="alert" id="error"></div>
   <details><summary>Input syntax</summary>Use single letters, 0, 1, parentheses and NOT (!), AND (&amp;), XOR (^), OR (|), in that precedence order. Up to 8 inputs.</details>
-  <div id="gen" class="row"><span class="label">Generation</span><span class="spacer"></span><button>1</button><button>2</button><button>3</button></div>
+  <div id="gen" class="row"><span class="label">Generation</span><span class="spacer"></span><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
   <div id="tree"></div><div id="coneNote" class="sub"></div></section>
   <section><div class="bar"><span class="label">Polynomial</span><button id="copy">Copy</button></div>
   <div id="poly"></div><div class="row"><select id="mode" aria-label="Polynomial form"><option>Gate expansion</option><option>Multilinear</option></select><span class="sub" id="degree"></span></div>
@@ -230,10 +264,11 @@ function mount(host,initial=examples["Rule 30"]){
   }
   function sample(){
     const n=32;
+    const at=$("mode").selectedIndex?slice(terms,values,ax,ay):
+      (x,y)=>run(tree,{...values,[ax]:x,[ay]:y});
     points=Array.from({length:n+1},(_,i)=>Array.from({length:n+1},(_,j)=>{
-      const x=i/n,y=j/n,input={...values,[ax]:x,[ay]:y};
-      const z=$("mode").selectedIndex?terms.reduce((v,[k,c])=>v+[...k].reduce((a,s)=>a*input[s],Number(c)),0):run(tree,input);
-      return [x,y,z];
+      const x=i/n,y=j/n;
+      return [x,y,at(x,y)];
     }));
   }
 
@@ -304,7 +339,7 @@ function mount(host,initial=examples["Rule 30"]){
     label(fmt(z),pin,0,-14,"#fff",13);
   }
   function current(){
-    return $("mode").selectedIndex?terms.reduce((v,[k,c])=>v+[...k].reduce((a,s)=>a*values[s],Number(c)),0):run(tree,values)
+    return $("mode").selectedIndex?evaluate(terms,values):run(tree,values)
   }
   function refresh(resample=true){
     for(const v of Object.keys(values)){
@@ -314,7 +349,8 @@ function mount(host,initial=examples["Rule 30"]){
     }
     $("value").textContent="P = "+fmt(current());
     const word=vars.map(v=>values[v]).join("");
-    for(const b of $("rows").children)b.classList.toggle("chosen",b.dataset.word===word);
+    $("rows").querySelector(".chosen")?.classList.remove("chosen");
+    if(/^[01]*$/.test(word))$("rows").children[(1<<vars.length)-1-parseInt(word||"0",2)].classList.add("chosen");
     if(generation>1){
       drawCone(vars,values,$("tree"),$("mode").selectedIndex===1);
       $("coneNote").textContent=$("mode").selectedIndex
@@ -332,15 +368,21 @@ function mount(host,initial=examples["Rule 30"]){
     $("poly").textContent="P = "+polynomial(terms);
     $("poly").scrollTop=0;
     $("degree").textContent="Degree "+Math.max(0,...terms.map(([k])=>k.length))+" · "+terms.length.toLocaleString("en-US")+(terms.length===1?" term":" terms");
-    $("explain").textContent=$("mode").selectedIndex?"Powers collapse by x² = x. This is the unique multilinear polynomial with this truth table.":"Each gate becomes arithmetic. Repeated inputs can produce higher powers.";
+    $("explain").textContent=generation>3?
+      "Computed directly from "+generations[generation-1].bits.length.toLocaleString("en-US")+" truth-table rows. Gate expansion is skipped.":
+      $("mode").selectedIndex?"Powers collapse by x² = x. This is the unique multilinear polynomial with this truth table.":"Each gate becomes arithmetic. Repeated inputs can produce higher powers.";
     refresh()
   }
   function load(src){
     try{
       const t=parse(src),names=[];
       function walk(q){if(q.v){if(/[a-z]/.test(q.v)&&!names.includes(q.v))names.push(q.v)}else{walk(q.a);if(q.b)walk(q.b)}}
-      walk(t);if(names.length>8)throw Error("Use at most eight different inputs.");
-      forms=[compile(t),compile(t,true)];
+      const n=generationOf(t);
+      walk(t);if(!n&&names.length>8)throw Error("Use at most eight different inputs.");
+      forms=[n>3?null:compile(t),compile(t,true)];
+      if(n>3)$("mode").selectedIndex=1;
+      else if(generation>3)$("mode").selectedIndex=0;
+      $("mode").disabled=n>3;
       tree=t;vars=names;
     }catch(e){$("error").textContent=e.message+" Showing the last valid plot.";return}
     $("error").textContent="";$("src").value=src;
@@ -355,15 +397,17 @@ function mount(host,initial=examples["Rule 30"]){
     });
     const dims=vars.slice();
     for(const d of ["x","y"])if(dims.length<2&&!dims.includes(d))dims.push(d);
-    ax=rule?"c":dims[0];ay=rule?"r":dims[1];
+    ax=rule?"c":dims[0];ay=generation===4?"g":rule?"r":dims[1];
     values=Object.fromEntries(dims.map((v,i)=>[v,v===ax?.32:v===ay?.64:0]));
     for(const id of ["ax","ay"])options($(id),dims);
     $("ax").value=ax;$("ay").value=ay;
     $("coneNote").textContent="";
     if(generation<=1)drawTree(tree,$("tree"));
     $("rows").classList.toggle("wide",vars.length>=5);
+    $("rows").classList.toggle("long",vars.length>8);
     $("vars").innerHTML=dims.map(v=>`<div class="slider"><span id="name${v}"></span><input aria-label="${v}" id="in${v}" type="range" min="0" max="1" step=".01"><output id="val${v}"></output></div>`).join("");
     for(const v of dims)$("in"+v).oninput=e=>{values[v]=+e.target.value;refresh(v!==ax&&v!==ay)};
+    $("rows").scrollTop=0;
     $("rows").replaceChildren();$("order").textContent=vars.join(" ")+" → P";
     for(let i=(1<<vars.length)-1;i>=0;i--){
       const word=vars.length?i.toString(2).padStart(vars.length,"0"):"";
@@ -424,5 +468,5 @@ function mount(host,initial=examples["Rule 30"]){
 }
 
 const gen = new URLSearchParams(location.search).get('generation');
-mount(document.getElementById('widget'),gen==='2'||gen==='3'?generations[Number(gen)-1].source:undefined);
+mount(document.getElementById('widget'),/^[2-5]$/.test(gen)?generations[Number(gen)-1].source:undefined);
 </script>

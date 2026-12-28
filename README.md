@@ -23,7 +23,9 @@ $$P(l,c,r) = l+c+r-cr-2lc-2lr+2lcr.$$
 
 The editor accepts up to eight single-letter inputs, 0, 1, parentheses and the gates NOT, AND, XOR and OR. Select any two axes and use the other sliders to take a slice. Very large expansions are limited to keep the interface responsive.
 
-## What changes after three generations?
+## What changes after five generations?
+
+[Generation 4](https://keithadler.github.io/lean-gct/?generation=4) and [generation 5](https://keithadler.github.io/lean-gct/?generation=5) go straight from the truth table to the multilinear polynomial. Try moving **e** from 0 to 1 in generation 5 with the other sliders at their defaults. The surface changes from OR to XOR. With only c, r and e free, the formula is $c+r-(1+e)cr$.
 
 [Jump to generation 3](https://keithadler.github.io/lean-gct/?generation=3) and switch between **Gate expansion** and **Multilinear**. Both surfaces pass through every Boolean vertex. Between vertices, a shared input can appear with higher powers in the gate expansion. Watch the blue nodes to see how each intermediate cell changes.
 
@@ -32,18 +34,26 @@ The editor accepts up to eight single-letter inputs, 0, 1, parentheses and the g
 | 1 | l c r | 8 | 7 | 7 |
 | 2 | b l c r d | 32 | 143 | 25 |
 | 3 | a b l c r d e | 128 | 25,087 | 101 |
+| 4 | g a b l c r d e h | 512 | skipped | 369 |
+| 5 | f g a b l c r d e h i | 2,048 | skipped | 1,757 |
 
 The letters run from left to right with **c** at the center. Each row of the diagram advances one generation. The large surface shows the final center cell. The 32-generation strip below the truth table is a separate example starting from a single live cell.
+
+### How far does this scale?
+
+The viewer computes integer coefficients using a subset Möbius transform on the truth table. For $n=2t+1$ input cells this takes $O(n2^n)$ arithmetic operations and $O(2^n)$ storage. Each extra generation quadruples the table size. Once the other inputs are fixed, any two-axis slice has the form $a+bx+cy+dxy$. The viewer evaluates four corners and interpolates the mesh.
+
+Run `node scripts/scale.mjs 12` to count terms without building the gate polynomial or rendering the expressions. This separate benchmark uses an array of signed 32-bit coefficients. At generation 12 it handles 33,554,432 input patterns and counts 26,942,695 nonzero terms. The coefficient array alone occupies 128 MiB. Generations 6–12 are benchmark measurements outside the interactive viewer and its Lean-exported test cases.
 
 ## What the verification badge means
 
 - [Gate expansion](LeanGCT/Circuit.lean) preserves every Boolean evaluation. Lean also checks the one-step Rule 30 polynomial and truth table.
 - [Multilinearization](LeanGCT/Multilinear.lean) replaces positive exponents with one and collects like terms. Lean proves that the result agrees on all bit inputs and is the **unique** integer polynomial of degree at most one in each variable with those values. This allows constants and products of different variables.
-- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers generations 1–3.
+- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers both modes for generations 1–3 and multilinear mode for 4–5.
 
 The uniqueness proof uses a small witness. Suppose two multilinear polynomials differ. Choose a nonzero term of their difference involving the fewest variables. Set those variables to one and all others to zero. Only the chosen term survives, contradicting agreement on all bit inputs.
 
-The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The three example circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to compare both modes with all 168 neighborhoods. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
+The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The five Rule 30 circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to check every multilinear polynomial against all its bit inputs (2,728 neighborhoods in total) and compare gate expansions for generations 1–3. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
 
 ## How small can a determinant be?
 

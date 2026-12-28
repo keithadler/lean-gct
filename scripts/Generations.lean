@@ -3,9 +3,9 @@ import Lean
 
 open LeanGCT.Circuit
 
--- The seven consecutive cells are a b l c r d e, centered on c.
+-- The eleven consecutive cells are f g a b l c r d e h i, centered on c.
 def letter (i : ℤ) : String :=
-  ["a","b","l","c","r","d","e"][(i+3).toNat]!
+  ["f","g","a","b","l","c","r","d","e","h","i"][(i+5).toNat]!
 
 def render : Expr ℤ → String
   | .input i => letter i
@@ -26,4 +26,4 @@ def exampleData (t : ℕ) : Lean.Json :=
   Lean.Json.mkObj [("source", Lean.toJson (render (iterate30 t 0))),
     ("bits", Lean.toJson (String.join bits))]
 
-def main : IO Unit := IO.println (Lean.toJson ([1,2,3].map exampleData)).compress
+def main : IO Unit := IO.println (Lean.toJson ([1,2,3,4,5].map exampleData)).compress
