@@ -2,7 +2,7 @@
 
 **Turn a Boolean circuit into a polynomial you can rotate.** Then see how the geometry of a polynomial can prove a lower bound on the size of a determinant.
 
-**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Rule 30 heatmap](https://keithadler.github.io/lean-gct/shapes.html) · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
+**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Rule 30 heatmap](https://keithadler.github.io/lean-gct/shapes.html) · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Permanent versus determinant ↗](https://keithadler.github.io/lean-gct/hessian.html) · [GCT review](REVIEW.md) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
 [![Generation 100 with a Boolean initial row, two continuous axes and an XOR surface](docs/Generation100.png)](https://keithadler.github.io/lean-gct/?generation=100)
 
@@ -348,6 +348,8 @@ theorem dc_bound (K : Type*) [Field K] [CharZero K] (n : ℕ) :
     (↑((n * n + 1) / 2) : ℕ∞) ≤ dc (permPoly K n)
 ```
 
+[See the two Hessians the proof compares ↗](https://keithadler.github.io/lean-gct/hessian.html). The page computes them exactly with integers for n from 2 to 7.
+
 ## What Lean checks
 
 | Result | Declaration |
@@ -359,6 +361,7 @@ theorem dc_bound (K : Type*) [Field K] [CharZero K] (n : ℕ) :
 | dc(perm₃) ≤ 7 over every field, by an explicit matrix and two Schur complements | [dc_perm_three_le](LeanGCT/Small.lean) |
 | Every size d representation of permₙ for n ≥ 2 satisfies n² ≤ 2d in characteristic zero | [mignon_ressayre](LeanGCT/Rank.lean) |
 | The rounded bound for all n, including the trivial cases | [dc_bound](LeanGCT/Complexity.lean) |
+| dc(f) is at least the degree of f, and dc(detₙ) = n | [totalDegree_le_dc, dc_det](LeanGCT/Symmetry.lean) |
 
 All polynomial identities use Mathlib's `MvPolynomial`, `Matrix.permanent` and `Matrix.det`. Sizes start at one. The extended natural value ∞ handles an empty family of representations. The lower bound does not require a general existence theorem.
 
@@ -371,7 +374,21 @@ All polynomial identities use Mathlib's `MvPolynomial`, `Matrix.permanent` and `
 
 ## Orbit closures
 
-[Orbit](LeanGCT/Orbit.lean) defines a GL action by linear substitutions and describes Zariski closure using polynomial equations in the coefficients. It proves invariance under a change of orbit representative. For m < d the permanent occupies the leading m × m block and is multiplied by a fresh variable to the power d − m. `Separation` and `GCT` **state conjectures**. No orbit-closure separation is claimed.
+[Orbit](LeanGCT/Orbit.lean) defines a GL action by linear substitutions and describes Zariski closure using polynomial equations in the coefficients. For m < d the permanent occupies the leading m × m block and is multiplied by a fresh variable to the power d − m. `Separation` and `GCT` **state conjectures**. No orbit-closure separation is claimed.
+
+[Bridge](LeanGCT/Bridge.lean) connects these conjectures to determinantal complexity.
+
+| Result | Declaration |
+| --- | --- |
+| Every linear substitution, singular or not, lands in the orbit closure, over any infinite field | `subst_mem_closure` |
+| An exact representation of size d puts the padded permanent in the closure of the d × d determinant's orbit | `exact_mem_closure` |
+| The `GCT` conjecture implies that dc(permₙ) eventually exceeds nᵏ for every k | `gct_dc` |
+
+The first result follows the line M + t through invertible matrices. Only finitely many t make it singular. The second homogenizes the affine representation with the padding variable and compares values wherever that variable is nonzero.
+
+[Symmetry](LeanGCT/Symmetry.lean) proves that X ↦ AXB multiplies the determinant by det A · det B, and that permuting and scaling rows and columns multiplies the permanent by the scale. Both are fixed by transposition. Adding one row to another fixes the determinant and changes the permanent for every n ≥ 2 (`shear_separates`). All three polynomials in the orbit-closure question are homogeneous of the right degrees.
+
+What these results leave open, and how they relate to published GCT work, is in the [review](REVIEW.md). Border complexity, characterization by symmetry and representation-theoretic obstructions are not formalized here.
 
 ## Reproduce the check
 

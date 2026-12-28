@@ -13,3 +13,5 @@ public import LeanGCT.EdgeAverage
 public import LeanGCT.AveragedCheck
 public import LeanGCT.Timing
 public import LeanGCT.Life
+public import LeanGCT.Bridge
+public import LeanGCT.Symmetry

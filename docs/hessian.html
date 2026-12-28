@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permanent versus determinant · Lean GCT</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#70edca;--orange:#ffb27a;--line:#28364a;--muted:#9fb4cc}
+body{margin:0;background:#070e18;color:#eaf2ff;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:auto;padding:clamp(12px,3vw,32px)}
+header{display:flex;gap:10px 18px;align-items:baseline;flex-wrap:wrap}h1{font-size:22px;margin:0 auto 0 0;letter-spacing:-.3px}
+h2{font-size:17px;margin:30px 0 6px}p{color:#c9d7e8;max-width:76ch}a{color:var(--mint);text-underline-offset:3px}
+button,select{font:inherit;font-size:14px;color:inherit;background:#162539;border:1px solid #364962;border-radius:7px;padding:7px 12px;cursor:pointer;min-height:36px}
+button:hover,select:hover{border-color:#76b9c3}:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;background:#0b1421;padding:14px}
+.card h3{margin:0 0 2px;font-size:15px}.card .sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px;background:#090e17;image-rendering:pixelated}
+.big{font:600 26px ui-monospace,monospace;font-variant-numeric:tabular-nums}.ok{color:var(--mint)}.warn{color:var(--orange)}
+.key{display:flex;gap:14px;color:var(--muted);font-size:13px;margin-top:8px;flex-wrap:wrap}.key i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;margin-top:6px}td,th{border-bottom:1px solid var(--line);padding:6px 12px;text-align:right}th{color:var(--muted);font-weight:600}td:first-child,th:first-child{text-align:left}
+.mat{font:14px/1.6 ui-monospace,monospace;display:inline-grid;gap:2px 14px;padding:8px 12px;border-left:2px solid #4b5f78;border-right:2px solid #4b5f78;border-radius:4px;text-align:right}
+.row{display:flex;gap:28px;flex-wrap:wrap;align-items:center}
+.note{color:var(--muted);font-size:13px}
+</style>
+<main>
+<header><h1>Why a determinant must be at least n²/2 wide</h1>
+<a href="index.html">Polynomial explorer</a><a href="circuits.html">Circuits over time</a><a href="https://github.com/keithadler/lean-gct">Lean proofs</a></header>
+<p>Valiant's question asks how large a matrix of affine forms must be if its determinant equals the n × n permanent. Mignon and Ressayre compare second derivatives at a point where the polynomial vanishes. Lean checks their argument in <a href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/Rank.lean">Rank.lean</a>. Here you can see the two Hessians it compares, computed exactly with integers.</p>
+
+<div class="bar"><label for="n">Matrix size n</label><select id="n"></select></div>
+<div class="grid">
+<section class="card"><h3>Permanent, n × n</h3><p class="sub" id="psub"></p><canvas id="pc"></canvas>
+<p>Hessian rank <span class="big ok" id="prank"></span></p></section>
+<section class="card"><h3>Determinant, n × n</h3><p class="sub" id="dsub"></p><canvas id="dc"></canvas>
+<p>Hessian rank <span class="big warn" id="drank"></span></p></section>
+</div>
+<div class="key"><span><i style="background:var(--mint)"></i>positive</span><span><i style="background:var(--orange)"></i>negative</span><span><i style="background:#1a2638"></i>zero</span><span>Rows and columns are the n² variables in reading order.</span></div>
+<p id="verdict"></p>
+
+<h2>How the bound follows</h2>
+<p>At a zero of a d × d determinant of affine forms, the Hessian has rank at most 2d. Lean proves this as <code>det_hessian_diag_rank_le_two_mul</code>. Substituting affine forms cannot raise the rank. The permanent's Hessian at the point on the left has rank n², so any representation needs n² ≤ 2d. The right panel shows the 2d ceiling in action for the determinant itself.</p>
+
+<h2>A symmetry the permanent lacks</h2>
+<p>Adding one row to another never changes a determinant. It does change a permanent. GCT's program starts from this asymmetry: the determinant has many more symmetries, and both polynomials are determined by them. Lean proves the shear statement for every n ≥ 2 in <code>shear_separates</code>.</p>
+<div class="bar"><button id="again">New matrix</button></div>
+<div class="row"><div><div class="note">M</div><div class="mat" id="m0"></div></div><div><div class="note">Row 1 added to row 0</div><div class="mat" id="m1"></div></div>
+<table><tr><th></th><th>M</th><th>After</th></tr><tr><td>Determinant</td><td id="d0"></td><td id="d1"></td></tr><tr><td>Permanent</td><td id="p0"></td><td id="p1"></td></tr></table></div>
+
+<h2>What is known about dc(permₙ)</h2>
+<table><tr><th>n</th><th>Lower bound in Lean</th><th>Upper bound</th></tr><tbody id="known"></tbody></table>
+<p class="note">Lean proves ⌈n²/2⌉ for all n, dc(perm₂) = 2 and dc(perm₃) ≤ 7. The exact value dc(perm₃) = 7 is due to Alper, Bogart and Velasco (2017), and the general upper bound 2ⁿ − 1 to Grenet (2011). Neither of those is in Lean here. Landsberg, Manivel and Ressayre (2013) extended the n²/2 bound to border complexity, which is what orbit closures measure. That extension is not formalized here either. A separate Lean development, linked from the README, reports a stronger cubic lower bound for large complex permanents. It is not part of this project.</p>
+</main>
+<script>
+/*CORE*/
+const big = x => BigInt(x);
+function permB(M) { // Ryser's formula, exact
+  const n = M.length;
+  if (!n) return 1n;
+  let total = 0n;
+  for (let s = 1; s < 1 << n; s++) {
+    let prod = 1n, bits = 0;
+    for (let j = 0; j < n; j++) bits += s >> j & 1;
+    for (let i = 0; i < n && prod; i++) { let r = 0n; for (let j = 0; j < n; j++) if (s >> j & 1) r += M[i][j]; prod *= r; }
+    total += (n - bits) % 2 ? -prod : prod;
+  }
+  return total;
+}
+function eliminate(M) { // Bareiss elimination: returns [rank, determinant]
+  const A = M.map(r => r.slice()), rows = A.length, cols = rows ? A[0].length : 0;
+  let rank = 0, prev = 1n, sign = 1n;
+  for (let c = 0; c < cols && rank < rows; c++) {
+    let p = rank; while (p < rows && A[p][c] === 0n) p++;
+    if (p === rows) continue;
+    if (p !== rank) { [A[p], A[rank]] = [A[rank], A[p]]; sign = -sign; }
+    for (let i = rank + 1; i < rows; i++) {
+      for (let j = c + 1; j < cols; j++) A[i][j] = (A[i][j] * A[rank][c] - A[i][c] * A[rank][j]) / prev;
+      A[i][c] = 0n;
+    }
+    prev = A[rank][c]; rank++;
+  }
+  return [rank, rank === rows && rows === cols ? sign * (rows ? prev : 1n) : 0n];
+}
+const detB = M => eliminate(M)[1], rankB = M => eliminate(M)[0];
+// Both polynomials have degree at most one in each variable, so a mixed second
+// derivative is exactly an inclusion–exclusion of four evaluations.
+function hessian(f, P) {
+  const n = P.length, N = n * n, H = Array.from({length: N}, () => Array(N).fill(0n));
+  const at = (a, va, b, vb) => { const M = P.map(r => r.slice()); M[a / n | 0][a % n] = va; M[b / n | 0][b % n] = vb; return f(M); };
+  for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++)
+    H[a][b] = H[b][a] = at(a, 1n, b, 1n) - at(a, 1n, b, 0n) - at(a, 0n, b, 1n) + at(a, 0n, b, 0n);
+  return H;
+}
+// The points from Entries.lean and Determinant.lean.
+const permPoint = n => Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === 0 && j === 0 ? big(1 - n) : 1n));
+const detPoint = n => Array.from({length: n}, (_, i) => Array.from({length: n}, (_, j) => i === j && i < n - 1 ? 1n : 0n));
+/*END*/
+const $ = id => document.getElementById(id);
+function paint(canvas, H) {
+  const N = H.length, g = canvas.getContext("2d"), s = Math.max(1, Math.floor(560 / N));
+  canvas.width = canvas.height = N * s;
+  let most = 0n; for (const r of H) for (const v of r) { const a = v < 0n ? -v : v; if (a > most) most = a; }
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const v = H[i][j], t = most ? 0.35 + 0.65 * Number(v < 0n ? -v : v) / Number(most) : 0;
+    g.fillStyle = v === 0n ? "#1a2638" : v > 0n ? `rgba(112,237,202,${t})` : `rgba(255,178,122,${t})`;
+    g.fillRect(j * s, i * s, s - (s > 3), s - (s > 3));
+  }
+}
+function show() {
+  const n = Number($("n").value), P = permPoint(n), D = detPoint(n);
+  const hp = hessian(permB, P), hd = hessian(detB, D), rp = rankB(hp), rd = rankB(hd);
+  $("psub").textContent = `At the all-ones matrix with entry (0,0) set to ${1 - n}. Permanent there: ${permB(P)}.`;
+  $("dsub").textContent = `At the diagonal matrix with ${n - 1} ones and one zero. Determinant there: ${detB(D)}.`;
+  paint($("pc"), hp); paint($("dc"), hd);
+  $("prank").textContent = `${rp} = n²`; $("drank").textContent = `${rd} ≤ 2n`;
+  const need = Math.ceil(n * n / 2);
+  $("verdict").innerHTML = `So a determinant equal to perm<sub>${n}</sub> must be at least <b>${need} × ${need}</b>, since ${rp} ≤ 2d forces d ≥ ${need}.`;
+}
+function shear() {
+  const r = () => big(Math.floor(Math.random() * 7) - 3);
+  let M, S;
+  do { // some matrices happen to keep the permanent: draw again
+    M = Array.from({length: 3}, () => Array.from({length: 3}, r)); S = M.map(x => x.slice());
+    S[0] = S[0].map((v, j) => v + M[1][j]);
+  } while (permB(M) === permB(S));
+  const draw = (el, A) => { el.style.gridTemplateColumns = "repeat(3,auto)"; el.innerHTML = A.flat().map(v => `<span>${v}</span>`).join(""); };
+  draw($("m0"), M); draw($("m1"), S);
+  $("d0").textContent = detB(M); $("d1").textContent = detB(S);
+  const p0 = permB(M), p1 = permB(S);
+  $("p0").textContent = p0; $("p1").innerHTML = p0 === p1 ? `${p1}` : `<span class="warn">${p1}</span>`;
+}
+for (let n = 2; n <= 7; n++) $("n").add(new Option(`${n} × ${n}`, n, n === 4, n === 4));
+$("n").onchange = show; $("again").onclick = shear;
+$("known").innerHTML = [2, 3, 4, 5, 6, 10, 20].map(n => `<tr><td>${n}</td><td>${Math.ceil(n * n / 2)}</td><td>${n === 2 ? 2 : (2n ** big(n) - 1n).toLocaleString("en-US")}</td></tr>`).join("");
+show(); shear();
+</script>

@@ -15,6 +15,7 @@ if command -v node >/dev/null; then
   cases=$(mktemp)
   trap 'rm -f "$cases"' EXIT
   node scripts/machine-test.mjs "$cases"
+  node scripts/hessian-test.mjs
   lake env lean --run scripts/Waves.lean "$cases"
 else
   echo 'Node.js not found: skipped the browser trace comparison' >&2
