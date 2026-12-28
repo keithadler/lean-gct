@@ -37,3 +37,6 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.centerTable_counts
 #print axioms LeanGCT.Circuit.PairLaw.uniform_iff_collision
 #print axioms LeanGCT.Circuit.PairLaw.uniform_iff_bias
+#print axioms LeanGCT.Circuit.PairLaw.bias_tail_bound
+#print axioms LeanGCT.Circuit.PairLaw.bias_tail_decay
+#print axioms LeanGCT.Circuit.PairLaw.uniform_iff_trimmed

@@ -2,7 +2,7 @@
 from fractions import Fraction
 
 
-def stats(t):
+def stats(t, *, trim=False):
     n = 1 << (2*t - 1)
     ones = (1 << n) - 1
     # Bit b of column i is bit i of the background number b.
@@ -14,6 +14,10 @@ def stats(t):
             pattern |= pattern << (2*block)
             block *= 2
         columns.append(pattern)
+
+    if trim:
+        for i in range(1, t//5 + 1):
+            columns[-i] = 0
 
     def corner(x, y):
         row = columns[:t] + [x, y] + columns[t:]
@@ -47,3 +51,12 @@ if __name__ == '__main__':
         p, bs = stats(t)
         print(t, p, *bs, sep=',')
     assert stats(4)[0] == Fraction(77, 512) < Fraction(679, 4096) == stats(5)[0]
+
+    # Compare the seven biases before and after fixing the far right to zero.
+    rate = 8 * Fraction(41, 64)**5
+    for t in range(1, 13):
+        full = stats(t)[1]
+        trimmed = stats(t, trim=True)[1]
+        delta = max(abs(x - y) for x, y in zip(full, trimmed))
+        assert delta <= rate**(t//5)
+    assert delta == Fraction(27, 524288)

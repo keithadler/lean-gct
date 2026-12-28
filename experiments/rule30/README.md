@@ -15,3 +15,5 @@ The simulation compares selected packed runs with a scalar implementation throug
 ## Exact small depths
 
 Run `python3 exact.py` with Python 3.10 or newer to enumerate every background through generation 12. Each output row gives the exact collision probability and seven signed biases as rational numbers. Mask bits 1, 2 and 4 select the differences of corners 10, 01 and 11 from 00 respectively. The script checks the sum of squares against independently counted complementary pairs and verifies that the collision probability rises between generations 4 and 5.
+
+The same script compares all seven biases against a second enumeration with the last floor(t/5) inputs fixed to zero. At depth 12 the largest absolute change is 27/524288. The general bound for arbitrary replacements is proved in [RightTail.lean](../../LeanGCT/RightTail.lean).

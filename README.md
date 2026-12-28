@@ -71,6 +71,28 @@ and proves in `uniform_iff_bias` that the conjecture holds exactly when all seve
 
 The [Wolfram Rule 30 Prizes](https://www.rule30prize.org/) ask about a single nonzero cell evolving over time. Here we study a distribution over random initial rows at each fixed depth. We make no priority claim.
 
+### How much can the far right change a correlation?
+
+[RightTail.lean](LeanGCT/RightTail.lean) proves an exponential bound on the effect of replacing the **last** $d=\lfloor t/5\rfloor$ **bits** of the $2t+1$ initial cells. This is one fifth of the right half. The replacement may depend on the entire random row. Use the same replacement in all four evaluations. Write $b'_m(t)$ for the resulting bias.
+
+For every positive depth and every mask, `bias_tail_bound` gives
+
+$$
+|b_m(t)-b'_m(t)|\leq \left(8(41/64)^5\right)^d.
+$$
+
+The base is about 0.8632. At generation 1,000, changing the final 200 bits shifts each correlation by less than $1.7\times 10^{-13}$.
+
+**Why the bound holds.** Call a cell sensitive if some change to the chosen suffix could flip it. For one fair random row, write $p_n(i)$ for its probability of sensitivity after $n$ steps at position $i$. Rule 30 gives
+
+$$
+p_{n+1}(i)\le p_n(i-1)+p_n(i)+\tfrac12 p_n(i+1).
+$$
+
+If only the right neighbor is sensitive, it can affect the update only when the center is zero. Flipping the initial bit at $i-n$ flips that center while leaving the right neighbor's sensitivity unchanged. This pairing justifies the factor of one half without assuming independent neighbors. Bounding the recurrence with spatial weights $8^i$ gives the factor $1/64+1/8+1/2=41/64$ relative to the moving right boundary. A union bound covers all four corners.
+
+**What this proves about the limit.** By `bias_tail_decay`, the difference above tends to zero. By `uniform_iff_trimmed`, it suffices to prove that the seven biases tend to zero with those last bits fixed to zero. That step is still open here. A small change in a correlation does not imply that the correlation itself is small.
+
 ## Explore generation 12
 
 [Open the 25-cell viewer](https://keithadler.github.io/lean-gct/?generation=12). The full multilinear polynomial has **26,942,695 nonzero terms**. The viewer computes only the two-variable slice you select.
@@ -187,7 +209,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 4,300 jobs. The audit checked 128 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 4,390 jobs. The audit checked 151 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 
