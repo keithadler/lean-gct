@@ -1,0 +1,26 @@
+import LeanGCT
+import Lean.Util.CollectAxioms
+
+open Lean LeanGCT in
+run_cmd do
+  let env ← getEnv
+  let mut count : Nat := 0
+  for (name, info) in env.constants do
+    unless info.isTheorem && (`LeanGCT).isPrefixOf name do continue
+    count := count + 1
+    for ax in ← collectAxioms name do
+      unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
+        throwError "{name} depends on disallowed constant {ax}"
+  if count == 0 then throwError "No LeanGCT theorems found"
+  logInfo m!"Checked {count} theorem declarations in LeanGCT"
+
+open LeanGCT
+#print axioms projection_iff
+#print axioms dc_eq_find
+#print axioms dc_perm_two
+#print axioms dc_perm_three_le
+#print axioms permanent_full_rank
+#print axioms mignon_ressayre
+#print axioms dc_bound
+#print axioms glAction
+#print axioms closure_of_orbit
