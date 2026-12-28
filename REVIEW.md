@@ -29,6 +29,8 @@ GCT turns Valiant's permanent-versus-determinant question into geometry: is the 
 ## Where GCT stands
 
 - Mulmuley and Sohoni, *Geometric Complexity Theory I* (SIAM J. Comput., 2001) and *II* (2008), set out the program.
-- Mignon and Ressayre (2004) proved dc(permₙ) ≥ n²/2 for every n, and Lean checks it here. Landsberg, Manivel and Ressayre extended it to border complexity in 2013. The README's provenance section links a separate Lean development that reports a stronger cubic bound for large complex permanents. This review did not check that work.
+- Mignon and Ressayre (2004) proved dc(permₙ) ≥ n²/2 for every n, and Lean checks it here. Landsberg, Manivel and Ressayre extended it to border complexity in 2013.
+- Two later results beat n²/2, and neither is in Lean here. Over the real numbers, [Yabe (2015)](https://arxiv.org/abs/1504.00151) proves dc(permₙ) ≥ (n − 1)² + 1. A December 2026 preprint by [Ju](https://arxiv.org/abs/2612.16495) proves ⌈2(n − 2)(n − 3)/3⌉ + 1 for border complexity when n ≥ 4. Its abstract names no field. That bound passes n²/2 from n = 19, and because border complexity never exceeds dc, it bounds dc too. It is a preprint and has not yet been through peer review.
+- The README's provenance section links a separate Lean development that reports a stronger cubic bound for large complex permanents. This review did not check that work.
 - The best general upper bound is dc(permₙ) ≤ 2ⁿ − 1 (Grenet, 2011). For n = 3 the exact value is 7 (Alper, Bogart and Velasco, 2017). Lean here proves dc(perm₃) ≤ 7 and dc(perm₂) = 2.
 - The simplest kind of obstruction, an occurrence obstruction, cannot separate the padded permanent from the determinant (Bürgisser, Ikenmeyer and Panova, 2019). Multiplicity obstructions remain possible.
