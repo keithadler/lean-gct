@@ -54,15 +54,16 @@ textarea{width:100%;height:220px;font:12px/1.5 ui-monospace,monospace;background
 <div id="nogl" hidden>This browser has WebGL 2 turned off, so the 3D view cannot draw. The waveforms below still work.</div></div>
 <div class="bar"><button id="play" class="primary">Play</button><button id="back">− Gate delay</button><button id="next">+ Gate delay</button><button id="jump">Next settled</button><input type="range" id="scrub" min="0" value="0" aria-label="Time in gate delays"><span id="when"></span></div>
 <div class="bar"><label>Speed <select id="speed"><option value="2">2 delays/s</option><option value="6" selected>6 delays/s</option><option value="20">20 delays/s</option><option value="60">60 delays/s</option></select></label>
-<div id="trail" role="group" aria-label="Cycles of history"><span class="key">Cycles of history</span><button value="2">2</button><button value="4">4</button><button value="8">8</button><button value="16">16</button></div>
+<div id="trail" role="group" aria-label="Cycles of history"><span class="key">Cycles of history</span><button value="2">2</button><button value="4">4</button><button value="8">8</button><button value="16">16</button><button value="32">32</button></div>
+<button id="tape">Registers only</button>
 <button id="front">Front view</button><button id="reset">Reset view</button>
 <span class="key"><i style="height:7px;background:#70edca"></i>1</span><span class="key"><i style="height:2px;background:#6482a5"></i>0</span><span class="key"><i style="height:7px;background:#ff9a4d"></i>glitch</span></div>
-<div class="bar"><button id="png">Save picture</button><button id="video">Save video</button><button id="all">Save all nine in one picture</button><span id="saved" class="key" role="status"></span></div>
+<div class="bar"><button id="png">Save picture</button><button id="video">Save video</button><button id="all">Save nine in one picture</button><span id="saved" class="key" role="status"></span></div>
 <div id="waves"></div>
 <details><summary>Load your own circuit (.bench)</summary>
-<p class="help">Paste an ISCAS netlist or open a file. Gates: AND, NAND, OR, NOR, XOR, XNOR, NOT, BUFF and DFF. Up to 600 nets. Optional lines: <code># init Q0=1</code> sets a starting value and <code># stim A=0110</code> sets an input for each cycle. The circuit stays in this browser.</p>
+<p class="help">Paste an ISCAS netlist or open a file. Gates: AND, NAND, OR, NOR, XOR, XNOR, NOT, BUFF and DFF. Up to 2,000 nets. Optional lines: <code># init Q0=1</code> sets a starting value and <code># stim A=0110</code> sets an input for each cycle. To seed the Game of Life, edit its <code># init</code> line, for example <code># init Q_3_4=1</code>. The circuit stays in this browser.</p>
 <form id="load"><textarea id="bench" spellcheck="false" aria-label="Netlist"></textarea><div class="bar"><button class="primary">Run circuit</button><input type="file" id="file" accept=".bench,.txt" aria-label="Open a .bench file"></div><div id="error" role="alert"></div></form></details>
-<details><summary>What this simulates</summary><p class="help">Every gate takes one unit of time and wires take none. Inputs change and registers load together on each clock edge, and all registers start at 0 unless the netlist says otherwise. Real chips have different delays per gate and wire, so real glitches differ. A glitch here is a value that a net takes and drops within one cycle. Circuits with feedback loops use a fixed 12-delay cycle and have no glitch count.</p></details>
+<details><summary>What this simulates</summary><p class="help">Every gate takes one unit of time and wires take none. Inputs change and registers load together on each clock edge, and all registers start at 0 unless the netlist says otherwise. Real chips have different delays per gate and wire, so real glitches differ. A glitch here is a value that a net takes and drops within one cycle. Circuits with feedback loops use a fixed 12-delay cycle and have no glitch count. The Game of Life board wraps round, and its wires stop where they leave the edge.</p></details>
 </main>
 <script>
 // Gate-level netlists simulated with one unit of delay per gate, then drawn
@@ -74,12 +75,13 @@ const KINDS = {
   XOR: v => v.filter(Boolean).length % 2 === 1, XNOR: v => v.filter(Boolean).length % 2 === 0,
   NOT: v => !v[0], BUFF: v => !!v[0]
 };
-const LIMIT = 600;
+const LIMIT = 2000;
 
 // ISCAS .bench format. "# init A=1 B=1" sets start-up values and
 // "# stim A=0110" sets the input bits for each cycle (repeated as needed).
+// "# view rows=16 gap=1.2 grid=8 tape=1 cycles=32" chooses how to draw it.
 function parseBench(src) {
-  const nets = [], byName = new Map(), outputs = [], init = {}, stim = {};
+  const nets = [], byName = new Map(), outputs = [], init = {}, stim = {}, view = {};
   function define(net, line) {
     if (byName.has(net.name)) throw Error(`Line ${line}: “${net.name}” is defined twice.`);
     byName.set(net.name, nets.length);
@@ -87,6 +89,11 @@ function parseBench(src) {
     if (nets.length > LIMIT) throw Error(`Limit the circuit to ${LIMIT} nets.`);
   }
   src.split(/\r?\n/).forEach((raw, i) => {
+    const hint = raw.match(/^\s*#\s*view\s+(.*)$/i);
+    if (hint) {
+      for (const [, k, v] of hint[1].matchAll(/(rows|gap|grid|tape|cycles)=(\d+(?:\.\d+)?)/g)) view[k] = Number(v);
+      return;
+    }
     const line = i + 1, note = raw.match(/^\s*#\s*(init|stim)\s+(.*)$/i);
     if (note) {
       for (const [, k, v] of note[2].matchAll(/([^\s=]+)=([01]+)/g))
@@ -119,8 +126,10 @@ function parseBench(src) {
     return byName.get(name);
   };
   for (const n of nets) n.from = n.from.map(x => find(x, n.line));
-  return {nets, outputs: outputs.map(([n, l]) => find(n, l)), init, stim, byName};
+  return {nets, outputs: outputs.map(([n, l]) => find(n, l)), init, stim, view, byName};
 }
+
+const cyclesOf = c => Math.max(2, Math.min(64, Math.floor(c.view.cycles || 16)));
 
 // Rank = longest path in gate delays from an input or register. A gate that
 // closes a combinational loop is recorded in `loops` and left out of ranking.
@@ -211,7 +220,7 @@ function adder(n) {
       : ["S0 = XOR(A0, B0)", "C1 = AND(A0, B0)"]),
     bits(n, i => `OUTPUT(S${i})`), `OUTPUT(C${n})`);
 }
-function multiplier(n) {
+function multiplier(n, A = A4, B = B4) {
   const out = [];
   let row = bits(n, i => `X0_${i}`), top = null;
   bits(n, j => bits(n, i => out.push(`X${j}_${i} = AND(A${i}, B${j})`)));
@@ -231,16 +240,85 @@ function multiplier(n) {
     if (j < n - 1) out.push(`M${j} = BUFF(${row[0]})`);
   }
   [...row, top].forEach((s, i) => out.push(`M${n - 1 + i} = BUFF(${s})`));
-  return lines("# stim " + bits(n, i => [stimOf("A" + i, A4, i), stimOf("B" + i, B4, i)]).flat().join(" "),
+  return lines("# stim " + bits(n, i => [stimOf("A" + i, A, i), stimOf("B" + i, B, i)]).flat().join(" "),
     bits(n, i => `INPUT(A${i})`), bits(n, i => `INPUT(B${i})`), out, bits(2 * n, i => `OUTPUT(M${i})`));
 }
 function ruleRing(n) {
-  return lines(`# init Q${n >> 1}=1`,
+  return lines(`# init Q${n >> 1}=1`, `# view rows=${n}`,
     bits(n, i => [`Q${i} = DFF(N${i})`, `O${i} = OR(Q${i}, Q${(i + 1) % n})`, `N${i} = XOR(Q${(i + n - 1) % n}, O${i})`]),
     bits(n, i => `OUTPUT(Q${i})`));
 }
+// Rule 90: each cell becomes the XOR of its two neighbours.
+function sierpinski(n) {
+  return lines(`# init Q${n >> 1}=1`, `# view rows=${n} tape=1`,
+    bits(n, i => [`Q${i} = DFF(N${i})`, `N${i} = XOR(Q${(i + n - 1) % n}, Q${(i + 1) % n})`]));
+}
+// Batcher's odd-even merge sort. On bits, a comparator is one OR and one AND.
+function sorter(n) {
+  const out = [], now = bits(n, i => `I${i}`);
+  let stage = 0;
+  for (let p = 1; p < n; p *= 2) for (let k = p; k >= 1; k = k / 2) {
+    stage++;
+    for (let j = k % p; j + k < n; j += 2 * k) for (let i = 0; i < Math.min(k, n - j - k); i++) {
+      const a = i + j, b = a + k;
+      if (Math.floor(a / (2 * p)) !== Math.floor(b / (2 * p))) continue;
+      out.push(`S${stage}_${a} = OR(${now[a]}, ${now[b]})`, `S${stage}_${b} = AND(${now[a]}, ${now[b]})`);
+      now[a] = `S${stage}_${a}`; now[b] = `S${stage}_${b}`;
+    }
+  }
+  const W = [0x9669, 0x0F31, 0xA55A, 0x8001, 0x7BDE, 0x1248, 0xF00F, 0x3C97, 0x0100, 0xFEFF, 0x5555, 0xC3A1, 0x00FF, 0x6D2B, 0xE817, 0x2490];
+  return lines("# stim " + bits(n, i => stimOf("I" + i, W, i)).join(" "), `# view rows=${n}`,
+    bits(n, i => `INPUT(I${i})`), out, bits(n, i => `Z${i} = BUFF(${now[i]})`), bits(n, i => `OUTPUT(Z${i})`));
+}
+// Kogge–Stone adder: carries meet in a tree instead of walking bit by bit.
+const A16 = [1, 65535, 21845, 40000, 32768, 12345, 255, 65535, 4095, 50000, 7, 61680, 30000, 9999, 43690, 1024];
+const B16 = [2, 1, 43690, 25535, 32768, 54321, 1, 65535, 61441, 1234, 65529, 3855, 30000, 1, 21846, 64512];
+function treeAdder(n) {
+  const out = [], g = bits(n, i => `G0_${i}`), p = bits(n, i => `P0_${i}`);
+  bits(n, i => out.push(`G0_${i} = AND(A${i}, B${i})`, `P0_${i} = XOR(A${i}, B${i})`));
+  for (let d = 1, s = 1; d < n; d *= 2, s++) {
+    const g0 = [...g], p0 = [...p];
+    for (let i = d; i < n; i++) {
+      out.push(`H${s}_${i} = AND(${p0[i]}, ${g0[i - d]})`, `G${s}_${i} = OR(${g0[i]}, H${s}_${i})`);
+      g[i] = `G${s}_${i}`;
+      if (i >= 2 * d) { out.push(`P${s}_${i} = AND(${p0[i]}, ${p0[i - d]})`); p[i] = `P${s}_${i}`; }
+    }
+  }
+  return lines("# stim " + bits(n, i => [stimOf("A" + i, A16, i), stimOf("B" + i, B16, i)]).flat().join(" "), `# view rows=${n + 1} gap=2.4`,
+    bits(n, i => [`INPUT(A${i})`, `INPUT(B${i})`]), out,
+    bits(n, i => i ? `S${i} = XOR(P0_${i}, ${g[i - 1]})` : "S0 = BUFF(P0_0)"), `S${n} = BUFF(${g[n - 1]})`,
+    bits(n + 1, i => `OUTPUT(S${i})`));
+}
+// Conway's Life, one register and 23 gates per cell, on an n × n torus.
+// Each cell adds its eight neighbours, then keeps totals of 2 (if alive) and 3.
+function life(n, alive) {
+  const at = (x, y) => `${(x + n) % n}_${(y + n) % n}`;
+  return lines(`# view grid=${n} tape=1 cycles=32`, "# init " + alive.map(([x, y]) => `Q_${at(x, y)}=1`).join(" "),
+    bits(n, y => bits(n, x => {
+      const c = at(x, y), q = (dx, dy) => `Q_${at(x + dx, y + dy)}`, w = k => `${k}_${c}`;
+      const full = (k, a, b, d) => [`X${k}_${c} = XOR(${a}, ${b})`, `S${k}_${c} = XOR(X${k}_${c}, ${d})`, `M${k}_${c} = AND(${a}, ${b})`,
+        `K${k}_${c} = AND(X${k}_${c}, ${d})`, `C${k}_${c} = OR(M${k}_${c}, K${k}_${c})`];
+      return [`${w("Q")} = DFF(${w("N")})`, ...full(1, q(-1, -1), q(0, -1), q(1, -1)), ...full(2, q(-1, 0), q(1, 0), q(-1, 1)),
+        `${w("S3")} = XOR(${q(0, 1)}, ${q(1, 1)})`, `${w("C3")} = AND(${q(0, 1)}, ${q(1, 1)})`, ...full(4, w("S1"), w("S2"), w("S3")),
+        `${w("U")} = AND(${w("C1")}, ${w("C2")})`, `${w("V")} = AND(${w("C3")}, ${w("C4")})`, `${w("F")} = NOR(${w("U")}, ${w("V")})`,
+        `${w("O")} = XOR(${w("C1")}, ${w("C2")}, ${w("C3")}, ${w("C4")})`, `${w("L")} = OR(${w("S4")}, ${w("Q")})`,
+        `${w("N")} = AND(${w("O")}, ${w("F")}, ${w("L")})`];
+    })));
+}
+const GROUP = ["life", "multiplier8", "sorter", "rule90", "tree", "rule30", "adder", "flipflop", "ring"];
+const A8 = [3, 255, 100, 17, 255, 128, 77, 200, 0, 99, 171, 85, 254, 15, 201, 64];
+const B8 = [5, 1, 200, 19, 255, 128, 91, 125, 0, 101, 205, 170, 3, 240, 33, 65];
 const num = (v, p, n) => bits(n, i => v(p + i) << i).reduce((a, b) => a + b, 0);
 const machines = {
+  life: {title: "Conway’s Game of Life", note: "A glider crossing 64 cells made only of gates. The solid shape behind the chip is its past.",
+    bench: life(8, [[1, 0], [2, 1], [0, 2], [1, 2], [2, 2]])},
+  multiplier8: {title: "8 × 8 array multiplier", note: "The bigger the array, the longer it flickers before the answer lands.", bench: multiplier(8, A8, B8),
+    read: v => `${num(v, "A", 8)} × ${num(v, "B", 8)} = ${num(v, "M", 16)}`},
+  sorter: {title: "16-input sorting network", note: "Batcher’s network. Whatever goes in, the 1s come out on top.", bench: sorter(16),
+    read: v => `${bits(16, i => v("I" + i)).join("")} = ${bits(16, i => v("Z" + i)).join("")}`},
+  rule90: {title: "Sierpinski triangle from XOR gates", note: "Rule 90 in 32 cells: one register and one XOR each.", bench: sierpinski(32)},
+  tree: {title: "16-bit Kogge–Stone adder", note: "Carries meet in a tree, so 16 bits settle in 10 gate delays.", bench: treeAdder(16),
+    read: v => `${num(v, "A", 16)} + ${num(v, "B", 16)} = ${num(v, "S", 17)}`},
   s27: {title: "ISCAS ’89 s27", note: "A published sequential benchmark with three registers.", bench: `# stim G0=0110100110010110 G1=0011010011100101 G2=0101100010110010 G3=0001011101001101
 INPUT(G0)
 INPUT(G1)
@@ -287,7 +365,7 @@ Q2 = DFF(Q1)
 Q3 = DFF(Q2)
 F = XNOR(Q3, Q2)
 OUTPUT(Q3)`, read: v => `state = ${num(v, "Q", 4)}`},
-  rule30: {title: "Rule 30 in hardware", note: "Sixteen registers in a ring, one XOR and one OR per cell.", rows: 16, bench: ruleRing(16)},
+  rule30: {title: "Rule 30 in hardware", note: "Sixteen registers in a ring, one XOR and one OR per cell.", bench: ruleRing(16)},
   flipflop: {title: "Edge-triggered D flip-flop", note: "Six NAND gates. Q copies D only when CLK rises.", bench: `# init N2=1 N3=1 QN=1
 # stim CLK=01010101 D=1110001011100010
 INPUT(D)
@@ -325,8 +403,42 @@ OUTPUT(23)
 
 // Place nets in columns by rank. Wires that span columns get a slot in each
 // one they cross; wires that go backwards use lanes beneath the schematic.
-// `rows` keeps a cellular automaton's cells in order, one per row.
-function layout(c, sim, rows = 0) {
+// Lay cells out as they sit on the board: a register plate with its gates on
+// top. Wires that wrap round the torus stop at the edge of the board.
+function boardLayout(c, sim, n) {
+  const PITCH = 3.2, half = n * PITCH / 2, cells = c.nets.map(x => x.name.match(/_(\d+)_(\d+)$/));
+  if (cells.some(m => !m || m[1] >= n || m[2] >= n)) return null;
+  const used = new Map(), nodes = c.nets.map((x, i) => {
+    const gx = Number(cells[i][1]), gy = Number(cells[i][2]), r = sim.rank[i], key = [gx, gy, r].join();
+    const k = used.get(key) || 0; used.set(key, k + 1);
+    const cx = (gx + .5) * PITCH - half, cy = half - (gy + .5) * PITCH;
+    return {net: i, kind: x.kind, gx, gy, cx, cy, plate: r === 0, k: .32,
+      x: r ? cx - 1.25 + .3 * r : cx, y: r ? cy + 1 - .4 * k - (r % 2) * .08 : cy};
+  });
+  const wires = [], seen = new Set(), clip = v => Math.max(-half - .4, Math.min(half + .4, v));
+  function line(net, x0, y0, x1, y1) {
+    [x0, x1, y0, y1] = [x0, x1, y0, y1].map(clip);
+    if (Math.abs(x0 - x1) + Math.abs(y0 - y1) < 1e-6) return;
+    const key = [net, x0, y0, x1, y1].map(v => v.toFixed(3)).join();
+    if (!seen.has(key)) { seen.add(key); wires.push({net, x0, y0, x1, y1}); }
+  }
+  const wrap = d => ((d + n + (n >> 1)) % n) - (n >> 1);
+  c.nets.forEach((x, i) => x.from.forEach((j, pin) => {
+    const a = nodes[j], b = nodes[i];
+    // Put the source beside the sink, going round the board if that is nearer.
+    const ax = b.cx - wrap(b.gx - a.gx) * PITCH + (a.x - a.cx), ay = b.cy + wrap(b.gy - a.gy) * PITCH + (a.y - a.cy);
+    const px = b.plate ? b.cx + 1.4 : b.x - .1, py = b.plate ? b.y : b.y + .1 * ((x.from.length - 1) / 2 - pin);
+    const sx = a.plate ? ax - 1.38 : ax + .1, sy = a.plate ? ay + 1.3 : ay, turn = b.plate ? px : px - .05 - .03 * pin;
+    line(j, sx, sy, turn, sy); line(j, turn, sy, turn, py); line(j, turn, py, px, py);
+  }));
+  return {nodes, wires, width: 2 * half, height: 2 * half, board: true};
+}
+function layout(c, sim) {
+  const {rows = 0, gap: rowGap = 1.2, grid = 0} = c.view, board = grid && boardLayout(c, sim, grid);
+  return board || schematic(c, sim, rows, rowGap);
+}
+// `rows` puts names ending in the same number on the same row.
+function schematic(c, sim, rows, rowGap) {
   const {rank, depth} = sim, last = depth + 1, cols = bits(last + 1, () => []);
   const nodes = c.nets.map((n, i) => ({net: i, kind: n.kind, r: rank[i], up: [], down: []}));
   nodes.forEach(n => cols[n.r].push(n));
@@ -379,7 +491,7 @@ function layout(c, sim, rows = 0) {
   if (rows) for (const col of cols) {
     for (const n of col) {
       const name = c.nets[n.net].name, row = Number(name.match(/\d+$/)?.[0] ?? 0) % rows;
-      n.want = 1.2 * row + (n.kind === "PASS" ? name[0] === "Q" ? .55 : .35 : 0);
+      n.want = rowGap * row + (n.kind === "PASS" ? name[0] === "Q" ? .55 : .35 : name[0] === "B" || name[0] === "P" ? rowGap / 3 : 0);
     }
     col.sort((a, b) => a.want - b.want);
     settle(col);
@@ -554,9 +666,9 @@ function camera(yaw, pitch, dist, mid, aspect) {
 }
 
 function mountMachine(host, first = "adder", page = true) {
-  const $ = id => host.querySelector("#" + id), CYCLES = 16;
+  const $ = id => host.querySelector("#" + id);
   const canvas = $("view"), over = $("labels"), draw = painter(canvas);
-  let key, circuit, stim, sim, plan, time = 0, playing = false, picked = null, near = null, shown = 4;
+  let key, circuit, stim, sim, plan, time = 0, playing = false, picked = null, near = null, shown = 4, tape = false, CYCLES = 16;
   let film = null, yaw = -.62, pitch = .3, zoom = 1, pending = 0, last = 0, spots = [];
   if (!draw) $("nogl").hidden = false;
 
@@ -565,7 +677,8 @@ function mountMachine(host, first = "adder", page = true) {
   const cycle = () => Math.floor(tick() / sim.period);
   function rerun() { sim = simulate(circuit, stim, CYCLES); }
   function use(bench, name) {
-    const c = parseBench(bench), s = defaultStim(c, CYCLES), result = simulate(c, s, CYCLES), l = layout(c, result, machines[name]?.rows);
+    const c = parseBench(bench), count = cyclesOf(c), s = defaultStim(c, count), result = simulate(c, s, count), l = layout(c, result);
+    CYCLES = count; tape = !!c.view.tape; shown = tape ? Math.min(32, count) : 4;
     circuit = c; stim = s; sim = result; plan = l; key = name; time = 0; picked = near = null; zoom = 1;
     $("error").textContent = "";
     const m = machines[key];
@@ -575,6 +688,7 @@ function mountMachine(host, first = "adder", page = true) {
       (sim.cyclic ? "contains a feedback loop" : `longest path ${sim.depth} gate delay${sim.depth === 1 ? "" : "s"}`);
     $("bench").value = bench;
     $("scrub").max = sim.T - 1;
+    $("speed").value = sim.T > 310 ? "20" : "6";
     panel(); request();
   }
 
@@ -587,7 +701,9 @@ function mountMachine(host, first = "adder", page = true) {
     const add = (title, list) => {
       if (!list.length) return;
       const h = document.createElement("h3"); h.textContent = title; box.append(h);
-      for (const i of list) {
+      const most = 24;
+      if (list.length > most) h.textContent += ` · first ${most} of ${list.length}`;
+      for (const i of list.slice(0, most)) {
         const row = document.createElement("div"), name = document.createElement("button"), track = document.createElement("div");
         row.className = "wave"; name.className = "name"; track.className = "track"; row.dataset.net = i;
         name.textContent = circuit.nets[i].name; name.title = "Highlight " + circuit.nets[i].name;
@@ -632,6 +748,7 @@ function mountMachine(host, first = "adder", page = true) {
   function marks() {
     for (const r of $("waves").querySelectorAll(".wave")) r.classList.toggle("on", Number(r.dataset.net) === picked);
     for (const b of $("trail").querySelectorAll("button")) b.setAttribute("aria-pressed", Number(b.value) === shown);
+    $("tape").setAttribute("aria-pressed", tape); $("tape").hidden = !circuit.nets.some(n => n.kind === "DFF");
   }
   function pick(i) { picked = i; marks(); request(); }
 
@@ -687,7 +804,8 @@ function mountMachine(host, first = "adder", page = true) {
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
     }
     const t = tick(), lists = Object.fromEntries(Object.keys(SHAPES).map(k => [k, []]));
-    const size = Math.max(plan.width, plan.height), depth = Math.max(8, size * 1.05), dz = depth / (shown * sim.period);
+    const size = Math.max(plan.width, plan.height), depth = Math.max(8, size * (plan.board ? 1.5 : 1.05)), dz = depth / (shown * sim.period);
+    const bold = plan.board ? 1 : Math.max(1, size / 24); // keep wires visible in large circuits
     const from = Math.max(0, time - shown * sim.period), focus = picked === null ? null : cone(circuit, picked);
     const dim = (c, i) => focus && !focus.has(i) ? c.map((v, k) => v * .22 + SHADE.bg[k] * .78) : c;
     const put = (k, x, y, z, sx, sy, sz, c, glow) => lists[k].push(x, y, z, sx, sy, sz, c[0], c[1], c[2], glow);
@@ -697,7 +815,7 @@ function mountMachine(host, first = "adder", page = true) {
     };
     const colors = circuit.nets.map((_, i) => dim(level(i), i));
     for (const e of plan.wires) {
-      const on = sim.waves[e.net][t], a = on ? .075 : .045, z = -.03 * (e.net % 5);
+      const on = sim.waves[e.net][t], a = (on ? .075 : .045) * (plan.board ? .45 : bold), z = -.03 * (e.net % 5) * (plan.board ? .4 : 1);
       put("box", (e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2, z, Math.abs(e.x1 - e.x0) + a, Math.abs(e.y1 - e.y0) + a, a, colors[e.net], .75);
     }
     for (const n of plan.nodes) {
@@ -708,20 +826,25 @@ function mountMachine(host, first = "adder", page = true) {
       let c = base.map((v, k) => v * (1 - mix) + lit[k] * mix);
       if (fresh) c = c.map((v, k) => v * .45 + (lit === SHADE.glitch ? lit[k] : .95) * .55);
       c = dim(c, i);
-      const inv = PARTS[n.kind].includes("dot"), s = pin ? .5 : .86;
-      for (const p of PARTS[n.kind]) {
-        if (p === "dot") put("dot", n.x + .36, n.y, 0, .17, .17, .24, c, on ? .6 : .1);
-        else put(p, n.x - (inv ? .06 : 0), n.y, 0, inv && p !== "box" ? .78 : s, pin ? .34 : .74, pin ? .22 : .28, c, on ? .5 : .08);
+      if (n.plate) put("box", n.x, n.y, -.2, 2.94, 2.94, .1, dim(on ? SHADE.one.map(v => v * .5) : SHADE.body.map(v => v * .32), i), .5);
+      const f = n.k ?? 1, inv = PARTS[n.kind].includes("dot"), s = pin ? .5 : .86;
+      if (!n.plate) for (const p of PARTS[n.kind]) {
+        if (p === "dot") put("dot", n.x + .36 * f, n.y, 0, .17 * f, .17 * f, .24 * f, c, on ? .6 : .1);
+        else put(p, n.x - (inv ? .06 * f : 0), n.y, 0, (inv && p !== "box" ? .78 : s) * f, (pin ? .34 : .74) * f, (pin ? .22 : .28) * f, c, on ? .5 : .08);
       }
-      if (i === picked && !pin) put("box", n.x, n.y - .47, 0, .8, .04, .28, SHADE.one, 1);
-      if (n.kind === "OUTPUT" || film?.tape && n.kind !== "DFF") continue;
+      if (i === picked && !pin && !plan.board) put("box", n.x, n.y - .47, 0, .8, .04, .28, SHADE.one, 1);
+      if (n.kind === "OUTPUT" || tape && n.kind !== "DFF") continue;
       // The past of this net, receding from its gate.
       for (const r of sim.runs[i]) {
         const a = Math.max(r.a, from), b = Math.min(r.b, time);
         if (b <= a || r.a > time) continue;
-        const z0 = -.2 - (time - b) * dz, len = (b - a) * dz, thick = r.v ? .15 : .035;
+        const z0 = -.2 - (time - b) * dz, len = (b - a) * dz, thick = (r.v ? .15 : .035) * bold;
         const col = r.glitch ? SHADE.glitch : r.v ? SHADE.one.map(v => v * .85) : SHADE.edge;
-        put("box", n.x + .12, n.y, z0 - len / 2, r.v ? .2 : thick, r.v ? film?.tape ? .42 : .15 : thick, Math.max(.02, len - (r.v ? .02 : 0)), dim(col, i), .3);
+        if (n.plate) {
+          if (r.v) put("box", n.x, n.y, z0 - len / 2 - .1, 2.94, 2.94, Math.max(.02, len - .04), dim(SHADE.one, i), .3);
+          continue;
+        }
+        put("box", n.x + .12, n.y, z0 - len / 2, r.v ? .2 * bold : thick, r.v ? tape ? .62 : .15 * bold : thick, Math.max(.02, len - (r.v ? .02 : 0)), dim(tape && r.v ? SHADE.one : col, i), tape ? .5 : .3);
       }
     }
     const floor = -plan.height / 2 - .25, text = [];
@@ -729,7 +852,7 @@ function mountMachine(host, first = "adder", page = true) {
       const z = -.2 - (time - k * sim.period) * dz;
       put("box", 0, floor, z, plan.width, .03, .03, SHADE.edge, .6);
       const side = Math.sin(yaw) < 0 ? -1 : 1;
-      text.push([`${k}`, side * (plan.width / 2 + .3), floor, z, "#8fa6c2", 11, side < 0 ? "right" : "left"]);
+      if (k % (shown > 16 ? 4 : 1) === 0) text.push([`${k}`, side * (plan.width / 2 + .3), floor, z, "#8fa6c2", 11, side < 0 ? "right" : "left"]);
     }
     for (const x of [-1, 1]) put("box", x * plan.width / 2, floor, -depth / 2 - .2, .03, .03, depth, SHADE.edge, .5);
     // Centre and fit the schematic together with its visible past.
@@ -763,8 +886,8 @@ function mountMachine(host, first = "adder", page = true) {
       spots.push([p[0], p[1], n.net]);
       const name = circuit.nets[n.net].name, hot = n.net === picked || n.net === near;
       if (n.kind === "INPUT") text.push([name, n.x - .4, n.y, .1, "#dbe7f6", 12, "right"]);
-      else if (n.kind === "OUTPUT") !(film?.tape && Math.cos(yaw) < .55) && text.push([name, n.x + .4, n.y, .1, "#dbe7f6", 12, "left"]);
-      else if (hot || unit > 58 * big || (n.kind === "DFF" && unit > 22 * big)) text.push([name, n.x - .04, n.y, .16, "#ffffff", 11, "center"]);
+      else if (n.kind === "OUTPUT") !(tape && Math.cos(yaw) < .55) && text.push([name, n.x + .4, n.y, .1, "#dbe7f6", 12, "left"]);
+      else if (hot || unit > 58 * big || (n.kind === "DFF" && !n.plate && unit > 22 * big)) text.push([name, n.x - .04, n.y, .16, "#ffffff", 11, "center"]);
     }
     for (const [s, x, y, z, color, px, align] of text) {
       const p = project(x, y, z);
@@ -777,19 +900,20 @@ function mountMachine(host, first = "adder", page = true) {
   // Draw one circuit into a rectangle of another canvas, leaving the page as it was.
   const cache = new Map();
   function shot(g, x, y, sw, sh, o = {}) {
-    const keep = [key, circuit, stim, sim, plan, time, picked, near, shown, yaw, pitch, zoom];
+    const keep = [key, circuit, stim, sim, plan, time, picked, near, shown, yaw, pitch, zoom, tape, CYCLES];
     const name = o.name ?? key;
     if (o.name) {
       if (!cache.has(name)) {
-        const c = parseBench(machines[name].bench), s = defaultStim(c, CYCLES), q = simulate(c, s, CYCLES);
-        cache.set(name, [c, s, q, layout(c, q, machines[name].rows)]);
+        const c = parseBench(machines[name].bench), s = defaultStim(c, cyclesOf(c)), q = simulate(c, s, cyclesOf(c));
+        cache.set(name, [c, s, q, layout(c, q)]);
       }
-      [circuit, stim, sim, plan] = cache.get(name); key = name; picked = null;
+      [circuit, stim, sim, plan] = cache.get(name); key = name; picked = null; CYCLES = cyclesOf(circuit);
+      tape = !!circuit.view.tape; shown = tape ? Math.min(32, CYCLES) : 4;
     }
     near = null;
-    time = Math.max(0, Math.min(sim.T - 1, o.time ?? time));
-    shown = o.shown ?? shown; yaw = o.yaw ?? yaw; pitch = o.pitch ?? pitch; zoom = o.zoom ?? zoom;
-    film = {w: sw, h: sh, tape: o.tape};
+    time = Math.max(0, Math.min(sim.T - 1, o.time ?? (o.phase === undefined ? time : o.phase * (sim.T - 1))));
+    tape = o.tape ?? tape; shown = o.shown ?? shown; yaw = o.yaw ?? yaw; pitch = o.pitch ?? pitch; zoom = o.zoom ?? zoom;
+    film = {w: sw, h: sh};
     g.save();
     try {
       scene();
@@ -799,14 +923,14 @@ function mountMachine(host, first = "adder", page = true) {
       g.font = `650 ${40 * u}px -apple-system, "Segoe UI", sans-serif`;
       g.fillText(m?.title ?? "Custom circuit", x + 48 * u, y + 40 * u);
       if (read) {
-        g.fillStyle = done ? "#70edca" : "#ffb27a"; g.font = `600 ${50 * u}px ui-monospace, monospace`;
+        g.fillStyle = done ? "#70edca" : "#ffb27a"; g.font = `600 ${(read.length > 26 ? 32 : 50) * u}px ui-monospace, monospace`;
         g.fillText(read, x + 48 * u, y + 96 * u);
         const end = x + 72 * u + g.measureText(read).width;
-        if (!done) { g.font = `${30 * u}px -apple-system, "Segoe UI", sans-serif`; g.fillText("settling", end, y + 111 * u); }
+        if (!done) { g.font = `${30 * u}px -apple-system, "Segoe UI", sans-serif`; g.fillText("settling", end, y + (read.length > 26 ? 97 : 111) * u); }
       }
     } finally {
       g.restore(); film = null;
-      [key, circuit, stim, sim, plan, time, picked, near, shown, yaw, pitch, zoom] = keep;
+      [key, circuit, stim, sim, plan, time, picked, near, shown, yaw, pitch, zoom, tape, CYCLES] = keep;
     }
   }
   function sheet(w, h) {
@@ -817,15 +941,14 @@ function mountMachine(host, first = "adder", page = true) {
   // All built-in circuits together. `phase` runs from 0 to 1 over the traces.
   function group(g, w, h, phase = .68, turn = 0) {
     g.fillStyle = "#090e17"; g.fillRect(0, 0, w, h);
-    const keys = Object.keys(machines), n = 3, head = h * .085, cw = w / n, ch = (h - head) / n;
+    const keys = GROUP, n = 3, head = h * .085, cw = w / n, ch = (h - head) / n;
     g.fillStyle = "#eaf2ff"; g.textBaseline = "middle"; g.font = `650 ${h * .034}px -apple-system, "Segoe UI", sans-serif`;
     g.fillText("Nine circuits, one gate delay at a time", w * .018, head / 2);
     g.textAlign = "right"; g.fillStyle = "#9fb4cc"; g.font = `${h * .02}px -apple-system, "Segoe UI", sans-serif`;
     g.fillText("github.com/keithadler/lean-gct", w * .982, head / 2); g.textAlign = "left";
     keys.forEach((name, i) => {
-      const c = cache.get(name)?.[2] ?? simulate(parseBench(machines[name].bench), defaultStim(parseBench(machines[name].bench), CYCLES), CYCLES);
       shot(g, i % n * cw, head + Math.floor(i / n) * ch, Math.floor(cw), Math.floor(ch),
-        {name, time: phase * (c.T - 1), yaw: -.62 + turn, pitch: .3, zoom: 1, shown: name === "rule30" ? 16 : 4, tape: name === "rule30", text: 1.55});
+        {name, phase: name === "life" ? phase * .92 : phase, yaw: -.62 + turn, pitch: .3, zoom: 1, ...(name === "rule30" ? {shown: 16, tape: true} : {}), text: 1.55});
     });
     g.fillStyle = "#28364a";
     for (let k = 0; k < n; k++) { if (k) g.fillRect(k * cw, head, 1, h - head); g.fillRect(0, head + k * ch, w, 1); }
@@ -889,6 +1012,7 @@ function mountMachine(host, first = "adder", page = true) {
   $("jump").onclick = () => go(tick() < (cycle() + 1) * sim.period - 1 ? (cycle() + 1) * sim.period - 1 : tick() + sim.period);
   $("scrub").oninput = e => go(Number(e.target.value));
   $("trail").onclick = e => { if (e.target.value) { shown = Number(e.target.value); marks(); request(); } };
+  $("tape").onclick = () => { tape = !tape; marks(); request(); };
   $("reset").onclick = () => { yaw = -.62; pitch = .3; zoom = 1; pick(null); };
   $("front").onclick = () => { yaw = 0; pitch = 0; zoom = 1; request(); };
   $("load").onsubmit = e => {

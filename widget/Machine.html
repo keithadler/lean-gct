@@ -54,15 +54,16 @@ textarea{width:100%;height:220px;font:12px/1.5 ui-monospace,monospace;background
 <div id="nogl" hidden>This browser has WebGL 2 turned off, so the 3D view cannot draw. The waveforms below still work.</div></div>
 <div class="bar"><button id="play" class="primary">Play</button><button id="back">− Gate delay</button><button id="next">+ Gate delay</button><button id="jump">Next settled</button><input type="range" id="scrub" min="0" value="0" aria-label="Time in gate delays"><span id="when"></span></div>
 <div class="bar"><label>Speed <select id="speed"><option value="2">2 delays/s</option><option value="6" selected>6 delays/s</option><option value="20">20 delays/s</option><option value="60">60 delays/s</option></select></label>
-<div id="trail" role="group" aria-label="Cycles of history"><span class="key">Cycles of history</span><button value="2">2</button><button value="4">4</button><button value="8">8</button><button value="16">16</button></div>
+<div id="trail" role="group" aria-label="Cycles of history"><span class="key">Cycles of history</span><button value="2">2</button><button value="4">4</button><button value="8">8</button><button value="16">16</button><button value="32">32</button></div>
+<button id="tape">Registers only</button>
 <button id="front">Front view</button><button id="reset">Reset view</button>
 <span class="key"><i style="height:7px;background:#70edca"></i>1</span><span class="key"><i style="height:2px;background:#6482a5"></i>0</span><span class="key"><i style="height:7px;background:#ff9a4d"></i>glitch</span></div>
-<div class="bar"><button id="png">Save picture</button><button id="video">Save video</button><button id="all">Save all nine in one picture</button><span id="saved" class="key" role="status"></span></div>
+<div class="bar"><button id="png">Save picture</button><button id="video">Save video</button><button id="all">Save nine in one picture</button><span id="saved" class="key" role="status"></span></div>
 <div id="waves"></div>
 <details><summary>Load your own circuit (.bench)</summary>
-<p class="help">Paste an ISCAS netlist or open a file. Gates: AND, NAND, OR, NOR, XOR, XNOR, NOT, BUFF and DFF. Up to 600 nets. Optional lines: <code># init Q0=1</code> sets a starting value and <code># stim A=0110</code> sets an input for each cycle. The circuit stays in this browser.</p>
+<p class="help">Paste an ISCAS netlist or open a file. Gates: AND, NAND, OR, NOR, XOR, XNOR, NOT, BUFF and DFF. Up to 2,000 nets. Optional lines: <code># init Q0=1</code> sets a starting value and <code># stim A=0110</code> sets an input for each cycle. To seed the Game of Life, edit its <code># init</code> line, for example <code># init Q_3_4=1</code>. The circuit stays in this browser.</p>
 <form id="load"><textarea id="bench" spellcheck="false" aria-label="Netlist"></textarea><div class="bar"><button class="primary">Run circuit</button><input type="file" id="file" accept=".bench,.txt" aria-label="Open a .bench file"></div><div id="error" role="alert"></div></form></details>
-<details><summary>What this simulates</summary><p class="help">Every gate takes one unit of time and wires take none. Inputs change and registers load together on each clock edge, and all registers start at 0 unless the netlist says otherwise. Real chips have different delays per gate and wire, so real glitches differ. A glitch here is a value that a net takes and drops within one cycle. Circuits with feedback loops use a fixed 12-delay cycle and have no glitch count.</p></details>
+<details><summary>What this simulates</summary><p class="help">Every gate takes one unit of time and wires take none. Inputs change and registers load together on each clock edge, and all registers start at 0 unless the netlist says otherwise. Real chips have different delays per gate and wire, so real glitches differ. A glitch here is a value that a net takes and drops within one cycle. Circuits with feedback loops use a fixed 12-delay cycle and have no glitch count. The Game of Life board wraps round, and its wires stop where they leave the edge.</p></details>
 </main>
 <script>
 /*MACHINE*/

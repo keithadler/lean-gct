@@ -14,7 +14,16 @@
 
 Each circuit runs one gate delay at a time. The front plane is the circuit now. Behind each gate is a trail of its past: thick where the wire was 1, thin where it was 0, and orange where it glitched. Flip any input bit, select a gate to trace what feeds it, or load your own netlist in the ISCAS `.bench` format. The page saves pictures and videos.
 
-The nine built-in circuits include the published benchmarks [s27 and c17](https://github.com/ispras/hdl-benchmarks), an adder, a multiplier, a flip-flop made of six NAND gates, and Rule 30 as clocked hardware.
+| Try this circuit | What to look for |
+|---|---|
+| [Conway's Game of Life](https://keithadler.github.io/lean-gct/circuits.html?circuit=life) | 64 cells made of 1,472 gates. A glider crosses the board and leaves a solid staircase behind it. |
+| [8 × 8 multiplier](https://keithadler.github.io/lean-gct/circuits.html?circuit=multiplier8) | Wrong answers sweep through the array before the product lands. |
+| [16-input sorting network](https://keithadler.github.io/lean-gct/circuits.html?circuit=sorter) | Whatever goes in, the 1s come out on top. |
+| [Sierpinski triangle](https://keithadler.github.io/lean-gct/circuits.html?circuit=rule90) | A row of XOR gates draws it in time. Turn the view to the side. |
+| [16-bit Kogge–Stone adder](https://keithadler.github.io/lean-gct/circuits.html?circuit=tree) | Carries meet in a tree, so it settles in 10 gate delays. |
+| [Rule 30](https://keithadler.github.io/lean-gct/circuits.html?circuit=rule30) | The cellular automaton as clocked hardware. |
+
+There are 14 built-in circuits, including the published benchmarks [s27 and c17](https://github.com/ispras/hdl-benchmarks) and a flip-flop made of six NAND gates.
 
 **What Lean proves.** [Timing.lean](LeanGCT/Timing.lean) models netlists in which every gate takes one unit of time.
 
@@ -24,9 +33,10 @@ The nine built-in circuits include the published benchmarks [s27 and c17](https:
 | `run_period` | Any two clock periods that are long enough give the same results, whatever glitches occurred. |
 | `hardware30_correct` | On the infinite line, the Rule 30 circuit holds generation $k$ after $k$ clock cycles. |
 | `glitch30_iff`, `glitchWindow_count` | A Rule 30 cell glitches exactly when two specific signals both change. This happens for 6 of the 32 settings of the five nearby registers. |
+| `lifeChip_correct` | On the infinite board, the [Life chip](LeanGCT/Life.lean) holds generation $k$ after $k$ clock cycles, from any starting board. |
 | `ring_never_settles` | Five inverters in a loop have no stable state. |
 
-**What is tested, not proved.** The browser simulator is JavaScript, and Lean does not verify its code. `check.sh` replays its traces using the Lean definitions from the theorems. The nine circuits and 600 random ones, including loops, agree on every wire at every tick. The random circuits cover every gate type with every input combination for up to four inputs.
+**What is tested, not proved.** The browser simulator is JavaScript, and Lean does not verify its code. `check.sh` replays its traces using the Lean definitions from the theorems. The 14 circuits and 600 random ones, including loops, agree on every wire at every tick. The board on the page wraps round at 8 × 8 cells, while the Life theorem covers the infinite board. Separate tests check the 8 × 8 multiplier on all 65,536 products, the sorter on all 65,536 bit patterns, and Life against a plain neighbour count. The random circuits cover every gate type with every input combination for up to four inputs.
 
 **What the timing study found.** The [study](experiments/timing/study.mjs) tries every change from one input setting to another.
 

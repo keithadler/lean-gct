@@ -1,5 +1,5 @@
 // Render clips and the group picture frame by frame, independent of machine speed.
-// Usage: node scripts/video.mjs OUTPUT_DIR [adder multiplier rule30 reveal picture]
+// Usage: node scripts/video.mjs OUTPUT_DIR [life sorter multiplier8 rule90 tree adder multiplier rule30 reveal showcase picture]
 // Needs ffmpeg and Chrome (set CHROME to its path if it is somewhere unusual).
 import {spawn} from 'node:child_process';
 import {mkdtempSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
@@ -14,6 +14,11 @@ const ease = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x);
 const mix = (a, b, x) => a + (b - a) * ease(x);
 // Each scene maps 0..1 to simulator time (in gate delays) and a camera.
 const scenes = {
+  life: {sec: 14, at: p => ({name: "life", time: 209 * Math.min(1, p * 1.15), shown: 21, yaw: mix(-.3, -1.0, p / .8), pitch: mix(.12, .5, p / .8)})},
+  sorter: {sec: 9, at: p => ({name: "sorter", time: 4 + 74 * p, yaw: mix(-.15, -.7, p), pitch: mix(.08, .3, p), shown: 4})},
+  multiplier8: {sec: 11, at: p => ({name: "multiplier8", time: 40 + 128 * p, yaw: mix(-.85, -.2, p), pitch: mix(.42, .2, p), shown: 3})},
+  rule90: {sec: 10, at: p => ({name: "rule90", time: 63 * Math.min(1, p * 1.15), yaw: mix(-.45, -1.5, (p - .3) / .5), pitch: mix(.25, .03, (p - .3) / .5)})},
+  tree: {sec: 8, at: p => ({name: "tree", time: 10 + 62 * p, yaw: mix(-.75, -.25, p), pitch: mix(.35, .15, p), shown: 4})},
   adder: {sec: 10, at: p => ({name: "adder", time: 63 * p, yaw: mix(-.25, -.8, p), pitch: mix(.12, .34, p), shown: 4})},
   multiplier: {sec: 11, at: p => ({name: "multiplier", time: 19 + 95 * p, yaw: mix(-.95, -.35, p), pitch: mix(.4, .22, p), shown: 4})},
   // Swing round to the side, where the registers' trails draw the Rule 30 pattern.
@@ -84,8 +89,9 @@ try {
     writeFileSync(join(out, "circuits-together.png"), Buffer.from(png, "base64"));
     console.log(join(out, "circuits-together.png"));
   }
-  for (const k of ["adder", "multiplier", "rule30"]) if (want(k)) await clip(k, [k]);
+  for (const k of Object.keys(scenes).filter(k => k !== "group")) if (want(k)) await clip(k, [k]);
   if (want("reveal")) await clip("reveal", ["adder", "multiplier", "rule30", "group"]);
+  if (want("showcase")) await clip("showcase", ["life", "multiplier8", "sorter", "rule90", "group"]);
 } finally {
   socket?.close();
   if (chrome.exitCode === null) { const gone = once(chrome, "exit"); chrome.kill(); await gone; }

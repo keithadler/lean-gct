@@ -74,3 +74,5 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.Timing.hardware30_correct
 #print axioms LeanGCT.Circuit.Timing.glitch30_iff
 #print axioms LeanGCT.Circuit.Timing.glitchWindow_count
+#print axioms LeanGCT.Circuit.Timing.lifeGates_correct
+#print axioms LeanGCT.Circuit.Timing.lifeChip_correct

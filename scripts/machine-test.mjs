@@ -60,7 +60,7 @@ for (const key of Object.keys(machines)) {
   assert.equal(new Set(w.slice(9 * 12, 11 * 12)).size, 1); }
 // Runs partition time, and every drawn wire ends at finite coordinates.
 for (const key of Object.keys(machines)) {
-  const c = load(key), s = simulate(c, defaultStim(c, 16), 16), l = layout(c, s, machines[key].rows);
+  const c = load(key), s = simulate(c, defaultStim(c, 16), 16), l = layout(c, s);
   s.runs.forEach((r, i) => { assert.equal(r[0].a, 0); assert.equal(r.at(-1).b, s.T);
     r.forEach((q, k) => { if (k) assert.equal(q.a, r[k - 1].b); for (let t = q.a; t < q.b; t++) assert.equal(s.waves[i][t], q.v); }); });
   assert.ok(l.wires.every(w => [w.x0, w.y0, w.x1, w.y1].every(Number.isFinite)));
@@ -68,7 +68,7 @@ for (const key of Object.keys(machines)) {
   assert.equal(l.nodes.length, c.nets.length + c.outputs.length);
   for (const col of new Set(l.nodes.map(n => n.r))) {
     const ys = l.nodes.filter(n => n.r === col).map(n => n.y).sort((a, b) => a - b);
-    ys.forEach((y, k) => k && assert.ok(y - ys[k - 1] > .7, `${key} overlap in column ${col}`));
+    if (!l.board) ys.forEach((y, k) => k && assert.ok(y - ys[k - 1] > .7, `${key} overlap in column ${col}`));
   }
   console.log(`${key}: ${c.nets.length} nets, depth ${s.depth}, period ${s.period}, glitches ${s.glitches}`);
 }
@@ -76,6 +76,40 @@ for (const [src, msg] of [["a = FOO(b)", /unknown gate/], ["a = AND(b, c)", /nev
   ["a = constructor(a)", /unknown gate/], ["OUTPUT(z)", /Add at least/], ["", /Add at least/], ["INPUT(a)\nb = NOT(a, a)", /one input/], ["hello", /expected/]])
   assert.throws(() => parseBench(src), msg);
 console.log("Adder, multiplier, zero-delay, counter, LFSR, Rule 30, flip-flop and oscillator checks passed.");
+// Every input: 65,536 products, and 65,536 bit patterns through the sorter.
+// By the zero-one principle, the second makes it sort any 16 values.
+function settledAll(c, ins, check) {
+  const {rank} = rankNets(c), order = c.nets.map((_, i) => i).sort((a, b) => rank[a] - rank[b]);
+  for (let base = 0; base < 65536; base += 32) {
+    const v = new Int32Array(c.nets.length);
+    ins.forEach((name, j) => { let w = 0; for (let b = 0; b < 32; b++) w |= ((base + b) >>> j & 1) << b; v[c.byName.get(name)] = w; });
+    for (const i of order) { const {kind, from} = c.nets[i]; if (kind === "INPUT") continue;
+      const x = from.map(j => v[j]);
+      v[i] = {AND: () => x.reduce((a, b) => a & b), OR: () => x.reduce((a, b) => a | b), XOR: () => x.reduce((a, b) => a ^ b), BUFF: () => x[0]}[kind](); }
+    for (let b = 0; b < 32; b++) check(base + b, name => v[c.byName.get(name)] >>> b & 1);
+  }
+}
+settledAll(load("multiplier8"), [..."01234567"].map(i => "A" + i).concat([..."01234567"].map(i => "B" + i)),
+  (m, v) => assert.equal(num(v, "M", 16), (m & 255) * (m >> 8)));
+settledAll(load("sorter"), Array.from({length: 16}, (_, i) => "I" + i), (m, v) => {
+  const ones = m.toString(2).replaceAll("0", "").length; assert.equal(num(v, "Z", 16), 2 ** ones - 1); });
+{ const c = load("tree"), s = simulate(c, defaultStim(c, 500), 500), c2 = {...c, stim: {}}, r = simulate(c2, defaultStim(c2, 3000), 3000);
+  for (const [w, n] of [[s, 500], [r, 3000]]) for (let k = 0; k < n; k++) { const v = at(c, w, end(w, k)); assert.equal(num(v, "S", 17), num(v, "A", 16) + num(v, "B", 16)); } }
+{ const c = load("rule90"), s = simulate(c, defaultStim(c, 40), 40); let row = Array.from({length: 32}, (_, i) => Number(i === 16));
+  for (let k = 0; k < 40; k++) { assert.deepEqual(row.map((_, i) => at(c, s, end(s, k))("Q" + i)), row); row = row.map((_, i) => row[(i + 31) % 32] ^ row[(i + 1) % 32]); } }
+// Life against a plain neighbour count, from the glider and from random boards.
+for (let trial = 0; trial < 12; trial++) {
+  const c = load("life"), n = 8, mod = v => (v + n) % n;
+  if (trial) c.init = Object.fromEntries(c.nets.filter(x => x.kind === "DFF").map((x, i) => [x.name, Math.imul(i + 1, 0x9E3779B1 * trial) >>> 9 & 1]));
+  const s = simulate(c, defaultStim(c, 33), 33);
+  let b = Array.from({length: n}, (_, y) => Array.from({length: n}, (_, x) => Number(c.init[`Q_${x}_${y}`] || 0))); const first = JSON.stringify(b);
+  for (let k = 0; k < 33; k++) {
+    b.forEach((r, y) => r.forEach((z, x) => assert.equal(at(c, s, end(s, k))(`Q_${x}_${y}`), z)));
+    if (!trial && k === 32) assert.equal(JSON.stringify(b), first);
+    b = b.map((r, y) => r.map((z, x) => { let q = 0; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (i || j) q += b[mod(y + i)][mod(x + j)]; return Number(q === 3 || z && q === 2); }));
+  }
+}
+console.log("Multiplier 8 × 8, sorter, tree adder, Rule 90 and Life checks passed.");
 // Random netlists: wide and one-input gates, repeated inputs, self-loops, larger
 // loops, registers feeding registers, random start values, any definition order.
 let seed = 30;
