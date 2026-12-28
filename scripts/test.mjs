@@ -4,8 +4,8 @@ import {readFileSync} from 'node:fs';
 const generations = JSON.parse(readFileSync(new URL("../widget/Rule30.json",import.meta.url),"utf8"));
 const code = "const generations="+JSON.stringify(generations)+";"+readFileSync(new URL('../widget/Circuit.js',import.meta.url),'utf8')
   .split('function drawTree')[0].split("from 'react';")[1];
-const {examples,parse,run,compile,slice,evaluate,cornerJobs,blend} = await import('data:text/javascript,' +
-  encodeURIComponent(code+'\nexport {examples,parse,run,compile,slice,evaluate,cornerJobs,blend}'));
+const {examples,parse,run,compile,slice,evaluate,cornerJobs,blend,binaryCorners} = await import('data:text/javascript,' +
+  encodeURIComponent(code+'\nexport {examples,parse,run,compile,slice,evaluate,cornerJobs,blend,binaryCorners}'));
 const rule=parse(examples["Rule 30"]);
 assert.equal([7,6,5,4,3,2,1,0].map(i=>run(rule,{l:i>>2,c:i>>1&1,r:i&1})).join(''),'00011110');
 assert.throws(()=>parse('x AND ('));
@@ -114,3 +114,32 @@ const a=corners(dense,[5,9]),b=corners(dense,[5,9,19]);
 a.forEach((z,i)=>close(z,(1-dense[19])*b[i]+dense[19]*b[i+4]));
 close(blend(a,dense[5],dense[9]),blend(corners(dense,[0,24]),dense[0],dense[24]));
 console.log("Slice comparisons, independent row simulation and dense generation 12 passed.");
+
+// Compare packed updates with the cell-by-cell simulator, especially across
+// 32-bit word boundaries, and cover every axis position at generation 100.
+for(const t of [1,5,12,13,15,16,17,31,32,33,63,64,100,127,128]){
+  const n=2*t+1;
+  for(let x=0;x<n;x++){
+    const y=(x+Math.min(n-1,31))%n;
+    const bits=Array.from({length:n},(_,i)=>Number((i*i+7*x+5*i)%17<8));
+    const corners=binaryCorners(bits,x,y);
+    for(let k=0;k<4;k++){
+      bits[x]=k&1;bits[y]=k>>1;
+      assert.equal(corners[k],center(bits),"generation "+t+" axes "+x+","+y);
+    }
+  }
+}
+// Cross-check large rows with arbitrary-precision integers and opposite bit order.
+for(const t of [100,1000,10000]){
+  const bits=Array.from({length:2*t+1},(_,i)=>Number((i*i+5*i+2)%19<9));
+  const x=t-8,y=t+9;
+  const c=binaryCorners(bits,x,y);
+  for(let k=0;k<4;k++){
+    bits[x]=k&1;bits[y]=k>>1;
+    let row=BigInt("0b"+bits.join(""));
+    for(let j=0;j<t;j++)row=(row>>2n)^((row>>1n)|row);
+    assert.equal(c[k],Number(row&1n));
+  }
+  assert.deepEqual(binaryCorners(new Uint8Array(2*t+1),0,2*t),[0,1,1,0]);
+}
+console.log("Packed corners passed individual-cell and BigInt comparisons through 10,000.");

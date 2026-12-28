@@ -4,7 +4,22 @@
 
 **[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
-[![Generation 12 with 25 inputs and a rotatable slice through the two outermost cells](docs/Generation12.png)](https://keithadler.github.io/lean-gct/?generation=12)
+[![Generation 100 with a Boolean initial row, two continuous axes and an XOR surface](docs/Generation100.png)](https://keithadler.github.io/lean-gct/?generation=100)
+
+## Two continuous inputs, up to 10,000 generations
+
+[Try generation 100](https://keithadler.github.io/lean-gct/?generation=100) · [Try generation 1,000](https://keithadler.github.io/lean-gct/?generation=1000) · [Try generation 10,000](https://keithadler.github.io/lean-gct/?generation=10000)
+
+At generation 100 the center depends on **201 initial cells**. Choose two axes, leave the other 199 cells as bits, and the surface needs just four Rule 30 simulations. With the default outer axes and all other cells zero, the result is XOR.
+
+1. Use **Generation** and **Go** to choose any generation from 1 to 10,000. Generations 13 and above use Boolean inputs off the axes.
+2. **Random bits** changes the initial row. Click individual bits to flip them. Click the strip or use **Find** to navigate by offset from the center.
+3. Enter two different offsets beneath the plot and press **Set axes**. The continuous values follow the axes. Each former axis returns to its stored bit.
+4. Drag the two sliders or select a corner. Moving the marker reuses the computed surface.
+
+With all other cells fixed to bits, each corner is 0 or 1. There are only 16 possible two-input truth tables. The viewer names the current function beside its slice equation. More generations can change which row produces which function.
+
+The simulator packs 32 cells per word, updating a shrinking row until only the center remains. Its working storage grows linearly with the generation and the number of word updates grows quadratically. Run `node scripts/boolean-scale.mjs` to time the four corners through generation 100,000. That benchmark excludes rendering. The viewer stops at 10,000 to keep input changes responsive.
 
 ## Explore generation 12
 
@@ -63,11 +78,11 @@ Run `node scripts/scale.mjs 12` to count terms without building the gate polynom
 
 - [Gate expansion](LeanGCT/Circuit.lean) preserves every Boolean evaluation. Lean also checks the one-step Rule 30 polynomial and truth table.
 - [Multilinearization](LeanGCT/Multilinear.lean) replaces positive exponents with one and collects like terms. Lean proves that the result agrees on all bit inputs and is the **unique** integer polynomial of degree at most one in each variable with those values. This allows constants and products of different variables.
-- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers both modes for generations 1–3 and multilinear mode for 4–5. Generations 6–12 display only the selected multilinear slice.
+- [Iterated Rule 30](LeanGCT/Rule30.lean) defines a circuit for any generation and position on an infinite line. Lean proves that both polynomial modes agree with synchronous cellular automaton updates on bit inputs. The viewer offers both modes for generations 1–3 and multilinear mode for 4–5. Generations 6–12 allow fractional inputs throughout the selected slice. Generations 13–10,000 keep all cells except the axes Boolean.
 
 The uniqueness proof uses a small witness. Suppose two multilinear polynomials differ. Choose a nonzero term of their difference involving the fewest variables. Set those variables to one and all others to zero. Only the chosen term survives, contradicting agreement on all bit inputs.
 
-The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The first five Rule 30 circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to check every multilinear polynomial against all its bit inputs (2,728 neighborhoods in total) and compare gate expansions for generations 1–3. The tests also compare the slice evaluator with the small polynomials, independently simulate selected neighborhoods through generation 12, and check dense slices under changes of axes. The numerical evaluator itself has no Lean certificate. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
+The badge covers the mathematical translations. The browser executes JavaScript and does not run Lean on edits. The parser, numerical evaluation and rendering are outside the proof. The first five Rule 30 circuits and truth tables are [exported by Lean](scripts/Generations.lean). Run `node scripts/test.mjs` to check every multilinear polynomial against all its bit inputs (2,728 neighborhoods in total) and compare gate expansions for generations 1–3. The tests also compare the slice evaluator with the small polynomials, independently simulate selected neighborhoods through generation 12, and check dense slices under changes of axes. The packed simulator is compared with individual cell updates, including every axis position at generation 100, and a separate big-integer implementation through generation 10,000. The JavaScript evaluators have no Lean certificate. Run `python3 scripts/standalone.py` to regenerate the GitHub Pages and offline versions from [the widget source](widget/Circuit.js).
 
 ## How small can a determinant be?
 

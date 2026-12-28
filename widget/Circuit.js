@@ -252,6 +252,36 @@ function sliceFormula([a,b,c,d]){
   return "P "+([a,b,c,d].every(z=>z===0||z===1)?"= ":"≈ ")+(parts.join("")||"0");
 }
 
+// Boolean slice: four deterministic light cones, no truth table.
+// Cell 0 (the far left) is the low bit of word 0. After each update
+// the new first cell is one position further right in the original row.
+function binaryCorners(bits,x,y){
+  const n=bits.length,t=(n-1)/2;
+  if(!Number.isInteger(t)||x===y||![x,y].every(k=>Number.isInteger(k)&&k>=0&&k<n))
+    throw Error("Expected an odd width and two distinct axes");
+  const initial=new Uint32Array(Math.ceil(n/32)+1);
+  for(let i=0;i<n;i++){
+    if(i===x||i===y)continue;
+    if(bits[i]!==0&&bits[i]!==1)throw Error("Non-axis cells must be bits");
+    initial[i>>>5]|=bits[i]<<(i&31);
+  }
+  const out=[],row=new Uint32Array(initial.length);
+  for(let k=0;k<4;k++){
+    row.set(initial);
+    row[x>>>5]|=(k&1)<<(x&31);
+    row[y>>>5]|=(k>>1)<<(y&31);
+    for(let w=n-2;w>0;w-=2){
+      const count=(w+31)>>>5;
+      for(let j=0;j<count;j++){
+        const a=row[j],b=row[j+1];
+        row[j]=a^((a>>>1)|(b<<31)|(a>>>2)|(b<<30));
+      }
+    }
+    out.push(row[0]&1);
+  }
+  return out;
+}
+
 function drawTree(root,el){
   let rows=0,lines="",nodes="";
   function visit(t){
@@ -327,6 +357,18 @@ function mount(host,initial=examples["Rule 30"]){
   #cellLabel{min-width:60px}
   #cellPanel button{padding:5px 8px}
   #gen button{min-width:0}
+  #jump,#setAxes,.bitNav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:9px 0}
+  #jump input,#offset,#setAxes input{width:82px;padding:6px 4px;font:13px ui-monospace,monospace}
+  #quick{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  #quick button{padding:5px 0}
+  #bitGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0}
+  #bitGrid button{padding:5px 0;min-width:0;font:13px ui-monospace,monospace}
+  #bitGrid small{display:block;font-size:10px;opacity:.8;margin-bottom:5px}
+  #bitGrid .target{border-color:#ffe48c}
+  #bitGrid button:disabled{color:#ffe48c;background:#433621}
+  #bitLine{width:100%;height:22px;cursor:crosshair;display:block}
+  #axisError{color:#ffac98}#setAxes{margin:0}
+  #quick button[aria-pressed=true]{font-weight:700}
   </style>
   <main>
   <header><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#70edca" stroke-width="1.7"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
@@ -336,12 +378,20 @@ function mount(host,initial=examples["Rule 30"]){
   <form class="row"><input type="text" id="src" spellcheck="false" autocomplete="off"><button class="primary">Plot</button></form>
   <div role="alert" id="error"></div>
   <details><summary>Input syntax</summary>Use single letters, 0, 1, parentheses and NOT (!), AND (&amp;), XOR (^), OR (|), in that precedence order. Up to 8 inputs.</details>
-  <div id="gen" class="row"><span class="label">Generation</span>${Array.from({length:12},(_,i)=>'<button>'+(i+1)+'</button>').join("")}</div>
+  <div id="gen" class="row"><span class="label">Generations 1–12</span>${Array.from({length:12},(_,i)=>'<button>'+(i+1)+'</button>').join("")}</div>
+  <div id="large" hidden>
+  <form id="jump"><label for="steps">Generation</label><input id="steps" type="number" min="1" max="10000" required><button>Go</button></form>
+  <div id="quick"><button>25</button><button>50</button><button>100</button><button>1000</button><button>10000</button></div></div>
   <div id="cellPanel" hidden>
   <div class="bar"><span class="label" id="cellCount"></span><button id="mix">Random bits</button><button id="clear">Reset inputs</button></div>
-  <div id="bank"></div>
+  <div id="boolean" hidden>
+  <canvas id="bitLine" width="800" height="42" aria-label="Initial row. Click to navigate."></canvas>
+  <div class="bitNav"><button id="prev" aria-label="Previous cells">‹</button><span id="range" class="mono"></span><button id="next" aria-label="Next cells">›</button><span class="spacer"></span><label for="offset">Find</label><input type="number" id="offset"></div>
+  <div id="bitGrid"></div>
+  <div class="sub">Click a bit to flip it. Jump using the strip or an offset from center 0. Only X and Y vary continuously.</div></div>
+  <div id="fractional"><div id="bank"></div>
   <div class="slider"><label for="probe" id="cellLabel"></label><input id="probe" type="range" min="0" max="1" step=".01"><output id="probeValue"></output></div>
-  <div class="sub">Select a cell to adjust it. Offsets count from the center cell 0. Choose the two axes below the plot.</div></div>
+  <div class="sub">Select a cell to adjust it. Offsets count from the center cell 0. Choose the two axes below the plot.</div></div></div>
   <div id="tree"></div><div id="coneNote" class="sub"></div></section>
   <section><div class="bar"><span class="label" id="polyTitle">Polynomial</span><button id="copy">Copy</button></div>
   <div id="poly"></div><div class="row"><select id="mode" aria-label="Polynomial form"><option>Gate expansion</option><option>Multilinear</option></select><span class="sub" id="degree"></span></div>
@@ -356,8 +406,9 @@ function mount(host,initial=examples["Rule 30"]){
   <button id="spin" aria-pressed="false">↻ Spin</button><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="reset">Reset view</button><button id="save">PNG ↓</button></div></div>
   <canvas id="map" tabindex="0" aria-label="Polynomial surface. Drag or use arrow keys to rotate."></canvas>
   <div class="row hint"><span class="sub">Drag to rotate · Scroll to zoom</span><div class="legend">0<i></i>1</div></div>
-  <div class="tray"><div class="row"><label for="ax">X</label><select id="ax"></select><label for="ay">Y</label><select id="ay"></select><span class="spacer"></span><output id="value"></output></div>
-  <div id="vars"></div></div><section id="cornerPanel" hidden><div class="bar"><span class="label">Slice corners</span><span class="sub">(x, y) → P</span></div><div id="corners"></div></section></article></div></main>`;
+  <div class="tray"><div class="row"><div class="row" id="selectAxes"><label for="ax">X</label><select id="ax"></select><label for="ay">Y</label><select id="ay"></select></div>
+  <form id="setAxes" hidden><label for="bx">X</label><input id="bx" type="number" required><label for="by">Y</label><input id="by" type="number" required><button>Set axes</button></form><span class="spacer"></span><output id="value"></output></div>
+  <div id="axisError" role="alert"></div><div id="vars"></div></div><section id="cornerPanel" hidden><div class="bar"><span class="label">Slice corners</span><span class="sub">(x, y) → P</span></div><div id="corners"></div></section></article></div></main>`;
   const $=id=>root.getElementById(id);
   const canvas=$("map"),ctx=canvas.getContext("2d");
   let tree,vars,values,terms,forms,generation,ax,ay,points,angle=.39,pitch=.65,zoom=1,spin=false,frame,prev,drag;
@@ -380,23 +431,101 @@ function mount(host,initial=examples["Rule 30"]){
     for(const v of vars)values[v]=v===ax?.32:v===ay?.64:0;
     refresh();
   }
-  function cellControls(){
-    $("bank").replaceChildren();
-    for(const v of vars){
-      const b=document.createElement("button");
-      b.innerHTML='<strong>'+v+'</strong><small></small>';
-      b.onclick=()=>{selected=v;syncCells()};
-      $("bank").append(b);
+  // Large generations keep the initial bits separate from the two probes.
+  // Moving an axis therefore restores the previous bit at its old location.
+  let bits,focusCell=0;
+  function axisSliders(){
+    const dims=generation>12?[ax,ay]:Object.keys(values);
+    $("vars").innerHTML=dims.map(v=>`<div class="slider"><span id="name${v}"></span><input aria-label="${v}" id="in${v}" type="range" min="0" max="1" step=".01"><output id="val${v}"></output></div>`).join("");
+    for(const v of dims)$("in"+v).oninput=e=>{values[v]=+e.target.value;refresh(v!==ax&&v!==ay)};
+  }
+  function drawBits(){
+    const start=Math.max(0,Math.min(bits.length-21,focusCell+generation-10));
+    $("range").textContent=(start-generation)+" … "+(start-generation+20);
+    $("offset").value=focusCell;
+    $("prev").disabled=start===0;
+    $("next").disabled=start+21===bits.length;
+    const grid=$("bitGrid");
+    grid.replaceChildren();
+    for(let i=start;i<start+21;i++){
+      const b=document.createElement("button"),v=String(i-generation);
+      const axis=v===ax?"X":v===ay?"Y":"";
+      b.innerHTML="<small>"+v+"</small><strong>"+(axis||bits[i])+"</strong>";
+      b.disabled=!!axis;
+      b.setAttribute("aria-label","Cell "+v+" · "+(axis||bits[i]));
+      b.setAttribute("aria-pressed",String(!axis&&!!bits[i]));
+      b.classList.toggle("target",+v===focusCell);
+      b.onclick=()=>{bits[i]^=1;drawBits();refresh()};
+      grid.append(b);
     }
-    $("probe").oninput=e=>{
-      values[selected]=+e.target.value;
-      refresh(selected!==ax&&selected!==ay,selected);
+    const strip=$("bitLine"),c=strip.getContext("2d"),w=strip.width;
+    c.fillStyle="#101c2d";c.fillRect(0,0,w,strip.height);
+    for(let i=0;i<w;i++){
+      const j=Math.floor(i*bits.length/w);
+      if(bits[j]){c.fillStyle="#73eac8";c.fillRect(i,8,1,26)}
+    }
+    c.fillStyle="#73eac844";
+    c.fillRect(start*w/bits.length,0,Math.max(4,21*w/bits.length),42);
+    for(const v of [ax,ay]){
+      const x=Math.min(w-4,Math.max(0,(generation+Number(v)+.5)*w/bits.length-2));
+      c.fillStyle="#ffe48c";c.fillRect(x,0,4,42);
+    }
+  }
+  function setupBits(){
+    bits=new Uint8Array(2*generation+1);
+    focusCell=0;
+    $("cellCount").textContent=bits.length.toLocaleString("en-US")+" cells";
+    $("axisError").textContent="";
+    for(const id of ["offset","bx","by"]){
+      $(id).min=-generation;$(id).max=generation;
+    }
+    $("bx").value=ax;$("by").value=ay;
+    function seek(n){
+      focusCell=Math.max(-generation,Math.min(generation,Math.round(n)));
+      drawBits();
+    }
+    $("prev").onclick=()=>seek(Math.max(-generation+10,focusCell)-21);
+    $("next").onclick=()=>seek(Math.min(generation-10,focusCell)+21);
+    $("offset").onchange=e=>seek(Number(e.target.value));
+    $("bitLine").onclick=e=>seek(e.offsetX/$("bitLine").clientWidth*bits.length-generation-.5);
+    $("setAxes").onsubmit=e=>{
+      e.preventDefault();
+      const x=String(Number($("bx").value)),y=String(Number($("by").value));
+      if(x===y){$("axisError").textContent="Choose two different cell offsets.";return}
+      $("axisError").textContent="";
+      const u=values[ax],v=values[ay];
+      ax=x;ay=y;vars=[x,y];values={[x]:u,[y]:v};
+      axisSliders();drawBits();refresh();
     };
-    $("clear").onclick=resetCells;
+    $("clear").onclick=()=>{
+      bits.fill(0);values[ax]=.32;values[ay]=.64;drawBits();refresh();
+    };
     $("mix").onclick=()=>{
-      for(const v of vars)if(v!==ax&&v!==ay)values[v]=Math.random()<.5?0:1;
-      refresh();
+      for(let i=0;i<bits.length;i++)bits[i]=Math.random()<.5?0:1;
+      drawBits();refresh();
     };
+    drawBits();
+  }
+  function cellControls(){
+    if(generation>12)setupBits();
+    else{
+      $("bank").replaceChildren();
+      for(const v of vars){
+        const b=document.createElement("button");
+        b.innerHTML='<strong>'+v+'</strong><small></small>';
+        b.onclick=()=>{selected=v;syncCells()};
+        $("bank").append(b);
+      }
+      $("probe").oninput=e=>{
+        values[selected]=+e.target.value;
+        refresh(selected!==ax&&selected!==ay,selected);
+      };
+      $("clear").onclick=resetCells;
+      $("mix").onclick=()=>{
+        for(const v of vars)if(v!==ax&&v!==ay)values[v]=Math.random()<.5?0:1;
+        refresh();
+      };
+    }
     $("corners").replaceChildren();
     for(let k=0;k<4;k++){
       const b=document.createElement("button");
@@ -405,6 +534,7 @@ function mount(host,initial=examples["Rule 30"]){
     }
   }
   function syncCells(){
+    if(generation>12)return;
     $("cellLabel").textContent="Cell "+selected;
     $("probe").value=values[selected];
     $("probeValue").textContent=values[selected].toFixed(2);
@@ -418,6 +548,9 @@ function mount(host,initial=examples["Rule 30"]){
       $("in"+v).parentElement.hidden=v!==ax&&v!==ay;
     }
   }
+  // Index in corner order 00, 10, 01, 11 with the first bit least significant.
+  const shapes=["Always 0","NOR","X AND NOT Y","NOT Y","Y AND NOT X","NOT X",
+    "XOR","NAND","AND","XNOR","X","Y implies X","Y","X implies Y","OR","Always 1"];
   function updateSlice(changed){
     syncCells();
     const free=changed&&changed!==ax&&changed!==ay?changed:null;
@@ -426,8 +559,11 @@ function mount(host,initial=examples["Rule 30"]){
       corners=cache.data.slice(0,4).map((a,k)=>cache.free?(1-v)*a+v*cache.data[k+4]:a);
       $("poly").textContent=sliceFormula(corners);
       $("value").textContent="P = "+fmt(current());
-      $("degree").textContent="x = "+ax+"   ·   y = "+ay;
-      $("explain").textContent="The other "+(vars.length-2)+" cells stay fixed. The four corner values determine this entire slice.";
+      const shape=generation>12?shapes[corners.reduce((m,z,k)=>m|(z<<k),0)]+" · ":"";
+      $("degree").textContent=shape+"x = "+ax+"   ·   y = "+ay;
+      $("explain").textContent=generation>12?
+        "Four Boolean simulations fix the slice. The other "+(2*generation-1).toLocaleString("en-US")+" cells are bits.":
+        "The other "+(vars.length-2)+" cells stay fixed. The four corner values determine this entire slice.";
       for(let k=0;k<4;k++){
         const b=$("corners").children[k];
         b.disabled=false;
@@ -444,6 +580,10 @@ function mount(host,initial=examples["Rule 30"]){
     }
     stopJob();
     cache={free};
+    if(generation>12){
+      cache.data=binaryCorners(bits,generation+Number(ax),generation+Number(ay));
+      paint();return;
+    }
     const axes=[vars.indexOf(ax),vars.indexOf(ay)];
     if(free)axes.push(vars.indexOf(free));
     const prob=vars.map(v=>values[v]);
@@ -606,6 +746,7 @@ function mount(host,initial=examples["Rule 30"]){
     if(generation>5){
       terms=[];
       $("scope").textContent="Lean proves the Rule 30 circuit for all generations and uniqueness of the multilinear extension. These slices use a separate floating-point JavaScript evaluator. Lean does not check the displayed numbers.";
+      if(generation>12)$("scope").textContent="Lean proves the general Rule 30 circuit and uniqueness theorems. This viewer independently simulates the four bit corners in JavaScript and interpolates between them.";
       $("proof").href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/Rule30.lean";
       refresh();return;
     }
@@ -623,10 +764,12 @@ function mount(host,initial=examples["Rule 30"]){
     refresh()
   }
   function load(src){
-    const deep=/^rule30\((6|7|8|9|10|11|12)\)$/i.exec(src.trim());
+    const deep=/^rule30\(([1-9]\d*)\)$/i.exec(src.trim());
+    if(deep&&Number(deep[1])>10000){$("error").textContent="Choose generation 1–10,000.";return}
+    if(deep&&Number(deep[1])<6)return load(generations[Number(deep[1])-1].source);
     if(deep){
       generation=Number(deep[1]);
-      vars=Array.from({length:2*generation+1},(_,j)=>j>generation?"+"+(j-generation):String(j-generation));
+      vars=generation>12?[String(-generation),String(generation)]:Array.from({length:2*generation+1},(_,j)=>j>generation?"+"+(j-generation):String(j-generation));
       tree=null;forms=null;
       $("mode").selectedIndex=1;
       $("mode").disabled=true;
@@ -653,7 +796,16 @@ function mount(host,initial=examples["Rule 30"]){
     $("poly").scrollTop=0;
     const rule=generation>0;
     if(rule)$("demo").value="Rule 30";
-    $("gen").hidden=!rule;
+    $("large").hidden=$("gen").hidden=!rule;
+    $("steps").value=generation;
+    $("jump").onsubmit=e=>{e.preventDefault();load("Rule30("+Number($("steps").value)+")")};
+    $("quick").querySelectorAll("button").forEach(b=>{
+      b.setAttribute("aria-pressed",Number(b.textContent)===generation);
+      b.onclick=()=>load("Rule30("+b.textContent+")");
+    });
+    $("setAxes").hidden=$("boolean").hidden=generation<=12;
+    $("fractional").hidden=$("selectAxes").hidden=generation>12;
+    $("axisError").textContent="";
     $("gen").querySelectorAll("button").forEach((b,i)=>{
       b.setAttribute("aria-pressed",generation===i+1);
       b.onclick=()=>load(i>=5?"Rule30("+(i+1)+")":i?generations[i].source:examples["Rule 30"]);
@@ -669,8 +821,7 @@ function mount(host,initial=examples["Rule 30"]){
     if(generation<=1)drawTree(tree,$("tree"));
     $("rows").classList.toggle("wide",vars.length>=5);
     $("rows").classList.toggle("long",vars.length>8);
-    $("vars").innerHTML=dims.map(v=>`<div class="slider"><span id="name${v}"></span><input aria-label="${v}" id="in${v}" type="range" min="0" max="1" step=".01"><output id="val${v}"></output></div>`).join("");
-    for(const v of dims)$("in"+v).oninput=e=>{values[v]=+e.target.value;refresh(v!==ax&&v!==ay)};
+    axisSliders();
     if(deep)cellControls();
     $("rows").scrollTop=0;
     $("rows").replaceChildren();$("order").textContent=vars.join(" ")+" → P";
