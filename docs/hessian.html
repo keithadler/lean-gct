@@ -49,7 +49,7 @@ table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px;
 
 <h2>What is known about dc(permₙ)</h2>
 <table><tr><th>n</th><th>Lower bound in Lean</th><th>Upper bound</th></tr><tbody id="known"></tbody></table>
-<p class="note">Lean proves ⌈n²/2⌉ for all n, dc(perm₂) = 2 and dc(perm₃) ≤ 7. The exact value dc(perm₃) = 7 is due to Alper, Bogart and Velasco (2017), and the general upper bound 2ⁿ − 1 to Grenet (2011). Neither of those is in Lean here. Landsberg, Manivel and Ressayre (2013) extended the n²/2 bound to border complexity, which is what orbit closures measure. That extension is not formalized here either. A separate Lean development, linked from the README, reports a stronger cubic lower bound for large complex permanents. It is not part of this project.</p>
+<p class="note">The table is over the complex numbers. Its lower bounds are the ones Lean proves here, not the best known. Lean proves ⌈n²/2⌉ for all n, dc(perm₂) = 2 and dc(perm₃) ≤ 7. The exact value dc(perm₃) = 7 is due to Alper, Bogart and Velasco (2017), and the general upper bound 2ⁿ − 1 to Grenet (2011). Neither of those is in Lean here. Landsberg, Manivel and Ressayre (2013) extended the n²/2 bound to border complexity, which is what orbit closures measure. That extension is not formalized here either. <a href="https://arxiv.org/abs/2612.16495">A December 2026 preprint by Ju</a> gives ⌈2(n−2)(n−3)/3⌉ + 1, also for border complexity. It passes n²/2 from n = 19, and at n = 20 it gives 205 instead of 200. Over the real numbers, <a href="https://arxiv.org/abs/1504.00151">Yabe (2015)</a> proves the stronger bound (n − 1)² + 1 for ordinary determinantal complexity. A separate Lean development, linked from the README, reports a stronger cubic lower bound for large complex permanents. It is not part of this project.</p>
 </main>
 <script>
 /*CORE*/
@@ -110,7 +110,7 @@ function show() {
   const n = Number($("n").value), P = permPoint(n), D = detPoint(n);
   const hp = hessian(permB, P), hd = hessian(detB, D), rp = rankB(hp), rd = rankB(hd);
   $("psub").textContent = `At the all-ones matrix with entry (0,0) set to ${1 - n}. Permanent there: ${permB(P)}.`;
-  $("dsub").textContent = `At the diagonal matrix with ${n - 1} ones and one zero. Determinant there: ${detB(D)}.`;
+  $("dsub").textContent = `At the diagonal matrix with ${n - 1} ${n === 2 ? "one" : "ones"} and one zero. Determinant there: ${detB(D)}.`;
   paint($("pc"), hp); paint($("dc"), hd);
   $("prank").textContent = `${rp} = n²`; $("drank").textContent = `${rd} ≤ 2n`;
   const need = Math.ceil(n * n / 2);
