@@ -1,0 +1,120 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rule 30 · The 16 shapes</title>
+<style>
+*{box-sizing:border-box}body{background:#091320;color:#eaf3ff;margin:0;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:28px 34px}header,.flex,nav,.legend{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.eyebrow,small,th{font:bold 11px system-ui;text-transform:uppercase;letter-spacing:1.25px;color:#9fb5ce}
+.eyebrow{color:#71e5cb}h1{margin:4px 0;font-size:clamp(24px,3vw,36px);letter-spacing:-1.2px;line-height:1.2}
+p{margin:5px 0;color:#b7c9dc}#total{font:13px ui-monospace,monospace;color:#8fead4}
+section{padding:18px;background:#101e30;border:1px solid #2a4059;border-radius:14px;margin-top:18px}
+button,select{background:#152941;color:#dae8f6;border:1px solid #324d68;cursor:pointer;border-radius:7px;font:inherit;padding:7px 13px}
+button:hover,select:hover{border-color:#70e9c8}button[aria-pressed=true]{background:#73e9ca;color:#082129;border-color:transparent;font-weight:650}
+nav{gap:5px;font-size:14px}label{color:#a7bcd1;font-size:14px}select{min-width:90px}#trial{color:#b9cbde;font:13px ui-monospace,monospace}
+#desc{font-size:14px;margin:11px 0 17px}#range{width:100%;accent-color:#facc78;cursor:pointer}
+#summary{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #2a4059;margin:10px 0 12px;padding:12px 0;gap:8px}
+#summary div{padding-left:14px;border-left:3px solid var(--col)}#summary b{display:block;font-size:25px;line-height:1.2;letter-spacing:-.6px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th{text-align:right}th:first-child{width:158px;text-align:left}th:nth-child(n+3){width:93px}
+td{height:30px;padding:2px 0;white-space:nowrap;text-align:right;font-size:14px}
+td:first-child{text-align:left;line-height:1.1;font-weight:500}td svg{vertical-align:middle;margin-right:10px}
+tr.divider td{border-top:6px solid #101e30}
+td:nth-child(n+3){background:#14243a;padding-right:10px;border-bottom:1px solid #101e30}
+td.active,th.active{color:#76f2d1}td.active{background:#1b3345;font-weight:650}
+th:nth-child(n+3){padding-right:10px}
+#axis{position:relative;height:28px;margin:0 13px 0 4px}
+#axis span{position:absolute;top:9px;transform:translateX(-50%);font:11px ui-monospace,monospace;letter-spacing:0;color:#a7bcd1}
+.heat{display:grid;grid-template-columns:repeat(32,1fr);gap:2px;margin:0 13px 0 4px}
+.cell{border-radius:2px;height:25px;cursor:pointer}
+.cell.sel{outline:2px solid #ffdc90;outline-offset:-1px;z-index:1}.cell:hover{outline:2px solid white;z-index:2}
+.legend{justify-content:flex-start;font-size:12px;color:#abc3da;gap:7px}
+.swatch{width:24px;height:11px;border-radius:2px}
+.foot{margin-top:14px}#point{font-size:14px;color:#f9d18c;min-height:21px;margin:10px 0 0}
+.copy{font-size:14px;line-height:1.6;display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}
+h2{font-size:18px;margin:4px 0;color:#f2f6fc}
+#tip{position:fixed;z-index:4;pointer-events:none;background:#03131f;color:white;border:1px solid #506988;border-radius:8px;font-size:13px;max-width:290px;padding:9px 14px}
+@media(max-width:880px){main{padding:15px}section{padding:10px}th:first-child{width:115px}th:nth-child(n+3){width:68px}td,th{font-size:11px;letter-spacing:0}td svg{width:14px;margin-right:4px}#summary{grid-template-columns:1fr 1fr}#summary b{font-size:19px}.copy{grid-template-columns:1fr}.heat{gap:1px}#axis span:nth-child(even){display:none}nav button{padding:6px;font-size:12px}}
+@media(max-width:680px){.heat,#axis{margin:0}.heat{height:17px}.cell{height:16px}tr{display:grid;grid-template-columns:1.7fr repeat(3,1fr);align-items:center}td,th{width:auto!important;font-size:12px;height:auto;text-align:right}td:nth-child(2),th:nth-child(2){grid-row:2;grid-column:1/-1}td:first-child{font-size:11px}tr.divider td{border:0}tr.divider{margin-top:8px}td:nth-child(n+3),th:nth-child(n+3){padding-right:4px}#summary div{padding-left:7px}#total{font-size:11px}.legend{font-size:10px;gap:4px}.swatch{width:14px}}
+a{color:#80e6d1;text-underline-offset:3px}.links{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;margin-bottom:18px}
+</style>
+<main>
+<div class="links"><a href="./?generation=100">← Circuit viewer</a><a href="shapes.csv" download>Download CSV</a><a href="https://github.com/keithadler/lean-gct/tree/main/experiments/rule30">Reproduce the experiment ↗</a></div>
+<header><div class="eyebrow">Rule 30 &nbsp; / &nbsp; Monte Carlo experiment</div><div id="total"></div></header>
+<h1>How often does each surface appear?</h1>
+<p>Choose which two cells can vary. The heatmap tracks all 16 shapes across 32 sampled generations.</p>
+<section>
+<div class="flex"><nav><button data-p="random">Random pair</button><button data-p="center">Center + right</button><button data-p="edges">Outer edges</button></nav>
+<div class="flex"><label>Generation &nbsp;<select id="gen"></select></label><span id="trial"></span></div></div>
+<p id="desc"></p>
+<input type="range" id="range" min="0" max="31" aria-label="Generation index">
+<div id="summary"></div>
+<div class="flex"><small id="heatLabel"></small><div class="legend" id="scale"></div></div>
+<table><thead><tr><th>Shape</th><th><div id="axis"></div></th><th>Random</th><th>Center</th><th>Edges</th></tr></thead><tbody></tbody></table>
+<div id="point" aria-live="polite"></div>
+<div class="foot legend">Each square is one sampled depth, spaced by sample index. Select a square to see its count and 95% interval. Yellow outlines mark the selected generation.</div>
+</section>
+<div class="copy"><div><h2>What the corners mean</h2>
+<p>The four dots show the outputs at the four corners. X increases to the right and Y increases upward. Mint means 1, gray means 0. For each random background, only the two chosen cells vary. Their four outputs determine the entire bilinear interpolation.</p>
+<h2>Why the edges differ</h2>
+<p>Rule 30 updates a cell to left XOR (center OR right). The far-left bit always flips the output when toggled. The far-right bit has just one route to the center and a 1 at any intervening center blocks it. Consequently the edge pair can only produce X, NOT X, XOR or XNOR.</p>
+<p>For fair independent bits the exact chance of both axes mattering is 2<sup>−t</sup>. At step k, starting at 0, the bit at position t − k − 1 must be zero for Y to pass left. By repeated application of the left XOR, this bit equals the initial bit at t − 2k − 1 XOR a function of bits to its right through t − 1. Each step therefore tests a fresh fair bit that earlier tests never used. All t tests must pass. This argument is separate from the simulation and has not been formalized in Lean.</p></div>
+<div><h2>Do all 16 become equally likely?</h2>
+<p>Choose Center + right. At generation 100, each shape appeared in 6.092% to 6.502% of 100,000 trials. We conjecture that each probability tends to 1/16 as the generation grows. <a href="https://github.com/keithadler/lean-gct#center-pair-conjecture">The Lean proof</a> establishes equal counts for complementary shapes at every positive depth. Convergence remains unproved here.</p>
+<h2>Sampling and uncertainty</h2>
+<p>Every background uses independent fair bits. At each depth the three policies share the same backgrounds. The random pair is sampled uniformly without replacement and sorted from left to right. The other policies use positions (0, +1) or (−t, +t). Depths use independent seeds, not a single evolving trajectory.</p>
+<p>Percentages are observed frequencies. The per-cell 95% Wilson intervals are descriptive, with no adjustment for multiple comparisons. A zero count does not establish impossibility. Sample sizes are smaller at higher depths. The simulation does not prove a limiting distribution.</p></div></div>
+</main>
+<div id="tip" hidden></div>
+<script>
+const rows=[{"t": 1, "n": 100000, "seed": 30000001, "random": [0, 16693, 0, 0, 0, 33323, 33215, 0, 0, 0, 0, 0, 0, 0, 16769, 0], "center": [0, 49809, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50191, 0], "edges": [0, 0, 0, 0, 0, 49928, 50072, 0, 0, 0, 0, 0, 0, 0, 0, 0]}, {"t": 2, "n": 100000, "seed": 30000002, "random": [3850, 2470, 0, 0, 5038, 15030, 16112, 5061, 5020, 11233, 24888, 5023, 0, 0, 2522, 3753], "center": [0, 0, 0, 0, 12376, 25025, 0, 12572, 12646, 0, 25001, 12380, 0, 0, 0, 0], "edges": [0, 0, 0, 0, 0, 25188, 24885, 0, 0, 0, 49927, 0, 0, 0, 0, 0]}, {"t": 3, "n": 100000, "seed": 30000003, "random": [9517, 2836, 2795, 2133, 4476, 21086, 7562, 2912, 2984, 7932, 13905, 4418, 2159, 2859, 2785, 9641], "center": [3086, 12234, 0, 9367, 12607, 3184, 9428, 0, 0, 9335, 3247, 12726, 9353, 0, 12265, 3168], "edges": [0, 0, 0, 0, 0, 56010, 6308, 0, 0, 6302, 31380, 0, 0, 0, 0, 0]}, {"t": 4, "n": 100000, "seed": 30000004, "random": [12227, 2540, 2475, 2862, 2613, 15400, 7477, 2791, 2800, 7325, 18936, 2705, 2711, 2375, 2549, 12214], "center": [6976, 3181, 4729, 2369, 11924, 6250, 6229, 8681, 8547, 6203, 6077, 11701, 2446, 4723, 3159, 6805], "edges": [0, 0, 0, 0, 0, 39078, 4742, 0, 0, 1531, 54649, 0, 0, 0, 0, 0]}, {"t": 5, "n": 100000, "seed": 30000005, "random": [12972, 3143, 3048, 2463, 2710, 17393, 5998, 2873, 3021, 6062, 15868, 2803, 2481, 3034, 3272, 12859], "center": [7352, 11312, 2373, 3717, 2822, 2721, 11740, 8278, 8130, 11453, 2639, 2947, 3603, 2295, 11101, 7517], "edges": [0, 0, 0, 0, 0, 52368, 1582, 0, 0, 1525, 44525, 0, 0, 0, 0, 0]}, {"t": 6, "n": 100000, "seed": 30000006, "random": [14247, 2622, 2743, 2396, 3040, 15929, 5594, 2910, 2913, 5400, 17202, 3046, 2530, 2676, 2673, 14079], "center": [11578, 3776, 4493, 3378, 7423, 5373, 4378, 9416, 9639, 4561, 5285, 7274, 3269, 4448, 3802, 11907], "edges": [0, 0, 0, 0, 0, 45523, 870, 0, 0, 741, 52866, 0, 0, 0, 0, 0]}, {"t": 7, "n": 100000, "seed": 30000007, "random": [15283, 3026, 2905, 2365, 3056, 16465, 4761, 2956, 3039, 4722, 15272, 2959, 2305, 2974, 2726, 15186], "center": [9290, 5267, 5789, 9158, 7148, 4330, 4163, 4911, 5101, 4158, 4220, 7010, 8880, 5844, 5528, 9203], "edges": [0, 0, 0, 0, 0, 53416, 374, 0, 0, 406, 45804, 0, 0, 0, 0, 0]}, {"t": 8, "n": 100000, "seed": 30000008, "random": [16611, 2764, 2820, 2919, 2849, 14487, 4292, 2821, 2799, 4265, 15318, 2922, 2984, 2790, 2691, 16668], "center": [9319, 7762, 4832, 3440, 5362, 6030, 7247, 6025, 6086, 7084, 6034, 5323, 3393, 5065, 7800, 9198], "edges": [0, 0, 0, 0, 0, 46158, 198, 0, 0, 183, 53461, 0, 0, 0, 0, 0]}, {"t": 9, "n": 100000, "seed": 30000009, "random": [16031, 2921, 2950, 2524, 2952, 15768, 4380, 2823, 2874, 4362, 15102, 2958, 2447, 2860, 2931, 16117], "center": [9142, 6770, 4717, 3951, 7484, 5973, 5993, 6223, 6140, 6079, 5965, 7402, 3829, 4648, 6550, 9134], "edges": [0, 0, 0, 0, 0, 52477, 89, 0, 0, 105, 47329, 0, 0, 0, 0, 0]}, {"t": 10, "n": 100000, "seed": 30000010, "random": [16362, 2798, 2876, 2346, 2856, 15516, 4324, 2907, 2903, 4314, 15767, 2899, 2405, 2832, 2796, 16099], "center": [8965, 7334, 4283, 4216, 6312, 6340, 6091, 6389, 6454, 6110, 6425, 6284, 4167, 4273, 7443, 8914], "edges": [0, 0, 0, 0, 0, 48826, 50, 0, 0, 64, 51060, 0, 0, 0, 0, 0]}, {"t": 12, "n": 100000, "seed": 30000012, "random": [17222, 2826, 2728, 2336, 2932, 15156, 3944, 2721, 2756, 3898, 15332, 2842, 2369, 2780, 2817, 17341], "center": [8446, 7222, 5285, 5167, 6376, 5814, 6162, 5518, 5598, 6029, 5724, 6534, 5260, 5203, 7269, 8393], "edges": [0, 0, 0, 0, 0, 49490, 11, 0, 0, 11, 50488, 0, 0, 0, 0, 0]}, {"t": 16, "n": 100000, "seed": 30000016, "random": [18685, 2826, 2691, 2490, 2814, 14325, 3370, 2745, 2798, 3196, 14654, 2875, 2505, 2702, 2813, 18511], "center": [8550, 6699, 5647, 5145, 6316, 5811, 5849, 6102, 6095, 5864, 5819, 6183, 4986, 5674, 6642, 8618], "edges": [0, 0, 0, 0, 0, 49603, 1, 0, 0, 1, 50395, 0, 0, 0, 0, 0]}, {"t": 20, "n": 100000, "seed": 30000020, "random": [18835, 2800, 2749, 2332, 2791, 14530, 3172, 2752, 2779, 3174, 14685, 2764, 2334, 2744, 2779, 18780], "center": [8492, 6607, 6004, 5121, 6313, 5750, 5640, 6140, 6039, 5520, 5866, 6220, 5315, 5842, 6661, 8470], "edges": [0, 0, 0, 0, 0, 49907, 0, 0, 0, 0, 50093, 0, 0, 0, 0, 0]}, {"t": 25, "n": 100000, "seed": 30000025, "random": [19127, 2705, 2772, 2342, 2700, 14433, 3049, 2764, 2730, 3112, 14451, 2731, 2372, 2726, 2755, 19231], "center": [8217, 6416, 6055, 5388, 6206, 6035, 5726, 6095, 6071, 5787, 5826, 6241, 5447, 5896, 6331, 8263], "edges": [0, 0, 0, 0, 0, 49803, 0, 0, 0, 0, 50197, 0, 0, 0, 0, 0]}, {"t": 32, "n": 100000, "seed": 30000032, "random": [19549, 2747, 2692, 2306, 2702, 14360, 2752, 2696, 2769, 2887, 14411, 2758, 2302, 2633, 2711, 19725], "center": [7959, 6413, 6056, 5523, 6339, 5923, 5691, 6293, 6056, 5744, 5864, 6274, 5594, 5883, 6436, 7952], "edges": [0, 0, 0, 0, 0, 49915, 0, 0, 0, 0, 50085, 0, 0, 0, 0, 0]}, {"t": 40, "n": 100000, "seed": 30000040, "random": [19829, 2624, 2615, 2296, 2680, 14510, 2679, 2669, 2643, 2770, 14280, 2614, 2387, 2694, 2743, 19967], "center": [7688, 6455, 6110, 5736, 6260, 5990, 5806, 6152, 6100, 5831, 5827, 6263, 5733, 6128, 6332, 7589], "edges": [0, 0, 0, 0, 0, 50101, 0, 0, 0, 0, 49899, 0, 0, 0, 0, 0]}, {"t": 50, "n": 100000, "seed": 30000050, "random": [20256, 2601, 2704, 2304, 2655, 14482, 2519, 2652, 2671, 2628, 14147, 2614, 2311, 2678, 2643, 20135], "center": [7412, 6355, 6128, 5812, 6240, 5983, 5981, 6097, 6163, 5887, 6260, 6265, 5798, 6109, 6334, 7176], "edges": [0, 0, 0, 0, 0, 50043, 0, 0, 0, 0, 49957, 0, 0, 0, 0, 0]}, {"t": 64, "n": 100000, "seed": 30000064, "random": [20445, 2517, 2658, 2346, 2589, 14165, 2518, 2694, 2563, 2555, 14395, 2572, 2338, 2568, 2668, 20409], "center": [6754, 6236, 6203, 6035, 6242, 6069, 5988, 6337, 6427, 6186, 6077, 6320, 5823, 6098, 6381, 6824], "edges": [0, 0, 0, 0, 0, 50035, 0, 0, 0, 0, 49965, 0, 0, 0, 0, 0]}, {"t": 80, "n": 100000, "seed": 30000080, "random": [20768, 2605, 2662, 2147, 2644, 14178, 2483, 2552, 2548, 2457, 14268, 2612, 2329, 2635, 2494, 20618], "center": [6650, 6241, 6254, 6079, 6289, 6155, 6056, 6179, 6340, 6190, 6156, 6213, 6201, 6234, 6184, 6579], "edges": [0, 0, 0, 0, 0, 49793, 0, 0, 0, 0, 50207, 0, 0, 0, 0, 0]}, {"t": 100, "n": 100000, "seed": 30000100, "random": [20728, 2675, 2493, 2393, 2695, 14046, 2436, 2557, 2573, 2470, 13999, 2641, 2276, 2597, 2576, 20845], "center": [6502, 6269, 6275, 6181, 6280, 6187, 6096, 6338, 6208, 6103, 6249, 6365, 6092, 6189, 6219, 6447], "edges": [0, 0, 0, 0, 0, 49750, 0, 0, 0, 0, 50250, 0, 0, 0, 0, 0]}, {"t": 128, "n": 50000, "seed": 30000128, "random": [10425, 1323, 1278, 1141, 1268, 7123, 1172, 1240, 1283, 1168, 7043, 1257, 1124, 1300, 1335, 10520], "center": [3135, 3197, 3122, 3105, 3152, 3126, 3190, 3085, 3112, 3025, 3082, 3097, 3161, 3081, 3156, 3174], "edges": [0, 0, 0, 0, 0, 24962, 0, 0, 0, 0, 25038, 0, 0, 0, 0, 0]}, {"t": 160, "n": 50000, "seed": 30000160, "random": [10439, 1301, 1282, 1099, 1280, 6916, 1215, 1252, 1293, 1224, 7083, 1229, 1180, 1351, 1239, 10617], "center": [3117, 3034, 3131, 3149, 3081, 3180, 3044, 3165, 3159, 3155, 3125, 3149, 3114, 3135, 3153, 3109], "edges": [0, 0, 0, 0, 0, 24989, 0, 0, 0, 0, 25011, 0, 0, 0, 0, 0]}, {"t": 200, "n": 50000, "seed": 30000200, "random": [10468, 1194, 1276, 1152, 1321, 7197, 1183, 1234, 1303, 1200, 7119, 1241, 1206, 1196, 1260, 10450], "center": [3114, 3207, 3231, 3195, 3099, 3163, 3192, 3110, 3171, 3165, 3048, 3058, 3039, 3051, 3086, 3071], "edges": [0, 0, 0, 0, 0, 24919, 0, 0, 0, 0, 25081, 0, 0, 0, 0, 0]}, {"t": 250, "n": 50000, "seed": 30000250, "random": [10579, 1250, 1263, 1174, 1242, 6990, 1230, 1316, 1261, 1157, 7135, 1242, 1192, 1177, 1282, 10510], "center": [3158, 3107, 3191, 3055, 3094, 3158, 3120, 3048, 3122, 3127, 3187, 3158, 3111, 3052, 3176, 3136], "edges": [0, 0, 0, 0, 0, 25127, 0, 0, 0, 0, 24873, 0, 0, 0, 0, 0]}, {"t": 320, "n": 25000, "seed": 30000320, "random": [5423, 626, 607, 592, 590, 3520, 584, 614, 614, 585, 3472, 619, 597, 615, 624, 5318], "center": [1543, 1547, 1508, 1615, 1486, 1653, 1637, 1565, 1484, 1553, 1512, 1673, 1603, 1582, 1563, 1476], "edges": [0, 0, 0, 0, 0, 12540, 0, 0, 0, 0, 12460, 0, 0, 0, 0, 0]}, {"t": 400, "n": 25000, "seed": 30000400, "random": [5263, 633, 607, 626, 646, 3585, 598, 574, 601, 579, 3556, 581, 586, 633, 590, 5342], "center": [1610, 1527, 1529, 1581, 1574, 1576, 1595, 1573, 1544, 1576, 1618, 1550, 1514, 1555, 1566, 1512], "edges": [0, 0, 0, 0, 0, 12450, 0, 0, 0, 0, 12550, 0, 0, 0, 0, 0]}, {"t": 500, "n": 25000, "seed": 30000500, "random": [5315, 669, 665, 587, 580, 3544, 592, 622, 615, 589, 3502, 592, 579, 616, 664, 5269], "center": [1553, 1577, 1589, 1528, 1494, 1524, 1525, 1570, 1569, 1555, 1631, 1528, 1570, 1580, 1555, 1652], "edges": [0, 0, 0, 0, 0, 12491, 0, 0, 0, 0, 12509, 0, 0, 0, 0, 0]}, {"t": 750, "n": 25000, "seed": 30000750, "random": [5260, 642, 657, 585, 641, 3528, 593, 598, 669, 596, 3555, 567, 588, 647, 563, 5311], "center": [1592, 1455, 1586, 1547, 1677, 1612, 1447, 1584, 1556, 1562, 1532, 1681, 1541, 1596, 1538, 1494], "edges": [0, 0, 0, 0, 0, 12461, 0, 0, 0, 0, 12539, 0, 0, 0, 0, 0]}, {"t": 1000, "n": 25000, "seed": 30001000, "random": [5411, 623, 629, 644, 598, 3463, 613, 625, 581, 604, 3465, 660, 579, 682, 641, 5182], "center": [1629, 1538, 1591, 1600, 1558, 1585, 1550, 1560, 1561, 1533, 1597, 1597, 1476, 1595, 1510, 1520], "edges": [0, 0, 0, 0, 0, 12434, 0, 0, 0, 0, 12566, 0, 0, 0, 0, 0]}, {"t": 2000, "n": 15000, "seed": 30002000, "random": [3153, 393, 393, 346, 378, 2087, 365, 369, 380, 342, 2150, 362, 375, 381, 389, 3137], "center": [972, 911, 908, 967, 946, 961, 972, 902, 908, 907, 934, 1021, 912, 894, 949, 936], "edges": [0, 0, 0, 0, 0, 7415, 0, 0, 0, 0, 7585, 0, 0, 0, 0, 0]}, {"t": 5000, "n": 10000, "seed": 30005000, "random": [2152, 230, 226, 229, 241, 1441, 239, 233, 220, 236, 1415, 248, 247, 226, 270, 2147], "center": [667, 614, 588, 648, 637, 599, 652, 621, 635, 572, 637, 624, 617, 635, 638, 616], "edges": [0, 0, 0, 0, 0, 4933, 0, 0, 0, 0, 5067, 0, 0, 0, 0, 0]}, {"t": 10000, "n": 5000, "seed": 30010000, "random": [1086, 125, 110, 121, 133, 682, 113, 118, 132, 112, 720, 106, 110, 140, 111, 1081], "center": [330, 304, 328, 325, 290, 277, 329, 312, 301, 307, 336, 339, 292, 301, 325, 304], "edges": [0, 0, 0, 0, 0, 2477, 0, 0, 0, 0, 2523, 0, 0, 0, 0, 0]}],names=["Always 0", "NOR", "X AND NOT Y", "NOT Y", "Y AND NOT X", "NOT X", "XOR", "NAND", "AND", "XNOR", "X", "Y implies X", "Y", "X implies Y", "OR", "Always 1"];
+
+const $=id=>document.getElementById(id), fmt=x=>x.toLocaleString('en-US');
+const policies=['random','center','edges'], desc=['Choose two positions uniformly in the initial row of 2t + 1 cells. X is the left one and Y is the right one.','Vary the initial center cell X and its immediate right neighbor Y.','Vary the leftmost cell X and the rightmost cell Y that can reach the center at generation t.'];
+let pos=19,policy='random',chosen=0;
+$('total').textContent=fmt(rows.reduce((a,b)=>a+b.n,0))+' random backgrounds';
+rows.forEach((r,i)=>$('gen').add(new Option(fmt(r.t),i)));
+const stops=[0,3,6.25,15,30,50],colors=['#1c324a','#265c87','#269da6','#60d7b3','#f5d276','#ed875c'];
+function color(x){
+ const j=stops.findIndex(s=>s>=x);
+ if(j<0)return colors[5];
+ if(!j)return colors[0];
+ const f=(x-stops[j-1])/(stops[j]-stops[j-1]);
+ const channel=(i,k)=>parseInt(colors[i].slice(k,k+2),16);
+ return 'rgb('+[1,3,5].map(k=>Math.round(channel(j-1,k)*(1-f)+channel(j,k)*f)).join(',')+')';
+}
+$('scale').innerHTML=stops.map((s,i)=>`<span class="swatch" style="background:${colors[i]}"></span>${s}%${i===5?'+':''}`).join('');
+$('axis').innerHTML=[0,4,9,13,16,19,23,26,28,31].map(i=>`<span style="left:${(i+.5)/32*100}%">${rows[i].t===10000?'10k':rows[i].t} </span>`).join('');
+function detail(i,k){
+ const r=rows[i],n=r.n,c=r[policy][k],p=c/n,z=1.959964,d=1+z*z/n,m=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+ return `Gen ${fmt(r.t)} · ${names[k]} · ${fmt(c)} / ${fmt(n)} = ${(100*p).toFixed(3)}% · 95% interval ${(100*Math.max(0,m-h)).toFixed(3)}–${(100*Math.min(1,m+h)).toFixed(3)}%`;
+}
+function render(){
+ const r=rows[pos],j=policies.indexOf(policy);
+ $('gen').value=$('range').value=pos;
+ $('trial').textContent=fmt(r.n)+' rows per pair selection';
+ $('desc').textContent=desc[j];
+ $('heatLabel').textContent=['Random pair','Center + right','Outer edges'][j]+' · frequency by generation';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===policy));
+ document.querySelectorAll('th').forEach((h,i)=>h.classList.toggle('active',i===j+2));
+ $('summary').innerHTML=[[0,15],[5,10],[3,12],[1,2,4,6,7,8,9,11,13,14]].map((ks,i)=>`<div style="--col:${colors[i+1]}"><small>${['Constant','X only','Y only','Both axes'][i]}</small><b>${(100*ks.reduce((a,k)=>a+r[policy][k],0)/r.n).toFixed(2)}%</b></div>`).join('');
+ let html='';
+ for(const k of [0,15,10,5,12,3,6,9,8,7,14,1,2,4,11,13]){
+ html+=`<tr class="${[10,12,6].includes(k)?'divider':''}"><td><svg width="21" height="21" viewBox="0 0 21 21">`;
+ for(let b=0;b<4;b++) html+=`<circle cx="${b%2?16:5}" cy="${b<2?16:5}" r="4" fill="${k>>b&1?'#70e9c8':'#445a70'}"/>`;
+ html+='</svg>'+names[k]+'</td><td><div class="heat">';
+ rows.forEach((v,i)=>html+=`<div class="cell ${pos===i?'sel':''}" data-i="${i}" data-k="${k}" style="background:${color(100*v[policy][k]/v.n)}"></div>`);
+ html+='</div></td>';
+ for(const p of policies)html+=`<td class="${p===policy?'active':''}" title="${fmt(r[p][k])} observations">${(100*r[p][k]/r.n).toFixed(2)}%</td>`;
+ html+='</tr>';
+ }
+ document.querySelector('tbody').innerHTML=html;
+ $('point').textContent=detail(pos,chosen);
+ $('tip').hidden=true;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{policy=b.dataset.p;render()});
+for(const id of ['gen','range'])$(id).oninput=e=>{pos=+e.target.value;render()};
+const tbody=document.querySelector('tbody'),tip=$('tip');
+tbody.onclick=e=>{const d=e.target.dataset;if(d.i!==undefined){pos=+d.i;chosen=+d.k;render()}};
+tbody.onmousemove=e=>{const d=e.target.dataset;tip.hidden=d.i===undefined;if(tip.hidden)return;
+tip.textContent=detail(d.i,d.k);tip.style.left=Math.max(0,Math.min(innerWidth-295,e.clientX+12))+'px';tip.style.top=Math.max(0,e.clientY-95)+'px'};
+tbody.onmouseleave=()=>tip.hidden=true;
+render();
+</script></html>

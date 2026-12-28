@@ -329,6 +329,7 @@ function mount(host,initial=examples["Rule 30"]){
   [hidden]{display:none!important}
   #gen{margin:14px 0 0}#gen button{padding:4px 9px}#gen{gap:5px}#mode:disabled{opacity:1}#rows.long{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}#rows.long button{font-size:11px}
   #verified summary{color:var(--mint);font-size:12px}
+  header a{font-size:13px;color:var(--mint);text-underline-offset:3px}
   #verified a{color:#94c6ff}#verified p{margin:5px 0}
   #rows.wide{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
   #error{color:#ffac98;margin-top:6px}#tree{overflow:auto;margin:14px auto 0;max-height:226px;font-family:ui-monospace,monospace}
@@ -379,7 +380,7 @@ function mount(host,initial=examples["Rule 30"]){
   </style>
   <main>
   <header><svg class="logo" viewBox="0 0 32 32" fill="none" stroke="#70edca" stroke-width="1.7"><path d="M2 9 16 2l14 7-14 7zM2 16l14 7 14-7M2 23l14 7 14-7"/></svg>
-  <h1>Circuit → Polynomial</h1><select id="demo" aria-label="Examples"></select></header>
+  <h1>Circuit → Polynomial</h1><a href="https://keithadler.github.io/lean-gct/shapes.html" target="_blank" rel="noopener">Rule 30 frequencies ↗</a><select id="demo" aria-label="Examples"></select></header>
   <div class="split"><aside>
   <section><div class="bar"><label for="src">Boolean circuit</label></div>
   <form class="row"><input type="text" id="src" spellcheck="false" autocomplete="off"><button class="primary">Plot</button></form>

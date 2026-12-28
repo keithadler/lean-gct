@@ -2,7 +2,7 @@
 
 **Turn a Boolean circuit into a polynomial you can rotate.** Then see how the geometry of a polynomial can prove a lower bound on the size of a determinant.
 
-**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
+**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Rule 30 heatmap](https://keithadler.github.io/lean-gct/shapes.html) · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
 [![Generation 100 with a Boolean initial row, two continuous axes and an XOR surface](docs/Generation100.png)](https://keithadler.github.io/lean-gct/?generation=100)
 
@@ -20,6 +20,46 @@ At generation 100 the center depends on **201 initial cells**. Choose two axes, 
 With all other cells fixed to bits, each corner is 0 or 1. There are only 16 possible two-input truth tables. The viewer names the current function beside its slice equation. More generations can change which row produces which function.
 
 The simulator packs 32 cells per word, updating a shrinking row until only the center remains. Its working storage grows linearly with the generation and the number of word updates grows quadratically. Run `node scripts/boolean-scale.mjs` to time the four corners through generation 100,000. That benchmark excludes rendering. The viewer stops at 10,000 to keep input changes responsive.
+
+## How often does each Rule 30 shape appear?
+
+[Explore the interactive heatmap](https://keithadler.github.io/lean-gct/shapes.html) · [Download all counts and 95% intervals](https://keithadler.github.io/lean-gct/shapes.csv) · [Reproduce the experiment](experiments/rule30)
+
+We sampled **2,355,000 independent fair-bit backgrounds** across 32 depths from 1 to 10,000. Each background was used for three choices of axes, giving 7,065,000 classifications. For each pair we held the other bits fixed and ran the four inputs $00,10,01,11$. The four center outputs identify one of 16 Boolean functions and determine its bilinear surface.
+
+**How often did both axes matter?** A variable matters if changing it can change the output for at least one setting of the other variable. The table reports observed percentages. Random pairs are uniform among distinct positions with X on the left. Center uses positions 0 and +1. Edges uses $-t$ and $+t$.
+
+| Generation | Backgrounds | Random pair | Center + right | Edges |
+|---:|---:|---:|---:|---:|
+| 1 | 100,000 | 66.677% | 100% | 50.072% |
+| 10 | 100,000 | 31.505% | 60.973% | 0.114% |
+| 100 | 100,000 | 25.713% | 62.342% | 0% |
+| 1,000 | 25,000 | 25.024% | 62.372% | 0% |
+| 10,000 | 5,000 | 24.000% | 62.720% | 0% |
+
+At generation 10,000, random pairs gave a constant surface 43.34% of the time, X alone 28.04%, and Y alone 4.62%. For the center pair, all 16 shapes appeared. At generation 100, where the sample was larger, each center-pair frequency was between 6.092% and 6.502%. The heatmap shows individual counts and pointwise Wilson intervals. The smaller samples at greater depths carry more uncertainty.
+
+The edge zeros are sampling results. The exact probability that both outer cells matter is $2^{-t}$ under fair independent bits. The leftmost bit always flips the output. The rightmost bit must pass through a zero at each of $t$ successive OR gates. At step $k$ starting from zero, the blocking cell at position $t-k-1$ is the initial bit at $t-2k-1$ XOR a function of bits to its right through $t-1$. Each test uses a fresh fair bit. The [validation script](experiments/rule30/validate.py) checks this calculation exhaustively through depth 10. The full edge calculation is a mathematical argument outside Lean.
+
+### Center-pair conjecture
+
+Let $F_t(x,y)$ be the center output after $t$ Rule 30 steps with initial cells 0 and 1 set to $x,y$. Draw all other cells independently with equal probabilities for 0 and 1, using the **same background for all four evaluations**. We conjecture that for every two-input Boolean function $f$,
+
+$$
+\lim_{t\to\infty}\Pr(F_t=f)=\frac{1}{16}.
+$$
+
+**What Lean proves.** For every $t\ge 1$, flipping the initial bit at $-t$ flips all four outputs together. This operation is its own inverse. The theorem [`centerTable_counts`](LeanGCT/Rule30.lean) pairs backgrounds giving $f$ with backgrounds giving its complement, so their exact probabilities agree. A finite random sample can still give unequal counts.
+
+**What remains.** Group the shapes into eight complementary pairs. Write $q_i(t)$ for the probability of pair $i$. By the symmetry above, the conjecture is equivalent to each pair approaching probability $1/8$. There is a single equivalent test. Draw two independent backgrounds and let $C_t$ be the probability their shapes agree up to complementation. Then
+
+$$
+C_t-\frac18=\sum_{i=1}^8\left(q_i(t)-\frac18\right)^2.
+$$
+
+This follows by expanding the squares and using $C_t=\sum_i q_i(t)^2$. Proving that this excess tends to zero would settle the conjecture. The simulations do not establish that limit. The collision identity is given here on paper.
+
+The [Wolfram Rule 30 Prizes](https://www.rule30prize.org/) ask about a single nonzero cell evolving over time. Here we study a distribution over random initial rows at each fixed depth. We make no priority claim.
 
 ## Explore generation 12
 
@@ -137,7 +177,7 @@ The script scans the Lean sources for placeholders and extra axioms, runs `lake 
 
 - Lean 4.36.0 on Apple silicon, Mathlib v4.36.0 at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
 - Local build with pinned Mathlib dependencies. The check also elaborates the Lean Studio widget and compares the generated examples with the committed JSON.
-- Passed `./check.sh` on 2026-12-27. Lake completed 3,858 jobs. The audit checked 105 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
+- Passed `./check.sh` on 2026-12-27. Lake completed 3,858 jobs. The audit checked 109 theorem declarations in the LeanGCT namespace. No `sorry` or unexpected axioms were found.
 
 ## Provenance and prior work
 

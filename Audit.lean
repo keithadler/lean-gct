@@ -34,3 +34,4 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.iterate30_correct
 #print axioms LeanGCT.Circuit.iterate30_gate
 #print axioms LeanGCT.Circuit.iterate30_multilinear
+#print axioms LeanGCT.Circuit.centerTable_counts
