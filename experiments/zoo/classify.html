@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare all 256 rules · The circuit zoo</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#edf6ff;--muted:#b2c3d4;--line:#2a3a4c;--mint:#74f2cd;--rose:#ff9cb3}
+body{margin:0;background:radial-gradient(ellipse 540px 340px at 75% 0,#142e35,transparent),#080f18;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(94%,920px);margin:0 auto 70px}nav,header,.examples,.result{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav{justify-content:space-between;border-bottom:1px solid var(--line);padding:20px 0;font-size:14px}
+a{color:var(--mint);text-underline-offset:4px}nav a{text-decoration:none}
+h1{font-size:clamp(37px,6vw,70px);letter-spacing:-.055em;line-height:1.08;margin:30px 0 10px}
+em{font:italic 1.06em Georgia,serif;color:var(--mint)}
+h2{font-size:22px;letter-spacing:-.03em;margin:22px 0 8px}
+p{color:var(--muted);max-width:76ch;margin:5px 0 16px}
+header{margin:24px 0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+label{background:#101d2c;border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+select,button{font:inherit;color:var(--ink);background:#132335;border:1px solid #405670;border-radius:8px;padding:8px 12px;cursor:pointer}
+select{font-size:22px;font-weight:620;grid-row:1;grid-column:1;max-width:160px;width:100%}
+canvas{width:92px;grid-area:1/2/3/3;max-width:100%}
+label span{color:var(--muted);font-size:14px;min-height:42px}
+.examples{gap:8px;font-size:14px;margin:-8px 0 24px}.examples button{background:none;padding:6px 12px;border-radius:22px}
+button:hover,button:focus-visible,select:focus-visible{border-color:var(--mint)}
+.result{border-block:1px solid var(--line);padding:16px 0;gap:3px}
+.result strong{font-size:21px;width:100%;color:var(--mint)}.result p{margin:0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th{text-align:right;color:var(--muted);font-weight:500}
+th:first-child{text-align:left}td{width:17%}.diff td{color:var(--rose);font-weight:bold;background:#381e2a66}
+#strip{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;margin:15px 0;font-variant-numeric:tabular-nums}
+#strip span{background:#182638;color:var(--muted);padding:10px 0;text-align:center;border-radius:6px}
+#strip .yes{color:#07171a;background:var(--mint);font-weight:700}
+footer{border-top:1px solid var(--line);padding-top:18px;margin-top:26px;display:flex;gap:18px;flex-wrap:wrap}
+@media(max-width:620px){
+main{width:92%}body{font-size:14px}header{gap:9px;margin-top:16px}label{padding:10px;gap:6px;grid-template-columns:1fr}
+canvas{grid-area:1/1;width:68px;margin:auto}select{grid-row:2;font-size:17px;padding:6px}label span{font-size:12px;min-height:36px}
+.examples button{font-size:13px;padding:7px 9px}#strip{grid-template-columns:repeat(7,1fr)}td,th{padding:7px 4px}
+h1{margin-top:22px}.result strong{font-size:18px}h2{font-size:20px}}
+</style>
+<main>
+<nav><a href="zoo.html">← The circuit zoo</a><a href="classification.csv" download>Download 256 rules ↓</a></nav>
+<h1>256 rules, <em>88 classes</em></h1>
+<p>Can you relabel every pattern of one rule so that every step agrees with the other? To answer for all ring sizes at once, you only need rings of three and four cells.</p>
+<header>
+<label><select id="a" aria-label="First rule"></select><canvas width="240" height="240" aria-hidden="true"></canvas><span></span></label>
+<label><select id="b" aria-label="Second rule"></select><canvas width="240" height="240" aria-hidden="true"></canvas><span></span></label>
+</header>
+<div class="examples"><button data-pair="30,86">30 &amp; 86</button><button data-pair="24,46">24 &amp; 46</button><button data-pair="105,150">105 &amp; 150</button><button data-pair="60,90">60 &amp; 90</button></div>
+<div class="result" role="status"><strong id="answer"></strong><p id="reason"></p></div>
+<h2>Four counts settle the question</h2>
+<table><thead><tr><th>What we count</th><th id="left"></th><th id="right"></th></tr></thead><tbody id="counts"></tbody></table>
+<p>Returns include patterns that repeat sooner. A collision is an ordered pair of inputs with the same next pattern, including a pattern paired with itself.</p>
+<h2>Matches at individual widths</h2>
+<p id="single"></p><div id="strip"></div>
+<p>Green cells mark matching state graphs in a separate exhaustive search. The rings above show 14 steps of a 16-cell example starting from one light.</p>
+<h2>What Lean verified</h2>
+<p>All four counts stay unchanged under any valid relabelling. Lean checked every rule and verified that equal counts lead to the same representative by reflection, colour inversion, both or neither. No single width is enough. Odd widths merge 24 and 46, while even widths merge 15 and 240.</p>
+<p>The all-width theorem and a separate decision procedure for a chosen positive width are proved in Lean. The coloured strip comes from the faster Python search.</p>
+<footer><a href="https://github.com/keithadler/lean-gct/blob/main/CLASSIFICATION.md">Proof guide</a><a href="twins.html">Odd rings</a><a href="four.html">Multiples of four</a></footer>
+</main>
+<script>
+const data=/*RULES*/,matches=/*WIDTHS*/;
+const $=id=>document.getElementById(id);
+const names=['3 cells · returns after 3 steps','3 cells · collisions','4 cells · returns after 1 step','4 cells · collisions'];
+function ring(canvas,r,color){
+  const g=canvas.getContext('2d');
+  g.clearRect(0,0,240,240);
+  let v=1;
+  for(let j=0;j<14;j++){
+    let next=0;
+    for(let i=0;i<16;i++){
+      let t=i*Math.PI/8-Math.PI/2;
+      g.beginPath();g.arc(120,120,21+j*7.2,t+.016,t+Math.PI/8-.016);
+      g.strokeStyle=(v>>i)&1?color:'#22364b';g.lineWidth=5.7;g.stroke();
+      const p=4*(v>>((i+15)%16)&1)+2*(v>>i&1)+(v>>((i+1)%16)&1);
+      next|=((r>>p)&1)<<i;
+    }
+    v=next;
+  }
+}
+function update(){
+  const [a,b]=['a','b'].map((id,i)=>{
+    const el=$(id),r=+el.value,v=data[r],members=data.filter(x=>x[1]===v[1]).map(x=>x[0]);
+    el.parentNode.querySelector('span').textContent='Class '+v[1]+' · '+members.join(', ');
+    ring(el.nextElementSibling,r,i?'#a2afff':'#74f2cd');
+    return v;
+  });
+  const same=a[1]===b[1],diff=names.findIndex((_,i)=>a[i+2]!==b[i+2]);
+  $('answer').textContent=same?'Match at every positive width':'Different all-width classes';
+  $('answer').style.color=same?'var(--mint)':'var(--rose)';
+  $('reason').textContent=same?'Both reduce to Rule '+a[1]+'. All four counts agree.':
+    'A '+(diff<2?'three':'four')+'-cell ring separates them. The highlighted counts disagree.';
+  $('left').textContent='Rule '+a[0];$('right').textContent='Rule '+b[0];
+  $('counts').innerHTML=names.map((name,i)=>'<tr class="'+(a[i+2]!==b[i+2]?'diff':'')+'"><th>'+name+'</th><td>'+a[i+2]+'</td><td>'+b[i+2]+'</td></tr>').join('');
+  const key=[a[1],b[1]].sort((x,y)=>x-y).join(',');
+  const mask=same?'1'.repeat(14):matches[key]||'0'.repeat(14);
+  const widths=[];
+  $('strip').innerHTML=[...mask].map((m,i)=>{
+    if(m==='1')widths.push(i+3);
+    return '<span class="'+(m==='1'?'yes':'')+'">'+(i+3)+'</span>';
+  }).join('');
+  $('single').textContent=same?'All tested sizes match.':widths.length?'Matching sizes in this scan include '+widths.join(', ')+'.':'No match at widths 3 through 16.';
+  history.replaceState(null,'','#'+a[0]+','+b[0]);
+}
+function choose(pair){[$('a').value,$('b').value]=pair.split(',');update()}
+for(const id of ['a','b']){
+  data.forEach(([r])=>$(id).add(new Option('Rule '+r,r)));
+  $(id).onchange=update;
+}
+document.querySelectorAll('[data-pair]').forEach(btn=>btn.onclick=()=>choose(btn.dataset.pair));
+const initial=location.hash.slice(1);
+choose(/^(0|[1-9]\d{0,2}),(0|[1-9]\d{0,2})$/.test(initial)&&initial.split(',').every(x=>+x<256)?initial:'24,46');
+</script></html>

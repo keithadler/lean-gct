@@ -10,6 +10,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from properties import P
+from classify import build as build_classification
 
 here, root = Path(__file__).resolve().parent, Path(__file__).resolve().parents[2]
 WIDTHS = range(3, 20)
@@ -100,4 +101,5 @@ for R in reps:
         four=others(R, [[105, 150]]), heart=others(R, [g for g in hearts.values() if len(g) > 1])))
 page = (here / "template.html").read_text(encoding="utf-8").replace("/*DATA*/", json.dumps(animals, separators=(",", ":")))
 (root / "docs/zoo.html").write_text(page, encoding="utf-8")
+build_classification()
 print("Wrote docs/zoo.html:", {h: sum(a["h"] == h for a in animals) for h in ("still", "walker", "crystal", "wild")})

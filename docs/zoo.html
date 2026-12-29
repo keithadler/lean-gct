@@ -111,6 +111,14 @@ button{font-size:14px;font-weight:520;transition:background .16s,color .16s}
  .studies{gap:7px}.studies a{font-size:11px}.studies a span{margin-left:0}
  #say{font-size:12px}
 }
+.pet.dark canvas{opacity:.74}
+.pet.dark:before{content:'ALL OFF';position:absolute;top:calc((100% - 42px)/2);left:50%;transform:translate(-50%,-50%);z-index:1;font:600 clamp(9px,1.1vw,12px) ui-monospace,monospace;color:#bbcfdd;letter-spacing:.06em;white-space:nowrap;background:#0d1723;padding:4px;border-radius:5px}
+#history{margin:14px 0;padding:12px;background:#091322;border-radius:10px}
+#history select{font:inherit;color:inherit;background:#16273c;border:1px solid #3b5066;border-radius:6px;padding:5px;max-width:100%}
+#history label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+#history canvas{display:block;width:100%;margin-top:10px}
+#history p{font-size:13px}
+@media(max-width:720px){.studies a:first-child{flex-basis:auto}.studies{gap:8px 14px}}
 @media(prefers-reduced-motion:reduce){.pet,.head,.pet canvas{transition:none}}
 </style><main>
 <nav><a class="brand" href="index.html"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 12h8v8H0zm12-12h8v8h-8zm0 24h8v8h-8zm12-12h8v8h-8z"/><circle cx="16" cy="16" r="4"/></svg>Lean GCT</a>
@@ -118,11 +126,11 @@ button{font-size:14px;font-weight:520;transition:background .16s,color .16s}
 <header class="hero">
 <div class="intro"><h1>The circuit <em>zoo</em></h1>
 <p>Explore 88 species of cellular automata. Each ring has 16 cells. Read time from the centre out to the present.</p>
-<div class="studies"><a href="twins.html">Odd rings · 24 &amp; 46 <span>↗</span></a><a href="four.html">Multiples of four · 105 &amp; 150 <span>↗</span></a></div></div>
+<div class="studies"><a href="classify.html">Compare all 256 <span>↗</span></a><a href="twins.html">Odd rings · 24 &amp; 46 <span>↗</span></a><a href="four.html">Multiples of four · 105 &amp; 150 <span>↗</span></a></div></div>
 <div id="specimen"><canvas id="heroRing" width="1325" height="765"></canvas><button id="feature" aria-label="Inspect featured Rule 30" title="Inspect Rule 30"></button></div></header>
 <div class="bar" id="bar" role="group" aria-label="Sort the zoo"></div><p id="say" aria-live="polite"></p><div class="bar f" id="filter" role="group" aria-label="Highlight a property"></div><div id="zoo"></div>
 <section id="math"><h2>Field notes</h2>
-<p>There are 256 rules. Merging mirror images and colour inversions leaves 88 species. Of these, 66 settle, blink or slide in a short routine in the tested habitat range. The zoo highlights 21 species with a twin under the transformations below.</p>
+<p>There are 256 rules. Merging mirror images and colour inversions leaves 88 species. Of these, 66 settle, blink or slide in a short routine in the tested habitat range. Each tile shows one longest loop. An all-off tile is a valid fixed point. Select it to explore the first 16 steps. The zoo highlights 21 species with a twin under the transformations below.</p>
 <p>Loop length alone tells you little about prediction. On 19 cells, Rule 60 loops for 9,709 steps and Rule 30 for 3,705. Rule 60 still has an XOR shortcut.</p>
 <p>These are the elementary cellular automata on the cyclic group Z<sub>n</sub>. Each rule gives a map F from {0,1}<sup>n</sup> to itself that commutes with the shift σ, where (σx)<sub>i</sub> = x<sub>i+1</sub>. The page compares the whole functional graph of F: every loop and every tree feeding it.</p>
 <h3>The twins, stated exactly</h3>
@@ -157,7 +165,7 @@ const SORTS={
 const PROPS={affine:['Affine','XOR of inputs, plus a constant'],onto:['Onto','every infinite pattern has a parent'],rev:['Reversible','the past can always be recovered'],cons:['Conserves 1s','the number of 1s never changes'],perm:['Permutive','flipping an end input always flips the output']};
 Z.forEach(z=>z.perm=z.lperm||z.rperm);
 let sort='gallery',sel=null,prop=null;
-const pets=Z.map(z=>{const b=document.createElement('button');b.className='pet';b.innerHTML='<canvas width="360" height="360"></canvas><b>Rule '+z.r+'</b><small></small>';b.onclick=()=>pick(sel===z.r?null:z.r);zoo.append(b);
+const pets=Z.map(z=>{const b=document.createElement('button');b.className=z.seed===0&&step(z.r,0)===0?'pet dark':'pet';b.innerHTML='<canvas width="360" height="360"></canvas><b>Rule '+z.r+'</b><small></small>';b.onclick=()=>pick(sel===z.r?null:z.r);zoo.append(b);
   let x=z.seed;const hist=[x];for(let i=1;i<ROWS;i++){x=step(z.r,x);hist.unshift(x)}return{z,b,hist,c:b.firstChild.getContext('2d'),small:b.lastChild,col:css(z.h)}});
 let minis=[];
 function paint(p,g=p.c){g.save();g.scale(2,2);const C=90,r0=17,dr=(87-r0)/ROWS;g.clearRect(0,0,180,180);g.fillStyle='#142333';g.beginPath();g.arc(C,C,87,0,2*Math.PI);g.moveTo(C+r0,C);g.arc(C,C,r0,0,2*Math.PI,true);g.fill();g.fillStyle=p.col;
@@ -203,12 +211,45 @@ function place(){
     d.append(legend)
   }
   zoo.append(d);y+=d.offsetHeight+15}
-    p.b.style.width=w-16+'px';p.b.style.transform=`translate(${(i%cols)*w+8}px,${y+Math.floor(i/cols)*h}px)`;p.b.style.order=i;p.small.textContent=S[5](p.z);i++}
+    p.b.style.width=w-16+'px';p.b.style.transform=`translate(${(i%cols)*w+8}px,${y+Math.floor(i/cols)*h}px)`;p.b.style.order=i;p.small.textContent=sort==="gallery"&&p.b.classList.contains("dark")?(p.z.r===128?"2 fixed points":"Dark loop"):S[5](p.z);i++}
   order.forEach(p=>zoo.append(p.b));zoo.style.height=y+Math.ceil(i/cols)*h+'px';el('say').textContent=prop?PROPS[prop][0]+' · '+PROPS[prop][1]:S[1];
 }
 for(const k in PROPS){const b=document.createElement('button');b.textContent=PROPS[k][0]+' · '+Z.filter(z=>z[k]).length;b.title=PROPS[k][1];b.setAttribute('aria-pressed',false);b.onclick=()=>{prop=prop===k?null:k;[...el('filter').children].forEach(q=>q.setAttribute('aria-pressed',q===b&&!!prop));pick(null);el('say').textContent=prop?PROPS[k][0]+': '+PROPS[k][1]+'.':SORTS[sort][1]};el('filter').append(b)}
 el('copy').onclick=async()=>{const W=Z[0].L.map((_,i)=>i+5),q=a=>'"'+a+'"';const t=['rule,equivalents,habitat,formula_mod2,affine,onto,reversible,conserves_ones,left_permutive,right_permutive,loop_up_to_rotation_n16,max_transient_n16,garden_of_eden_fraction_n16,twins,'+W.map(n=>'max_loop_n'+n)].concat(Z.map(z=>[z.r,q(z.kin.join(' ')),H[z.h][0],q(z.anf),+z.affine,+z.onto,+z.rev,+z.cons,+z.lperm,+z.rperm,z.lap,z.age,z.orphan,q(twins(z).join(' ')),...z.L].join(','))).join('\n');
   try{await navigator.clipboard.writeText(t);el('copied').textContent='Copied 88 rows.'}catch{el('copied').textContent='Your browser blocked copying.'}};
+const darkNotes={
+  0:'Every neighbourhood outputs zero. All rows go dark after one step.',
+  60:'Each cell XORs itself with its left neighbour. After 16 steps the two inputs coincide on this ring and cancel. Every starting row goes dark.',
+  90:'Each cell XORs its two neighbours. After eight steps the inputs are eight cells away on either side, the same cell on this ring. Every row goes dark.',
+  128:'Both all-off and all-on are fixed points. The gallery shows all-off. A single zero spreads in both directions, so every other row goes dark within eight steps.'
+};
+function historyPanel(z,card){
+  const panel=document.createElement('div');panel.id='history';
+  panel.innerHTML='<label>Start from <select><option value="1">One light</option><option value="22485">Mixed row</option><option value="65535">All on</option><option value="0">All off</option></select></label><canvas width="600" height="394" role="img"></canvas><p role="status"></p>';
+  const sel=panel.querySelector('select'),plot=panel.querySelector('canvas'),g=plot.getContext('2d');
+  const draw=()=>{
+    let x=+sel.value,first=null;
+    g.clearRect(0,0,600,394);
+    g.font='21px ui-monospace,monospace';
+    for(let t=0;t<=16;t++){
+      if(x===0&&first===null)first=t;
+      g.fillStyle='#b9cedd';g.fillText(t===0?'Start':String(t),0,t*23+18);
+      for(let i=0;i<16;i++){
+        g.fillStyle=x>>((i+8)%16)&1?css(z.h):'#21354a';
+        g.fillRect(80+32*i,t*23,29,19)
+      }
+      x=step(z.r,x)
+    }
+    const msg=first===null?'Lights remain at step 16.':first===0?'Starts all off.':'First all-off row at step '+first+'.';
+    plot.setAttribute('aria-label','16 cells from start through step 16. '+msg);
+    panel.querySelector('p').textContent=msg+' Time runs down the chart.';
+  };
+  sel.onchange=draw;draw();
+  const dl=card.querySelector('dl');
+  if(darkNotes[z.r]){
+    const note=document.createElement('p');note.textContent=darkNotes[z.r];dl.before(note,panel)
+  }else dl.after(panel);
+}
 // The selected rule and its twins stay lit. A filter, when on, decides the rest.
 function pick(r){sel=r;minis=[];const z=by.get(r),t=z?twins(z):[];for(const p of pets){p.b.classList.toggle('sel',p.z.r===r);p.b.classList.toggle('kin',t.includes(p.z.r));p.b.classList.toggle('off',p.z.r!==r&&!t.includes(p.z.r)&&(prop?!p.z[prop]:t.length>0))}
   const c=el('card');c.hidden=!z;if(!z)return;const L=a=>a.map(x=>'rule '+x).join(' and '),n=[];
@@ -221,7 +262,7 @@ function pick(r){sel=r;minis=[];const z=by.get(r),t=z?twins(z):[];for(const p of
   if(z.even.length)n.push('On even rings it is '+L(z.even)+' in disguise: flip every other cell.');
   if(z.heart.length)n.push('Has the same set of loop lengths as '+L(z.heart)+' on 3 to 11 cells.');
   if(r!==24&&r!==46&&(z.odd.length||z.owalk.length))n.push('The rings drawn here have 16 cells, an even number, so an odd-ring match need not show.');
-  c.innerHTML=`<button id="x" aria-label="Close">×</button><h2>Rule ${z.r}</h2><div style="color:${css(z.h)}">${H[z.h][0]}: ${H[z.h][1]}</div>${t.length?'<div class="minis" role="group" aria-label="This rule and its twins"></div>':''}<dl><dt>Formula</dt><dd class="eq" style="white-space:normal">${z.anf.replace(/l/g,'ℓ').replace(/([ℓc])(?=[ℓcr])/g,'$1·')} <small style="font-family:system-ui;color:var(--dim)">mod 2</small></dd><dt>Properties</dt><dd>${Object.keys(PROPS).filter(k=>z[k]).map(k=>PROPS[k][0].toLowerCase()).join(', ')||'none of those listed'}</dd><dt>Longest loop, 16 cells</dt><dd>${fmt(z.L[11])}</dd><dt>Without rotation</dt><dd>${fmt(z.lap)}</dd><dt>Longest childhood</dt><dd>${fmt(z.age)}</dd><dt>Cells flipping</dt><dd>${Math.round(z.flip*100)}% per step</dd><dt>Can’t be reached</dt><dd>${Math.round(z.orphan*100)}% of patterns</dd><dt>Same species</dt><dd>${z.kin.length?z.kin.join(', '):'only itself'}</dd></dl>`+n.map(s=>`<p>${s}</p>`).join('')+'<p>Truth table, for left, centre, right:</p><div class="tt">'+[7,6,5,4,3,2,1,0].map(p=>`<span>${p.toString(2).padStart(3,'0')}<b>${z.r>>p&1}</b></span>`).join('')+'</div><p>Longest loop by ring size (log scale):</p><div class="grow">'+z.L.map((v,i)=>`<span>${i+5}</span><i style="--c:${css(z.h)};--w:${2+62*Math.log(v)/Math.log(200000)}%">${fmt(v)}</i>`).join('')+'</div>';el('x').onclick=()=>pick(null);c.scrollTop=0;
+  c.innerHTML=`<button id="x" aria-label="Close">×</button><h2>Rule ${z.r}</h2><div style="color:${css(z.h)}">${H[z.h][0]}: ${H[z.h][1]}</div>${t.length?'<div class="minis" role="group" aria-label="This rule and its twins"></div>':''}<dl><dt>Formula</dt><dd class="eq" style="white-space:normal">${z.anf.replace(/l/g,'ℓ').replace(/([ℓc])(?=[ℓcr])/g,'$1·')} <small style="font-family:system-ui;color:var(--dim)">mod 2</small></dd><dt>Properties</dt><dd>${Object.keys(PROPS).filter(k=>z[k]).map(k=>PROPS[k][0].toLowerCase()).join(', ')||'none of those listed'}</dd><dt>Longest loop, 16 cells</dt><dd>${fmt(z.L[11])}</dd><dt>Without rotation</dt><dd>${fmt(z.lap)}</dd><dt>Longest childhood</dt><dd>${fmt(z.age)}</dd><dt>Cells flipping</dt><dd>${Math.round(z.flip*100)}% per step</dd><dt>Can’t be reached</dt><dd>${Math.round(z.orphan*100)}% of patterns</dd><dt>Same species</dt><dd>${z.kin.length?z.kin.join(', '):'only itself'}</dd></dl>`+n.map(s=>`<p>${s}</p>`).join('')+'<p>Truth table, for left, centre, right:</p><div class="tt">'+[7,6,5,4,3,2,1,0].map(p=>`<span>${p.toString(2).padStart(3,'0')}<b>${z.r>>p&1}</b></span>`).join('')+'</div><p>Longest loop by ring size (log scale):</p><div class="grow">'+z.L.map((v,i)=>`<span>${i+5}</span><i style="--c:${css(z.h)};--w:${2+62*Math.log(v)/Math.log(200000)}%">${fmt(v)}</i>`).join('')+'</div>';el('x').onclick=()=>pick(null);c.scrollTop=0;historyPanel(z,c);
   const box=c.querySelector('.minis');if(box)for(const q of [r,...t].sort((a,b)=>a-b)){const p=pets.find(p=>p.z.r===q),b=document.createElement('button');b.innerHTML='<canvas width="360" height="360"></canvas>Rule '+q;b.setAttribute('aria-pressed',q===r);b.onclick=()=>{pick(q);el('card').querySelector('.minis [aria-pressed=true]').focus()};box.append(b);const m=[p,b.firstChild.getContext('2d')];minis.push(m);paint(...m)}}
 for(const k in SORTS){const b=document.createElement('button');b.textContent=SORTS[k][0];b.setAttribute('aria-pressed',k===sort);b.onclick=()=>{sort=k;[...el('bar').querySelectorAll('button')].forEach(q=>q!==run&&q.setAttribute('aria-pressed',q===b));pick(null);place()};el('bar').append(b)}
 const run=document.createElement('button');let on=!matchMedia('(prefers-reduced-motion: reduce)').matches;const lab=()=>{run.textContent=on?'Pause':'Play';run.classList.toggle('paused',!on);run.setAttribute('aria-label',run.textContent)};run.id='run';run.style.marginLeft='auto';run.onclick=()=>{on=!on;lab()};lab();el('bar').append(run);

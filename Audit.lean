@@ -99,3 +99,13 @@ open LeanGCT
 #print axioms LeanGCT.Twins.oddDrift
 #print axioms LeanGCT.Twins.affine_iff_fixed
 #print axioms LeanGCT.Twins.wolfram_150_105
+#print axioms LeanGCT.Classification.two_widths
+#print axioms LeanGCT.Classification.classification
+#print axioms LeanGCT.Classification.exactly_88
+#print axioms LeanGCT.Classification.atWidth_iff
+#print axioms LeanGCT.Twins.dark0
+#print axioms LeanGCT.Twins.dark60
+#print axioms LeanGCT.Twins.dark90
+#print axioms LeanGCT.Twins.dark128
+#print axioms LeanGCT.Twins.lit128
+#print axioms LeanGCT.Classification.one_width_never_suffices

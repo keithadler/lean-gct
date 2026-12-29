@@ -18,3 +18,7 @@ public import LeanGCT.Bridge
 public import LeanGCT.Symmetry
 public import LeanGCT.Twins
 public import LeanGCT.AffineTwins
+public import LeanGCT.Classification
+public import LeanGCT.WidthCheck
+public import LeanGCT.Dark
+public import LeanGCT.Minimal

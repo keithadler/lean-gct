@@ -6,6 +6,12 @@
 
 [![Generation 100 with a Boolean initial row, two continuous axes and an XOR surface](docs/Generation100.png)](https://keithadler.github.io/lean-gct/?generation=100)
 
+## Two rings classify all 256 rules
+
+[Compare any two rules](https://keithadler.github.io/lean-gct/classify.html) · [Proof guide](CLASSIFICATION.md) · [CSV](docs/classification.csv)
+
+The [Lean classification](LeanGCT/Classification.lean) proves that two rules have isomorphic state graphs at every positive width exactly when they match at both widths 3 and 4. Even arbitrary state bijections leave **88 classes**. [No single width suffices](LeanGCT/Minimal.lean). A [separate verified algorithm](LeanGCT/WidthCheck.lean) handles matches at an individual width.
+
 ## The circuit zoo
 
 **[Open the zoo](https://keithadler.github.io/lean-gct/zoo.html)**
