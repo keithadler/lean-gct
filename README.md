@@ -2,11 +2,31 @@
 
 **Turn a Boolean circuit into a polynomial you can rotate.** Then see how the geometry of a polynomial can prove a lower bound on the size of a determinant.
 
-**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Rule 30 heatmap](https://keithadler.github.io/lean-gct/shapes.html) · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Permanent versus determinant ↗](https://keithadler.github.io/lean-gct/hessian.html) · [GCT review](REVIEW.md) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
+**[Try it live ↗](https://keithadler.github.io/lean-gct/)** · [Circuit zoo ↗](https://keithadler.github.io/lean-gct/zoo.html) · [Rule 30 circuit loop ↗](https://keithadler.github.io/lean-gct/loop.html) · [Rule 30 heatmap](https://keithadler.github.io/lean-gct/shapes.html) · [Download for offline use](https://github.com/keithadler/lean-gct/releases/latest/download/Circuit.html) · [Permanent versus determinant ↗](https://keithadler.github.io/lean-gct/hessian.html) · [GCT review](REVIEW.md) · [Open the Lean proof](LeanGCT/Rank.lean) · [Reproduce the check](#reproduce-the-check)
 
 [![Generation 100 with a Boolean initial row, two continuous axes and an XOR surface](docs/Generation100.png)](https://keithadler.github.io/lean-gct/?generation=100)
 
+## The circuit zoo
+
+**[Open the zoo](https://keithadler.github.io/lean-gct/zoo.html)**
+
+[![The 88 kinds of elementary rule as rings of 16 cells, sorted into statues, walkers, crystals and wild](docs/Zoo.png)](https://keithadler.github.io/lean-gct/zoo.html)
+
+Each circle is a ring of 16 cells that all follow one simple rule. The outer edge is now, and the past sinks toward the middle. The 256 rules come in 88 kinds once mirror images and negatives are merged. Sort them by habitat, loop length, transient or activity, or look for hidden twins.
+
+- 66 of the 88 freeze, blink or repeat a short routine while sliding round the ring.
+- 19 have a twin under a slide, a renumbering of the cells or alternate flips. Ten of these relations follow from [local checks](experiments/zoo/properties.py) that cover every ring size of the stated parity. They are not formalized in Lean.
+- Rules 24 and 46 have matching functional graphs, by hash, on every odd ring from 3 to 19 cells. None of those disguises explains it, and whether it holds for every odd size is open here.
+
+The 88 classes are well known. The literature has not been searched for the twin relations, and we make no priority claim. Run `python3 experiments/zoo/build.py` to rebuild the page from all states on rings of 3 to 19 cells.
+
 ## Watch real circuits over time
+
+**[Open the Rule 30 circuit loop](https://keithadler.github.io/lean-gct/loop.html)**
+
+[![Rule 30 as a ring of gates, with each register trailing its past behind it](docs/Loop.png)](https://keithadler.github.io/lean-gct/loop.html)
+
+The 16 registers and 32 gates of Rule 30, wrapped into a ring. Each block trails the bits it held, and glitches are orange. After 376 steps the pattern returns one cell over, so the animation has no seam. Run `node scripts/loop.mjs` to compare it with the gate simulator.
 
 [Explore the Rule 30 cycle](https://keithadler.github.io/lean-gct/drift.html) · [Read the calculation](DRIFT.md)
 

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rule 30 circuit loop</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#070d16;color:#eef6ff;font:16px/1.4 system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+#stage{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#text{pointer-events:none}
+nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-top:1px solid #223244}
+button,select{background:#16263a;color:inherit;border:1px solid #3b5066;border-radius:8px;font:inherit;padding:7px 14px;min-height:40px;cursor:pointer}
+#play{background:#76f3cd;color:#07221c;font-weight:700;min-width:84px}#seek{flex:1;min-width:140px;accent-color:#76f3cd}
+</style>
+<div id="stage"><canvas id="gl" aria-label="A ring of 16 Rule 30 cells built from logic gates, with its past trailing behind it. Drag to orbit."></canvas><canvas id="text"></canvas></div>
+<nav><button id="play">Pause</button><button id="step">Step</button><button id="past">Hide the past</button>
+<label>Speed <select id="speed"><option value="2">Slow</option><option value="8" selected>Normal</option><option value="30">Fast</option></select></label>
+<input id="seek" type="range" min="0" max="1503" value="0" aria-label="Position in the loop"><button id="reset">Reset view</button></nav>
+<script>
+'use strict';
+// ---- engine ----
+// Unit-delay gates, four ticks per clock. O = Q OR right, N = left XOR O, and N feeds Q.
+const N=16, PERIOD=4, LAG=376, TICKS=LAG*PERIOD, HISTORY=24, FIRST=58+HISTORY+2;
+const bit=(x,i)=>x>>((i%N+N)%N)&1, each=f=>{let v=0;for(let i=0;i<N;i++)v|=f(i)<<i;return v};
+const waves=(()=>{ // one 16-bit word per tick for each signal
+  const total=(FIRST+LAG+2)*PERIOD, Q=new Uint16Array(total),O=new Uint16Array(total),X=new Uint16Array(total);
+  let q=1<<8,o=each(i=>bit(q,i)|bit(q,i+1)),x=each(i=>bit(q,i-1)^bit(o,i));
+  for(let t=0;t<total;t++){
+    if(t){const q0=q,o0=o; if(t%PERIOD===0)q=x; o=each(i=>bit(q0,i)|bit(q0,i+1)); x=each(i=>bit(q0,i-1)^bit(o0,i));}
+    Q[t]=q;O[t]=o;X[t]=x;
+  }
+  return {Q,O,X};
+})();
+// The XOR switches at tick 1 of a clock and switches back at tick 2.
+const glitched=(c,i)=>{const t=c*PERIOD,b=k=>bit(waves.X[t+k],i);return b(0)!==b(1)&&b(1)!==b(2)};
+// ---- view ----
+const $=id=>document.getElementById(id), glc=$('gl'), txt=$('text');
+const gl=glc.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec3 c;layout(location=3)in vec3 ax;layout(location=4)in vec3 ay;layout(location=5)in vec3 az;layout(location=6)in vec4 col;
+uniform mat4 M;out vec3 N;out vec3 W;out vec4 C;
+void main(){vec3 w=c+ax*p.x+ay*p.y+az*p.z;W=w;N=ax*n.x/dot(ax,ax)+ay*n.y/dot(ay,ay)+az*n.z/dot(az,az);C=col;gl_Position=M*vec4(w,1.);}`;
+const FS=`#version 300 es
+precision highp float;in vec3 N;in vec3 W;in vec4 C;uniform vec3 E;uniform float D;out vec4 o;
+void main(){vec3 n=normalize(N),v=normalize(E-W);float d=.42+.4*max(0.,dot(n,normalize(vec3(-.35,.75,.6))))+.25*max(0.,dot(n,v));
+float hot=C.a<0.?exp(W.z*1.5):0.;vec3 c=mix(C.rgb*mix(d,1.,abs(C.a)),vec3(1.),.75*hot);float f=smoothstep(D*.25,D,-W.z);o=vec4(mix(c,vec3(.027,.051,.086),f),1.);}`;
+const prog=gl.createProgram();
+for(const [k,s] of [[gl.VERTEX_SHADER,VS],[gl.FRAGMENT_SHADER,FS]]){const h=gl.createShader(k);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(prog,h)}
+gl.linkProgram(prog);gl.useProgram(prog);
+const U=k=>gl.getUniformLocation(prog,k), uM=U('M'),uE=U('E'),uD=U('D');
+function prism(k,turn=0){ // k-sided prism along z, unit half-size
+  const v=[],P=i=>{const a=turn+2*Math.PI*i/k,s=k===4?Math.SQRT2:1;return[s*Math.cos(a),s*Math.sin(a)]};
+  for(let i=0;i<k;i++){const[a,b]=P(i),[c,d]=P(i+1),m=turn+2*Math.PI*(i+.5)/k,x=Math.cos(m),y=Math.sin(m);
+    for(const q of [[a,b,-1],[c,d,-1],[c,d,1],[a,b,-1],[c,d,1],[a,b,1]])v.push(...q,x,y,0);
+    for(const z of [1,-1])v.push(0,0,z,0,0,z,a,b,z,0,0,z,c,d,z,0,0,z);}
+  return new Float32Array(v);
+}
+function mesh(data){
+  const vao=gl.createVertexArray(),inst=gl.createBuffer();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  for(const k of [0,1]){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,24,k*12)}
+  gl.bindBuffer(gl.ARRAY_BUFFER,inst);
+  for(let k=0;k<5;k++){gl.enableVertexAttribArray(2+k);gl.vertexAttribPointer(2+k,k===4?4:3,gl.FLOAT,false,64,k*12);gl.vertexAttribDivisor(2+k,1)}
+  return {vao,inst,count:data.length/6,list:[]};
+}
+const box=mesh(prism(4,Math.PI/4)),disc=mesh(prism(20)),hex=mesh(prism(6));
+const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)/255);
+const MINT=rgb('#62efc4'),ORANGE=rgb('#ff8a2b'),OFF=rgb('#34506f'),REG=rgb('#6f58c9'),WHITE=rgb('#eafff8'),RAIL=rgb('#2c4663');
+const RQ=2,RO=1.18,RX=2.86,DZ=.115; // radii of the three rings, depth per gate delay
+let past=true; // draw the trails
+let u=0;                             // turn of the whole ring, in cells
+const ang=i=>Math.PI/2-2*Math.PI*(i-u)/N; // clockwise from the top
+const at=(r,i,z=0)=>{const a=ang(i);return[r*Math.cos(a),r*Math.sin(a),z]};
+const put=(m,c,x,y,z,col,glow)=>m.list.push(...c,...x,...y,...z,...col,glow);
+function block(m,r,i,z0,z1,w,h,col,glow){ // w along the ring, h along the radius
+  const a=ang(i),s=Math.sin(a),c=Math.cos(a);
+  put(m,[r*c,r*s,(z0+z1)/2],[-s*w,c*w,0],[c*h,s*h,0],[0,0,(z1-z0)/2],col,glow);
+}
+function wire(a,b,on){
+  const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],l=Math.hypot(...d),e=d.map(v=>v/l),w=on?.032:.012;
+  put(box,a.map((v,k)=>(v+b[k])/2),[-e[1]*w,e[0]*w,0],[0,0,w],d.map(v=>v/2),on?MINT:OFF,on?.75:.35);
+}
+function arc(r,i,j,z,on){const k=5;for(let s=0;s<k;s++)wire(at(r,i+(j-i)*s/k,z),at(r,i+(j-i)*(s+1)/k,z),on)}
+function build(f){ // f is the position in the loop, in gate delays
+  const now=FIRST*PERIOD+f, t=Math.floor(now), clock=Math.floor(t/PERIOD), oldest=now-HISTORY*PERIOD, back=x=>-(now-x)*DZ;
+  u=f/TICKS; for(const m of [box,disc,hex])m.list=[];
+  for(let i=0;i<N;i++){
+    const q=bit(waves.Q[t],i),o=bit(waves.O[t],i),x=bit(waves.X[t],i),l=bit(waves.Q[t],i-1),r=bit(waves.Q[t],i+1);
+    const spike=glitched(clock,i)&&t%PERIOD===1;
+    block(box,RQ,i,-.05,.3,.24,.2,q?WHITE:REG,q?.8:.25);block(box,RQ,i,-.12,-.05,.29,.25,REG,.45);
+    block(hex,RO,i+.5,-.08,.12,.15,.15,o?WHITE:OFF,o?.6:.15);
+    block(disc,RX,i,-.08,.3,.17,.17,spike?ORANGE:x?WHITE:OFF,spike?1:x?.6:.15);
+    wire(at(RQ,i),at(RO,i+.5),q);                       // Qi to its own OR
+    wire(at(RQ,i+1),at(RO,i+.5),r);                     // right neighbour to the OR
+    wire(at(RO,i+.5,.02),at(2.42,i+.5,.02),o);wire(at(2.42,i+.5,.02),at(RX,i,.02),o); // OR to XOR
+    wire(at(RQ,i-1,.02),at(3.2,i-1+.24,.02),l);arc(3.2,i-1+.24,i,.02,l);wire(at(3.2,i,.02),at(RX,i,.02),l); // left neighbour to XOR
+    wire(at(RX,i,.06),at(RQ,i,.06),x);                  // XOR back to the register
+    if(!past)continue;
+    // The past: a tile for each stretch of ones, a hairline for zeros.
+    block(box,RQ,i,back(oldest),-.12,.045,.03,RAIL,.5);block(box,RX,i,back(oldest),-.08,.016,.016,RAIL,.5);
+    let c=Math.floor(oldest/PERIOD);
+    while(c<=clock){
+      if(!bit(waves.Q[c*PERIOD],i)){c++;continue}
+      let e=c;while(e<=clock&&bit(waves.Q[e*PERIOD],i))e++;
+      const z0=back(Math.max(oldest,c*PERIOD)),z1=back(Math.min(now,e*PERIOD))-(e<=clock?.03:0);
+      if(Math.min(z1,-.1)>z0)block(box,RQ,i,z0,Math.min(z1,-.1),.24,.11,MINT,-.3);
+      c=e;
+    }
+    for(let c=Math.ceil(oldest/PERIOD);c<=clock;c++)if(glitched(c,i)&&c*PERIOD+1<=now)
+      block(box,RX,i,back(c*PERIOD+2),Math.min(-.02,back(c*PERIOD+1)),.12,.12,ORANGE,-.9);
+  }
+}
+let yaw=0,pitch=0,zoom=1;
+function camera(w,h,f){
+  const s=2*Math.PI*f/TICKS, a=.98+.07*Math.sin(s)+yaw, b=.33+.05*Math.sin(s*2)+pitch, asp=w/h;
+  const D=(asp<1.2?19/Math.max(.45,Math.min(1,asp*.8)):19)/zoom, T=[0,0,-4];
+  const e=[T[0]-D*Math.sin(a)*Math.cos(b),T[1]+D*Math.sin(b),T[2]+D*Math.cos(a)*Math.cos(b)];
+  const nrm=v=>{const l=Math.hypot(...v);return v.map(x=>x/l)},X=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2];
+  const z=nrm(e.map((v,k)=>v-T[k])),x=nrm(X([0,1,0],z)),y=X(z,x),F=1/Math.tan(.29),n=.5,r=60,A=(r+n)/(n-r),B=2*r*n/(n-r);
+  const V=[x,y,z].map(v=>[...v,-dot(v,e)]);
+  // Nudge the picture clear of the captions.
+  const P=[V[0].map((v,k)=>v*F/asp-(asp<1.2?0:.02)*V[2][k]),V[1].map((v,k)=>v*F-.04*V[2][k]),V[2].map((v,k)=>v*A+(k===3?B:0)),V[2].map(v=>-v)];
+  return {e,M:new Float32Array([0,1,2,3].flatMap(c=>P.map(row=>row[c])))};
+}
+let cam;
+function render(f,w,h){
+  if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h}
+  build(f);cam=camera(w,h,f);
+  gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);gl.clearColor(.027,.051,.086,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix4fv(uM,false,cam.M);gl.uniform3fv(uE,cam.e);gl.uniform1f(uD,HISTORY*PERIOD*DZ);
+  for(const m of [box,disc,hex]){gl.bindVertexArray(m.vao);gl.bindBuffer(gl.ARRAY_BUFFER,m.inst);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(m.list),gl.DYNAMIC_DRAW);gl.drawArraysInstanced(gl.TRIANGLES,0,m.count,m.list.length/16)}
+}
+function words(g,w,h,f){
+  const tall=w<h*1.2,s=tall?w/560:Math.min(w/1100,h/620),p=30*s,step=Math.floor(f/PERIOD)%LAG,font=(k,b='')=>{g.font=`${b} ${k*s}px system-ui,-apple-system,"Segoe UI",sans-serif`};
+  g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#f2f8ff';font(38,'700');g.fillText('Rule 30, built from gates',p,p+32*s);
+  font(22);g.fillStyle='#b4c6d8';g.fillText(past?tall?'Each block leaves a trail of its past.':'Each block stores one bit and leaves a trail of its past.':'16 registers, 32 gates, right now.',p,p+66*s);
+  const on2=(X,Y,Z)=>{const q=[0,1,2,3].map(k=>cam.M[k]*X+cam.M[4+k]*Y+cam.M[8+k]*Z+cam.M[12+k]);return[(q[0]/q[3]+1)*w/2,(1-q[1]/q[3])*h/2]};
+  const A=on2(0,-3.55,0),B=on2(0,-3.55,-7);g.strokeStyle=g.fillStyle='#8fa6bd';g.lineWidth=2*s;
+  if(past){const d=Math.atan2(B[1]-A[1],B[0]-A[0]);g.beginPath();g.moveTo(...A);g.lineTo(...B);g.moveTo(B[0]-14*s*Math.cos(d-.45),B[1]-14*s*Math.sin(d-.45));g.lineTo(...B);g.lineTo(B[0]-14*s*Math.cos(d+.45),B[1]-14*s*Math.sin(d+.45));g.stroke();
+    g.textAlign='center';font(20);g.fillText('past',B[0]-4*s,B[1]+28*s)}
+  g.textAlign='center';font(24,'700');g.fillStyle='#fff';g.fillText('now',A[0]+6*s,A[1]+28*s);g.textAlign='left';
+  const y=h-p,bar=tall?w-2*p:250*s;font(30,'700');g.fillStyle='#76f3cd';g.fillText('Step '+step+' of 376',p,y-20*s);
+  g.fillStyle='#22364a';g.fillRect(p,y-6*s,bar,6*s);g.fillStyle='#76f3cd';g.fillRect(p,y-6*s,bar*(f%TICKS)/TICKS,6*s);
+  g.textAlign='right';font(22);if(tall){g.fillStyle='#b4c6d8';g.textAlign='left';g.fillText('Every 376 steps: same pattern, one cell over.',p,y-62*s);g.textAlign='right';legend(y-20*s);return}g.fillStyle='#b4c6d8';g.fillText('Same pattern, one cell over.',w-p,y);g.fillText('Every 376 steps:',w-p,y-28*s);
+  legend(y-68*s);
+  function legend(ly){let x=w-p;for(const [c,k] of [['#ff8a2b','glitch'],['#62efc4','1']]){g.fillStyle='#d6e3ef';g.fillText(k,x,ly);x-=g.measureText(k).width+10*s;g.fillStyle=c;g.fillRect(x-24*s,ly-14*s,24*s,12*s);x-=46*s}}
+}
+window.film=(f,w,h)=>{render(f,w,h);if(txt.width!==w||txt.height!==h){txt.width=w;txt.height=h}const g=txt.getContext('2d');g.drawImage(glc,0,0);words(g,w,h,f);return txt};
+let pos=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,held=new URLSearchParams(location.search).has('film');
+function show(){
+  const d=Math.min(2,devicePixelRatio||1),w=Math.round(glc.clientWidth*d),h=Math.round(glc.clientHeight*d);if(!w||!h)return;
+  render(pos,w,h);if(txt.width!==w||txt.height!==h){txt.width=w;txt.height=h}
+  const g=txt.getContext('2d');g.clearRect(0,0,w,h);words(g,w,h,pos);$('seek').value=pos;
+}
+function tick(ms){if(playing){pos=(pos+Math.min(.1,(ms-last)/1000)*+$('speed').value)%TICKS;show()}last=ms;requestAnimationFrame(tick)}
+const label=()=>$('play').textContent=playing?'Pause':'Play';
+$('play').onclick=()=>{playing=!playing;label()};
+$('step').onclick=()=>{playing=false;label();pos=(Math.floor(pos/PERIOD)+1)*PERIOD%TICKS;show()};
+$('seek').oninput=e=>{playing=false;label();pos=+e.target.value;show()};
+$('past').onclick=()=>{past=!past;$('past').textContent=past?'Hide the past':'Show the past';show()};
+$('reset').onclick=()=>{yaw=pitch=0;zoom=1;show()};
+let drag;glc.onpointerdown=e=>{glc.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,yaw,pitch]};
+glc.onpointermove=e=>{if(drag){yaw=drag[2]-(e.clientX-drag[0])*.007;pitch=Math.max(-1.6,Math.min(1.1,drag[3]+(e.clientY-drag[1])*.006));show()}};
+glc.onlostpointercapture=()=>{drag=null};
+glc.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*Math.exp(-e.deltaY*.0012)));show()},{passive:false});
+if(!held){label();addEventListener('resize',show);show();requestAnimationFrame(tick)}
+</script></html>
