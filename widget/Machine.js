@@ -600,7 +600,7 @@ function camera(yaw, pitch, dist, mid, aspect) {
 function mountMachine(host, first = "adder", page = true) {
   const $ = id => host.querySelector("#" + id);
   const canvas = $("view"), over = $("labels"), draw = painter(canvas);
-  let key, circuit, stim, sim, plan, time = 0, playing = false, picked = null, near = null, shown = 4, tape = false, CYCLES = 16;
+  let key, circuit, stim, sim, plan, time = 0, playing = false, picked = null, near = null, shown = 4, tape = false, CYCLES = 16, allInputs = false;
   let film = null, yaw = -.62, pitch = .3, zoom = 1, pending = 0, last = 0, spots = [];
   if (!draw) $("nogl").hidden = false;
 
@@ -611,7 +611,7 @@ function mountMachine(host, first = "adder", page = true) {
   function use(bench, name) {
     const c = parseBench(bench), count = cyclesOf(c), s = defaultStim(c, count), result = simulate(c, s, count), l = layout(c, result);
     CYCLES = count; tape = !!c.view.tape; shown = tape ? Math.min(32, count) : 4;
-    circuit = c; stim = s; sim = result; plan = l; key = name; time = 0; picked = near = null; zoom = 1;
+    circuit = c; stim = s; sim = result; plan = l; key = name; time = 0; picked = near = null; zoom = 1; allInputs = false;
     $("error").textContent = "";
     const m = machines[key];
     $("note").textContent = m ? m.note : "Your netlist.";
@@ -630,10 +630,9 @@ function mountMachine(host, first = "adder", page = true) {
     const outs = [...new Set(circuit.outputs)].filter(i => !["INPUT", "DFF"].includes(circuit.nets[i].kind));
     const box = $("waves");
     box.replaceChildren();
-    const add = (title, list) => {
+    const add = (title, list, most = 24) => {
       if (!list.length) return;
       const h = document.createElement("h3"); h.textContent = title; box.append(h);
-      const most = 24;
       if (list.length > most) h.textContent += ` · first ${most} of ${list.length}`;
       for (const i of list.slice(0, most)) {
         const row = document.createElement("div"), name = document.createElement("button"), track = document.createElement("div");
@@ -652,7 +651,14 @@ function mountMachine(host, first = "adder", page = true) {
         row.append(name, track); box.append(row);
       }
     };
-    add("Inputs · click a cycle to flip it", of("INPUT"));
+    // Every input can be flipped. A long list waits for a click, as each row costs a canvas.
+    const ins = of("INPUT"), few = allInputs ? ins.length : 64;
+    add("Inputs · click a cycle to flip it", ins, few);
+    if (ins.length > few) {
+      const more = document.createElement("button"); more.id = "more"; more.textContent = `Show all ${ins.length} inputs`;
+      more.onclick = () => { allInputs = true; panel(); request(); $("waves").querySelectorAll(".name")[few].focus(); };
+      box.append(more);
+    }
     add("Registers", of("DFF"));
     add("Outputs", outs);
     const line = document.createElement("div"); line.id = "playhead"; box.append(line);
@@ -926,12 +932,14 @@ function mountMachine(host, first = "adder", page = true) {
   for (const [k, m] of Object.entries(machines)) menu.add(new Option(m.title, k));
   menu.add(new Option("Your netlist", "custom")); menu.options[menu.length - 1].hidden = true;
   const choose = k => { menu.value = k; use(machines[k].bench, k); };
-  menu.onchange = () => {
-    choose(menu.value);
+  // Keep the address in step with the circuit. A custom netlist has no address of its own.
+  const link = k => {
     if (!page) return;
-    const u = new URL(location.href); u.searchParams.set("circuit", menu.value);
+    const u = new URL(location.href);
+    if (k) u.searchParams.set("circuit", k); else u.searchParams.delete("circuit");
     try { history.replaceState(null, "", u); } catch { /* Opaque origins refuse this. */ }
   };
+  menu.onchange = () => { choose(menu.value); link(menu.value); };
   const stop = () => { playing = false; };
   $("play").onclick = () => {
     playing = !playing;
@@ -949,7 +957,7 @@ function mountMachine(host, first = "adder", page = true) {
   $("front").onclick = () => { yaw = 0; pitch = 0; zoom = 1; request(); };
   $("load").onsubmit = e => {
     e.preventDefault();
-    try { use($("bench").value, "custom"); menu.value = "custom"; } catch (x) { $("error").textContent = x.message; }
+    try { use($("bench").value, "custom"); menu.value = "custom"; link(null); } catch (x) { $("error").textContent = x.message; }
   };
   $("file").onchange = async e => { const f = e.target.files[0]; if (f) { $("bench").value = await f.text(); $("load").requestSubmit(); } };
   $("waves").addEventListener("pointerdown", e => {
