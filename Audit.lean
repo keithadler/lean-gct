@@ -91,3 +91,5 @@ open LeanGCT
 #print axioms LeanGCT.padded_homogeneous
 #print axioms LeanGCT.totalDegree_le_dc
 #print axioms LeanGCT.dc_det
+#print axioms LeanGCT.Circuit.Timing.ringHardware30_correct
+#print axioms LeanGCT.Circuit.Timing.viewer30_single_seed

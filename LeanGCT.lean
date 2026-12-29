@@ -12,6 +12,7 @@ public import LeanGCT.TwoUpdates
 public import LeanGCT.EdgeAverage
 public import LeanGCT.AveragedCheck
 public import LeanGCT.Timing
+public import LeanGCT.Ring30
 public import LeanGCT.Life
 public import LeanGCT.Bridge
 public import LeanGCT.Symmetry
