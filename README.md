@@ -15,8 +15,12 @@
 Each circle is a ring of 16 cells that all follow one simple rule. The outer edge is now, and the past sinks toward the middle. The 256 rules come in 88 kinds once mirror images and negatives are merged. Sort them by habitat, loop length, transient or activity, or look for hidden twins.
 
 - 66 of the 88 freeze, blink or repeat a short routine while sliding round the ring.
-- 19 have a twin under a slide, a change of coordinates or a matching of whole states. Ten of these relations follow from [local checks](experiments/zoo/properties.py) that cover every ring size of the stated parity. They are not formalized in Lean.
+- 21 have a twin under a slide, a change of coordinates or a matching of whole states. Ten of these relations follow from [local checks](experiments/zoo/properties.py) that cover every ring size of the stated parity. They are not formalized in Lean.
 - [Rules 24 and 46](docs/twins.html) have isomorphic state graphs exactly on odd rings for widths ≥ 3. Reflect isolated lights into pairs, then match the remaining parents. [Explore the argument](https://keithadler.github.io/lean-gct/twins.html) or run the [exact checker](experiments/zoo/conjugacy.py) with `python3 experiments/zoo/conjugacy.py --max-width 21`. It checks every transition at odd widths and the fixed-point obstruction at even widths. The [Lean theorem](LeanGCT/Twins.lean) <code>LeanGCT.Twins.match_iff_odd</code> proves the result at every positive width.
+- [Rules 105 and 150](https://keithadler.github.io/lean-gct/four.html) match exactly at multiples of four. [Lean checks](LeanGCT/AffineTwins.lean) both the repeating mask and the obstruction at all other widths.
+- [One matching works for all opposite rotations](LeanGCT/Twins.lean) of Rules 24 and 46 on odd rings. The [general extension lemma](LeanGCT/Fiber.lean) also applies to other finite systems.
+
+The [exact graph search](experiments/zoo/discover.py) compares all 256 rules at widths 3 through 16. [Download the comparison table](experiments/zoo/matches.csv) or [read the methods and results](TWINS.md).
 
 The 88 classes are well known. See the [literature notes](TWINS.md) for the scope of the comparison. We make no priority claim. Run `python3 experiments/zoo/build.py` to rebuild the page from all states on rings of 3 to 19 cells.
 

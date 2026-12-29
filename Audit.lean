@@ -95,3 +95,7 @@ open LeanGCT
 #print axioms LeanGCT.Circuit.Timing.viewer30_single_seed
 #print axioms LeanGCT.Twins.match_iff_odd
 #print axioms LeanGCT.Twins.wolfram_24_46
+#print axioms LeanGCT.Fiber.simultaneous
+#print axioms LeanGCT.Twins.oddDrift
+#print axioms LeanGCT.Twins.affine_iff_fixed
+#print axioms LeanGCT.Twins.wolfram_150_105

@@ -40,11 +40,13 @@ button:hover{border-color:white}button:focus-visible,select:focus-visible{outlin
 <p>For Rule 24, choose runs in <i>d</i> ending at the markers. The same length choices apply, but the number of ones in <i>d</i> must be even to close the ring. Since the gaps sum to odd <i>n</i>, some gap is odd. Its allowed lengths split evenly between even and odd, so exactly half the choices survive. Each surviving <i>d</i> gives two complementary inputs, restoring the same count. The empty pattern has two parents under each rule on odd rings.</p>
 <h3>4. Match the remaining states</h3>
 <p>H already pairs the images bijectively and respects their transitions. Each matched pair therefore has equal numbers of parents inside the images. Subtract those from the equal totals. Pair the remaining parents in increasing binary order within each group, with cell 0 the least significant bit. These states have no parents themselves, so this completes a bijection respecting every arrow in the graph.</p>
+<h2>What if the lights drift?</h2>
+<p>The same matching survives an extra rotation. After each step, rotate Rule 24 by any number of cells and Rule 46 by the opposite amount. You can even change the amount at each step. Reflection reverses the direction, and the matching of the leftover parents stays the same. Lean checks this in <code>oddDrift</code>.</p>
 <h2>Why even rings fail</h2>
 <p>The only fixed point of either rule is all off. Under Rule 24 a lit cell in an isolated pattern turns off. Under Rule 46 every nonempty output contains adjacent ones, and the second one in such a pair must turn off.</p>
 <p>Rule 46 reaches zero only from the two constant inputs. Rule 24 needs constant <i>d</i>. On even rings <i>d</i> can be all ones, adding both alternating inputs to the two constants. A bijection preserving transitions would have to match the unique fixed points and their parents. <strong>Four cannot match two.</strong></p>
 <p>The Python checker in <code>experiments/zoo/conjugacy.py</code> tests the construction separately. The <a href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/Twins.lean">Lean proof</a> covers every positive width. It counts parents by fixing required markers, cutting the ring at an unconstrained position, and using inclusion–exclusion to exclude unwanted markers.</p>
-</article></main>
+<p><a href="four.html">Next experiment · Why Rules 105 and 150 need a multiple of four →</a></p></article></main>
 <script>
 const $=id=>document.getElementById(id);
 let n,x,y,h,A,B,pa,pb,t;

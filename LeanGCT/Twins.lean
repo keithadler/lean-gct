@@ -1,4 +1,5 @@
 module
+public import LeanGCT.Fiber
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Fintype.Pi
@@ -192,66 +193,42 @@ theorem fibers (hn : Odd n) (s : Row n) :
   simpa only [count, test] using counts hn {i | s i = true} {i | s i = false}
 
 
-def Paired (y : Row n) := ∃ x, Sparse x ∧ pair x = y
-
-theorem leafCount (hn : Odd n) (s : Row n) :
-    Fintype.card {x : Row n // f x = s ∧ ¬Sparse x} =
-    Fintype.card {y : Row n // ends y = s ∧ ¬Paired y} := by
-  have z : #{x : Row n | f x = s ∧ Sparse x} =
-      #{y : Row n | ends y = s ∧ Paired y} := by
-    apply card_bij (fun x _ => pair x)
-    · intro x hx
-      simp at hx
-      rw [mem_filter]; simp [intertwine x hx.2, hx.1, Paired]
-      exact ⟨x,hx.2,rfl⟩
-    · intro x hx y hy he
-      simp at hx hy
-      exact pairInj hn hx.2 hy.2 he
-    · intro y hy
-      rw [mem_filter] at hy; simp [Paired] at hy
-      obtain ⟨a,x,b,rfl⟩ := hy
-      rw [intertwine x b] at a
-      exact ⟨x,by simp [a,b],rfl⟩
-  have a := card_filter_add_card_filter_not (s := {x : Row n | f x = s}) Sparse
-  have b := card_filter_add_card_filter_not (s := {x : Row n | ends x = s}) Paired
-  simp only [filter_filter] at a b
-  rw [Fintype.card_subtype, Fintype.card_subtype]
-  rw [z, fibers hn] at a
-  exact Nat.add_left_cancel (a.trans b.symm)
+/-- One change of coordinates works for every sparse-preserving operation
+applied between marker extraction and display, including every rotation. -/
+theorem oddFamily (hn : Odd n) :
+    ∃ e : Row n ≃ Row n, ∀ T : Row n → Row n, (∀ s, Sparse s → Sparse (T s)) →
+      ∀ x, e (T (f x)) = pair (T (ends (e x))) := by
+  obtain ⟨e,h⟩ := LeanGCT.Fiber.simultaneous f ends pair Sparse intertwine
+    (pairInj hn) (fibers hn)
+  exact ⟨e,fun T ht => h T (fun x => ht _ (isolated (delta x)))⟩
 
 theorem oddMatch (hn : Odd n) :
     ∃ e : Row n ≃ Row n, ∀ x, e (f x) = g (e x) := by
-  let L (s : Row n) := Fintype.equivOfCardEq (leafCount hn s)
-  let H (x : Row n) := if h : Sparse x then pair x else (L (f x) ⟨x,rfl,h⟩).val
-  have prop (x : Row n) : ends (H x) = f x ∧ (Paired (H x) ↔ Sparse x) := by
-    unfold H
-    split
-    next h => exact ⟨intertwine x h,iff_of_true ⟨x,h,rfl⟩ h⟩
-    next h =>
-      have a := (L (f x) ⟨x,rfl,h⟩).property
-      exact ⟨a.1,iff_of_false a.2 h⟩
-  have inj : Function.Injective H := by
-    intro x y he
-    have eq := (prop x).1.symm.trans ((congrArg ends he).trans (prop y).1)
-    have iffxy : Sparse x ↔ Sparse y := by rw [← (prop x).2, ← (prop y).2, he]
-    by_cases hx : Sparse x
-    · have hy := iffxy.mp hx
-      apply pairInj hn hx hy
-      simpa [H,hx,hy] using he
-    · have hy := mt iffxy.mpr hx
-      have aux (s : Row n) (a : f x = s) (b : f y = s) :
-          (L s ⟨x,a,hx⟩).val = (L s ⟨y,b,hy⟩).val → x = y :=
-        fun h => congrArg Subtype.val ((L s).injective (Subtype.ext h))
-      apply aux (f x) rfl eq.symm
-      have hh (u : Row n) (hu : ¬Sparse u) (s : Row n) (a : f u = s) :
-          H u = (L s ⟨u,a,hu⟩).val := by subst s; simp [H,hu]
-      rw [← hh x hx _ rfl, ← hh y hy _ eq.symm, he]
-  refine ⟨Equiv.ofBijective H ⟨inj,Finite.injective_iff_surjective.mp inj⟩, ?_⟩
-  intro x
-  change H (f x) = pair (ends (H x))
-  rw [(prop x).1]
-  have a : Sparse (f x) := isolated _
-  simp [H,a]
+  obtain ⟨e,h⟩ := oddFamily hn
+  exact ⟨e,h id (fun _ hs => hs)⟩
+
+def rotate (k : ZMod n) (x : Row n) : Row n := fun i => x (i+k)
+
+/-- One bijection, independent of the amount of drift. The opposite signs
+come from reflecting the coordinates for Rule 46. -/
+theorem oddDrift (hn : Odd n) :
+    ∃ e : Row n ≃ Row n, ∀ k x,
+      e (rotate k (wolfram 24 x)) = rotate (-k) (wolfram 46 (e x)) := by
+  obtain ⟨e,h⟩ := oddFamily hn
+  let r : Row n ≃ Row n := ⟨rev,rev,by intro x; funext i; simp [rev],
+    by intro x; funext i; simp [rev]⟩
+  refine ⟨e.trans r, ?_⟩
+  intro k x
+  have keep (s : Row n) (hs : Sparse s) : Sparse (rotate k s) := by
+    intro i hi
+    change s (i+1+k) = false
+    rw [show i+1+k = i+k+1 by ring]
+    exact hs _ hi
+  change rev (e (rotate k (wolfram 24 x))) = rotate (-k) (wolfram 46 (rev (e x)))
+  rw [← (codes x).1, local24, h _ keep, ← (codes _).2, local46]
+  funext i
+  simp only [rev,rotate,pair,g,show -(i + -k) = -i+k by ring,
+    show -i-1+k = -i+k-1 by ring]
 
 def Match (n : ℕ) := ∃ e : Row n ≃ Row n, ∀ x, e (rule24 x) = rule46 (e x)
 

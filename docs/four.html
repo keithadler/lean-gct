@@ -1,0 +1,87 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The four-cell pattern · The circuit zoo</title>
+<style>
+*{box-sizing:border-box}body{background:#070d16;color:#edf6ff;font:17px/1.6 system-ui;margin:0}
+main{width:min(90%,860px);margin:32px auto 80px}a{color:#76f3cd;text-underline-offset:4px}
+h1,h2,h3{line-height:1.14;letter-spacing:-.025em}h1{font-size:clamp(34px,6vw,60px);margin:30px 0 10px}
+p{color:#bdcfe0;margin:10px 0 18px}article{max-width:70ch;margin:auto}h2{margin-top:40px}
+section{background:#101d2e;border:1px solid #31465e;border-radius:18px;padding:clamp(12px,3vw,28px);margin:24px 0}
+nav,header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}nav{justify-content:space-between;font-size:15px}
+button,select{color:inherit;background:#192c43;border:1px solid #49617e;font:inherit;border-radius:8px;padding:8px 12px;cursor:pointer}
+#next{background:#76f3cd;color:#071522;font-weight:650}header{border-bottom:1px solid #31465e;padding-bottom:18px;font-size:15px}
+.row{margin:20px 0;--ink:#76f3cd;color:var(--ink)}.row+.row{--ink:#afadff}
+b{width:80px}.cells{flex:1;display:grid;gap:clamp(2px,.6vw,7px)}
+.cells>*{aspect-ratio:1;border:1px solid #425775;background:#081321;border-radius:16%;padding:0;min-width:0;display:grid;place-items:center;font:500 clamp(10px,2vw,17px) monospace;color:#8da5bc}
+.cells .lit{background:var(--ink);border-color:transparent;color:#081321;font-weight:bold}
+button:hover{border-color:white}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:2px}
+#status{font-size:15px;color:#cfe1f3;margin-bottom:0}strong{color:#eef6ff}h3{margin:30px 0 8px}
+@media(max-width:580px){b,.cells{flex-basis:100%}header{gap:6px}button,select{padding:8px}main{margin-top:18px}}
+.row:last-of-type{--ink:#afadff}.row.mask{--ink:#ffca82}
+.row b{width:88px}.cells .miss{outline:2px solid #ff889e;outline-offset:1px}
+code{overflow-wrap:anywhere}
+</style>
+<main><nav><a href="zoo.html">← The circuit zoo</a><a href="twins.html">Odd rings →</a></nav>
+<h1>Two off, two on</h1>
+<p>Rule 150 counts whether an odd number of cells in a neighbourhood of three are on. Rule 105 gives the opposite answer. Can we flip a fixed set of cells to make the two rules agree forever?</p>
+<section aria-label="Test the repeating mask">
+<header><label>Cells <select id="width"></select></label><button id="next">Step forward</button><button id="reset">Reset</button><button id="clear">All off</button></header>
+<p>Tap a cell in Rule 150. The gold row tells you which bits to flip. Step forward, then try 11 or 13 cells.</p>
+<div class="row"><b>Rule 150</b><div class="cells" id="a"></div></div>
+<div class="row mask"><b>Flip mask</b><div class="cells" id="mask"></div></div>
+<div class="row"><b>Rule 105</b><div class="cells" id="b"></div></div>
+<p id="status" role="status"></p></section>
+<article>
+<h2>Why four?</h2>
+<p>Start Rule 150 with every cell off. It stays off. Any relabelling that respects every step must send this pattern to a fixed point of Rule 105.</p>
+<p>For a Rule 105 cell to keep its value, its left and right neighbours must differ. That forces the bit two places ahead to be the opposite of the current bit. Four places ahead, the original bit returns. The resulting pattern <strong>0011</strong> and its rotations fit exactly when four divides the ring size.</p>
+<h2>Why one fixed point is enough</h2>
+<p>Rule 150 combines bits by XOR. If you apply it to two rows combined by XOR, you get the XOR of their individual results. Suppose the mask is a fixed point under Rule 105. Its update then cancels the extra flip that distinguishes the two rules. Flipping the mask twice brings back the starting row, so the match is reversible.</p>
+<p>This argument works for <strong>any XOR-linear system with a fixed output mask</strong>. A fixed point is both necessary and sufficient for equivalence to the original system.</p>
+<p><a href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/AffineTwins.lean">Read the Lean proof</a> · <a href="https://github.com/keithadler/lean-gct/blob/main/TWINS.md">Prior work and search results</a></p>
+</article></main>
+<script>
+const $=id=>document.getElementById(id);
+let n,x,y,m,t;
+function step(rule,v){
+  let out=0;
+  for(let i=0;i<n;i++){
+    const p=4*((v>>((i+n-1)%n))&1)+2*((v>>i)&1)+((v>>((i+1)%n))&1);
+    out|=((rule>>p)&1)<<i;
+  }
+  return out;
+}
+function start(v){
+  n=+$('width').value;
+  m=0;
+  for(let i=0;i<n;i++)if(i%4>=2)m|=1<<i;
+  x=v&((1<<n)-1);y=x^m;t=0;draw();
+}
+function draw(){
+  const diff=x^m^y;
+  for(const [id,v] of [['a',x],['mask',m],['b',y]]){
+    const row=$(id);
+    row.style.gridTemplateColumns='repeat('+n+',1fr)';
+    row.replaceChildren();
+    for(let i=0;i<n;i++){
+      const bit=(v>>i)&1,cell=document.createElement(id==='a'?'button':'span');
+      cell.textContent=bit;cell.classList.toggle('lit',!!bit);
+      if(id==='b'&&((diff>>i)&1))cell.classList.add('miss');
+      if(id==='a'){
+        cell.setAttribute('aria-label','Cell '+i);
+        cell.setAttribute('aria-pressed',!!bit);
+        cell.onclick=()=>{start(x^(1<<i));row.children[i].focus({preventScroll:true})};
+      }
+      row.append(cell);
+    }
+  }
+  const msg=n%4===0?'The mask fits. Every step matches.':diff?
+    'Outlined cells disagree. No fixed point exists for Rule 105.':
+    'The rows agree now. The mask will fail on the next step.';
+  $('status').textContent='Step '+t+' · '+msg;
+}
+for(let i=3;i<=20;i++)$('width').add(new Option(i,i,false,i===12));
+$('width').onchange=$('reset').onclick=()=>start(37);
+$('next').onclick=()=>{x=step(150,x);y=step(105,y);t++;draw()};
+$('clear').onclick=()=>start(0);
+start(37);
+</script></html>

@@ -17,3 +17,4 @@ public import LeanGCT.Life
 public import LeanGCT.Bridge
 public import LeanGCT.Symmetry
 public import LeanGCT.Twins
+public import LeanGCT.AffineTwins
