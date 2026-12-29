@@ -1,7 +1,9 @@
 \documentclass[11pt]{article}
 \usepackage[letterpaper,left=1.12in,right=1.12in,top=1.04in,bottom=1.04in]{geometry}
-\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor,hyperref,microtype}
+\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor,tikz,hyperref,microtype}
+\usetikzlibrary{arrows.meta}
 \definecolor{ink}{HTML}{104D55}
+\definecolor{accent}{HTML}{C2571A}
 \hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
 pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor={Keith Adler}}
 \newtheorem{theorem}{Theorem}
@@ -39,8 +41,8 @@ three and four. These results are formalized in Lean 4. We also determine
 every complete selection. One odd and one even size always suffice, except
 for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$. That last theorem has a
 computer-assisted proof outside Lean, using certified eigenvalue bounds.
-Small rings are special to three-cell rules. No fixed finite set of sizes
-works for every neighbourhood, and rules reading four cells already need a
+Rings this small do not suffice for wider neighbourhoods. No fixed finite set
+of sizes works for every neighbourhood, and rules reading four cells already need a
 ring of at least 25 cells.
 \end{abstract}
 
@@ -254,6 +256,15 @@ therefore preclude conjugacy.
 \noindent
 Lemma~\ref{odd} supplies the odd case of Theorem~\ref{single}.
 Together with the alternating mask it excludes every single width.
+Figure~\ref{figgraphs} shows the first odd and even cases beyond two cells.
+\begin{figure}[htbp]
+\centering
+\input{fig-graphs}
+\caption{State graphs of Rules 24 and 46. On three cells they are
+isomorphic. On four cells they are not. The highlighted states are the
+parents of the zero row, itself included. There are four for Rule 24 and
+two for Rule 46.}\label{figgraphs}
+\end{figure}
 \begin{corollary}
 Every complete finite selection of positive widths contains both an
 odd and an even width.
@@ -399,12 +410,24 @@ loops of length 5 and Rule 14125 has one.
 
 At width 25 some row satisfies $F(x)=S^{10}x$ and has least period 25. Its
 loop has length 5 under $F$ and length 25 under $S^{-1}F$, since
-$\gcd(25,10)=5$ and $\gcd(25,9)=1$. No smaller ring supports a pattern
-whose drift distinguishes the two maps. We compared the graphs of all rules
-in $W_4$, up to exchange of symbols, at widths 1 through 14. No two of these
-widths separate every pair that the fourteen widths separate together. We do
+$\gcd(25,10)=5$ and $\gcd(25,9)=1$. Figure~\ref{figdrift} shows both
+loops. No smaller ring supports a pattern
+whose drift distinguishes the two maps. No two of the
+widths 1 through 14 separate every pair in $W_4$ that the fourteen widths
+separate together. Rules 33236 and 38396 agree at widths 1 through 13 and
+differ at 14. Rules 37020 and 51188 agree at all fourteen except 10. Rules
+2030 and 22386 agree at widths 10 and 14 and differ at 3. The program
+\path{four_cells.py} checks these three pairs by full graph comparison. We do
 not know a complete set for $W_4$, nor whether 25 is the best bound. How
 fast the largest necessary width grows with $k$ is open.
+\begin{figure}[htbp]
+\centering
+\input{fig-drift}
+\caption{The same row of 25 cells under $F$ and under $S^{-1}F$. Time runs
+down from 0 to 25, and dark cells are ones. Highlighted rows equal the
+starting row. It returns every 5 steps on the left and only after 25 on
+the right.}\label{figdrift}
+\end{figure}
 
 \newpage
 \sect{What each measurement contributes}

@@ -1,6 +1,6 @@
 # Two rings classify all 256 elementary cellular automata
 
-[Compare two rules](https://keithadler.github.io/lean-gct/classify.html) · [Download the 256-row table](docs/classification.csv) · [Lean proof](LeanGCT/Classification.lean)
+[Paper (PDF)](https://keithadler.github.io/lean-gct/Two-Rings-Suffice.pdf) · [Compare two rules](https://keithadler.github.io/lean-gct/classify.html) · [Download the 256-row table](docs/classification.csv) · [Lean proof](LeanGCT/Classification.lean)
 
 **Theorem.** Two elementary rules have isomorphic directed state graphs at
 every positive ring size if and only if their graphs are isomorphic at both

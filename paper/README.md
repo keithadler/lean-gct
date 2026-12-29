@@ -19,9 +19,9 @@ Node.js enables the additional browser trace checks. The Lean proofs use the too
 
 `width_pairs.py` compares all 88 representatives at widths 1 through 15 and lists the odd/even pairs of widths that fail. `all_widths.py` is the computer-assisted proof that these are the only failures at any width. It uses certified root enclosures from Arb and is outside Lean.
 
-`four_cells.c` shows that the four-cell Rules 7739 and 14125 have isomorphic graphs on every ring of 1 to 24 cells and different graphs on 25. `four_cells.py` compares their full graphs separately at widths 1 through 16. Both are outside Lean.
+`four_cells.c` shows that the four-cell Rules 7739 and 14125 have isomorphic graphs on every ring of 1 to 24 cells and different graphs on 25. `four_cells.py` compares their full graphs separately at widths 1 through 16. It also checks three pairs of rules showing that no two of the widths 1 through 14 separate every pair of four-cell rules that the fourteen separate together. Both are outside Lean.
 
-To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
+To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. The two figures are drawn from computed graphs by `python3 experiments/zoo/figures.py`. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
 
 ## Proof index
 

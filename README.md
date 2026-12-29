@@ -8,7 +8,7 @@
 
 ## Two rings classify all 256 rules
 
-[Compare any two rules](https://keithadler.github.io/lean-gct/classify.html) · [Proof guide](CLASSIFICATION.md) · [CSV](docs/classification.csv)
+**[Read the paper (PDF)](https://keithadler.github.io/lean-gct/Two-Rings-Suffice.pdf)** · [Compare any two rules](https://keithadler.github.io/lean-gct/classify.html) · [Proof guide](CLASSIFICATION.md) · [CSV](docs/classification.csv)
 
 The [Lean classification](LeanGCT/Classification.lean) proves that two rules have isomorphic state graphs at every positive width exactly when they match at both widths 3 and 4. Even arbitrary state bijections leave **88 classes**. [No single width suffices](LeanGCT/Minimal.lean). A [separate verified algorithm](LeanGCT/WidthCheck.lean) handles matches at an individual width.
 
