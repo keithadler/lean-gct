@@ -615,6 +615,7 @@ function mountMachine(host, first = "adder", page = true) {
     $("error").textContent = "";
     const m = machines[key];
     $("note").textContent = m ? m.note : "Your netlist.";
+    if ($("drift")) $("drift").hidden = key !== "rule30" || !page;
     const gates = c.nets.filter(n => n.kind !== "INPUT" && n.kind !== "DFF").length, regs = c.nets.filter(n => n.kind === "DFF").length;
     $("stats").textContent = `${gates} gate${gates === 1 ? "" : "s"} · ${regs} register${regs === 1 ? "" : "s"} · ` +
       (sim.cyclic ? "contains a feedback loop" : `longest path ${sim.depth} gate delay${sim.depth === 1 ? "" : "s"}`);

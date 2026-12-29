@@ -8,6 +8,10 @@
 
 ## Watch real circuits over time
 
+[Explore the Rule 30 cycle](https://keithadler.github.io/lean-gct/drift.html) · [Read the calculation](DRIFT.md)
+
+On a 16-cell ring, the single-seed pattern shifts one cell every 376 generations after generation 58. Rotate the two histories into alignment, compare XOR glitches, or try widths 3–24. Run `node scripts/drift.mjs` to repeat the checks.
+
 **[Open the 3D circuits](https://keithadler.github.io/lean-gct/circuits.html)**
 
 [![Nine circuits drawn as 3D schematics, each wire trailing its past behind it](docs/Circuits.png)](https://keithadler.github.io/lean-gct/circuits.html)
