@@ -21,7 +21,7 @@ Node.js enables the additional browser trace checks. The Lean proofs use the too
 
 `four_cells.c` shows that the four-cell Rules 7739 and 14125 have isomorphic graphs on every ring of 1 to 24 cells and different graphs on 25. `four_cells.py` compares their full graphs separately at widths 1 through 16. It also checks three pairs of rules showing that no two of the widths 1 through 14 separate every pair of four-cell rules that the fourteen separate together. Both are outside Lean.
 
-`spectra.py` is a side computation that is not in the paper. It compares the spectra of the Koopman operators, with multiplicities, at widths 1 through 14. They give 77 classes rather than 88. For example, they do not separate Rules 24 and 46. It proves nothing about larger widths.
+`spectra.py` is a side computation that is not in the paper. It compares the spectra of the Koopman operators, with multiplicities, at widths 1 through 14. They give 77 classes. [SPECTRA.md](../SPECTRA.md) proves by hand that this count is exact over all widths, and `spectra_proof.py` tests each step. This proof is outside Lean.
 
 To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. The two figures are drawn from computed graphs by `python3 experiments/zoo/figures.py`. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
 

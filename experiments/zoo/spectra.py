@@ -7,8 +7,8 @@ product of z^L - 1 over the loops of F, where L is the loop length and t counts 
 states on no loop. So the spectrum with multiplicities and the list of loop lengths
 determine each other, and this program compares loop lengths exactly.
 
-Rules listed together have equal spectra at every width tested. This is a finite
-computation. It does not show that they agree at larger widths.
+Rules listed together have equal spectra at every width tested. SPECTRA.md proves
+that they agree at every width, so the count of 77 is exact.
 """
 import sys
 from collections import Counter, defaultdict
