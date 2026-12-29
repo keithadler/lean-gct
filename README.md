@@ -32,6 +32,7 @@ There are 14 built-in circuits, including the published benchmarks [s27 and c17]
 | `cycle_settled` | If the delay after a clock edge covers the longest path, every wire has settled. |
 | `run_period` | Any two clock periods that are long enough give the same results, whatever glitches occurred. |
 | `hardware30_correct` | On the infinite line, the Rule 30 circuit holds generation $k$ after $k$ clock cycles. |
+| `ringHardware30_correct`, `viewer30_single_seed` | The same holds [on a ring](LeanGCT/Ring30.lean) of any size, where the row repeats. The page's 16-cell ring, started from one cell, matches the infinite line at every cell through generation 7 and at the center through generation 15. |
 | `glitch30_iff`, `glitchWindow_count` | A Rule 30 cell glitches exactly when two specific signals both change. This happens for 6 of the 32 settings of the five nearby registers. |
 | `lifeChip_correct` | On the infinite board, the [Life chip](LeanGCT/Life.lean) holds generation $k$ after $k$ clock cycles, from any starting board. |
 | `ring_never_settles` | Five inverters in a loop have no stable state. |
