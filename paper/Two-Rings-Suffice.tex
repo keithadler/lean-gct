@@ -35,8 +35,10 @@ the entire state space independently at each size. Four integer counts
 recover exactly the 88 classical symmetry classes. Every one of the four
 counts is necessary within this signature. No single ring size suffices,
 and every complete selection from sizes one through four contains both
-three and four. We give explicit obstructions, classify all 15 nonempty
-selections of these sizes, and formalize the results in Lean 4.
+three and four. These results are formalized in Lean 4. We also determine
+every complete selection. One odd and one even size always suffice, except
+for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$. That last theorem has a
+computer-assisted proof outside Lean, using certified eigenvalue bounds.
 \end{abstract}
 
 \sect{The question}
@@ -257,26 +259,64 @@ odd and an even width.
 Indeed, Rules 24 and 46 defeat any all-odd selection, while Rules 15
 and 240 defeat any all-even selection.
 
-\medskip\noindent
-\textbf{Larger widths: computation only.} We compared the full graphs of
-the 88 representatives at every width from 1 through 15. Of the 56 pairs
-consisting of one odd and one even width in this range, exactly three
-are incomplete.
-\begin{center}
-\begin{tabular}{lccc}
-\toprule
-Incomplete pair & $\{1,2\}$ & $\{2,3\}$ & $\{1,4\}$\\
-Classes & 10 & 75 & 86\\
-\bottomrule
-\end{tabular}
-\end{center}
-At the odd widths 9, 11, 13 and 15 the only merged pairs of
-representatives are $(10,34)$, $(24,46)$ and $(136,160)$. At the even
-widths 6, 10 and 14 they are $(15,170)$, $(23,178)$ and $(77,232)$, with
-$(105,150)$ added at 8 and 12. Width five has three further merged pairs
-and width seven has three. This suggests the following question. Is every
-pair of one odd and one even width complete, apart from the three above?
-The computation is outside Lean and does not settle any larger width.
+\sect{Exactly which selections are complete}\label{all}
+\begin{theorem}\label{allwidths}
+A set of positive widths is complete if and only if it contains an odd
+width $a$ and an even width $b$ with
+$\{a,b\}\notin\{\{1,2\},\{2,3\},\{1,4\}\}$.
+\end{theorem}
+
+This theorem has a computer-assisted proof that is outside Lean. The
+program is \path{all_widths.py}, in \path{experiments/zoo}.
+
+\begin{proof}
+Necessity follows from the parity condition and the census. A set that
+contains both parities but no permitted pair is one of $\{1,2\}$,
+$\{2,3\}$, $\{1,4\}$, $\{1,2,3\}$ and $\{1,2,4\}$, with 10, 75, 86, 75
+and 86 classes. For sufficiency it is enough to treat a single permitted
+pair $\{a,b\}$.
+
+\emph{Counts as traces.} Consider the numbers of $x\in X_n$ with
+$F^k(x)=x$ for $k\le4$, with $F^2(x)=F(x)$, with $F^3(x)=F^2(x)$ or with
+$F^3(x)=F(x)$, the collision counts $\Col(F)$ and $\Col(F^2)$, and the
+number of triples with a common image. Each condition is local, so each
+count is the number of closed walks of length $n$ in a fixed finite
+graph. It equals $\operatorname{tr}M^n$ for a fixed zero-one matrix $M$
+and every $n\ge1$. For two rules the difference of one count is therefore
+$\sum_z m_z z^n$, over nonzero algebraic numbers $z$ with integer
+coefficients $m_z$.
+
+\emph{Large widths.} Fix the parity of $n$ and use it to replace $-z$ by
+$z$ where possible. If one real $z_0$ then has modulus larger than every
+remaining $z$, the inequality
+$|m_{z_0}|>\sum_{z\ne z_0}|m_z|\,(|z|/|z_0|)^n$ persists once it holds. The program factors the characteristic
+polynomials exactly, encloses their roots in certified balls, and checks
+the inequality. For every pair of the 88 representatives except the
+five below, it separates the two rules in at least one parity at every
+width $n\ge17$ of that parity.
+
+\emph{Five remaining pairs.} Rule 105 fixes four rows if $4\mid n$ and
+none otherwise. The nonempty fibres of Rules 105 and 150 have size four if
+$3\mid n$ and one otherwise. At even $n$, Rule 15 fixes two rows and Rule
+150 fixes four. Rule 45 fixes three rows if $3\mid n$ and none otherwise.
+These counts separate $(15,105)$ and $(45,150)$ at even widths, and
+$(45,105)$ at even widths unless $n\equiv2\pmod4$ and $3\nmid n$. In that
+case Rule 105 is a bijection, while Rule 45 sends both the zero row and
+the alternating row to the all-one row. At odd $n$ every nonempty fibre
+of Rule 90 has two elements, which separates $(90,105)$ and $(90,150)$.
+
+\emph{Small widths.} All 88 graphs are compared exactly at widths 1
+through 16. If a pair of rules is not separated by the argument above in
+one parity, its graphs differ at every width of the other parity. Hence a
+pair $\{a,b\}$ can fail only through agreement at two widths below 17, and
+the comparison leaves exactly the three listed.
+\end{proof}
+
+A single width can behave irregularly. Width seven merges
+$(15,105)$, $(60,90)$ and $(150,170)$ in addition to $(10,34)$, $(24,46)$
+and $(136,160)$, which merge at every odd width from 1 through 15.
+The theorem says that no such accident survives a second width of the
+other parity, beyond the three small exceptions.
 
 \newpage
 \sect{What each measurement contributes}
@@ -375,6 +415,8 @@ lake exe cache get
 sh check.sh
 python3 experiments/zoo/check_two_widths.py
 python3 experiments/zoo/width_pairs.py 15
+pip install python-flint
+python3 experiments/zoo/all_widths.py
 \end{verbatim}
 The first command fetches Mathlib's build cache. The second builds
 the project and runs the proof audit and project checks. The supplied
@@ -436,11 +478,10 @@ and Rule 60 at none, so their periodic state graphs are never isomorphic.
 \textbf{Scope.} We have not located an earlier proof of this precise
 two-width criterion. This literature comparison cannot establish
 priority. The theorem concerns elementary binary rules on synchronous
-periodic rings. It does not characterize all pairs of larger widths
-that suffice, or imply a bound for larger alphabets or neighbourhoods.
-The parity condition proved in Section~\ref{one} is necessary. Sizes one and
-two together give only ten classes, so it is insufficient. Whether the
-three exceptions listed there are the only ones is open here.
+periodic rings. It implies no bound for larger alphabets or
+neighbourhoods. The trace argument of Section~\ref{all} applies to any
+such family in principle, but we have not carried it out.
+Theorem~\ref{allwidths} has not been formalized.
 
 \begingroup
 \small
@@ -463,6 +504,6 @@ ResearchGate (2018). Cited as described in \cite{vikrant}.
 \end{thebibliography}
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
-Anthropic's Claude assisted with the larger-width computation and revisions.
+Anthropic's Claude assisted with Theorem~\ref{allwidths}, its proof and program, and revisions.
 \endgroup
 \end{document}
