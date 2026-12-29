@@ -4,15 +4,24 @@
 
 {0, 8}, {1, 19}, {2, 24, 46}, {4, 12}, {18, 126}, {36, 72}, {128, 136}, {130, 152}, {132, 140}, {162, 168}.
 
-So there are exactly 77 spectral classes, and sizes 1 through 5 already separate them.
+So there are exactly 77 spectral classes, and sizes 2 through 5 already separate them.
 
-This is a proof by hand with two small finite computations. It is not formalized in Lean. [spectra_proof.py](experiments/zoo/spectra_proof.py) does both computations and tests every other step on small rings.
+The theorem is formalized in Lean, with spectra stated as characteristic polynomials of complex matrices. The proof below is the readable version. [spectra_proof.py](experiments/zoo/spectra_proof.py) separately tests its steps on small rings.
+
+| Statement | File | Declaration |
+|---|---|---|
+| Equal characteristic polynomials mean equal return counts | [Spectrum.lean](LeanGCT/Spectrum.lean) | charpoly_iff |
+| The ten groups agree at every width | [Spectra.lean](LeanGCT/Spectra.lean) | p0_8 through p162_168 |
+| Widths 2 to 5 separate the rest | [SpectraCount.lean](LeanGCT/SpectraCount.lean) | five_cells |
+| The theorem, and the number 77 | [SpectraCount.lean](LeanGCT/SpectraCount.lean) | spectral_classification, exactly_77 |
+
+Lean counts the rows with Fᵏ(x) = x for each k in place of loops of each length. The two lists determine each other.
 
 ## Reduction to loops
 
 The matrix of F on the 2ⁿ rows has characteristic polynomial zᵗ ∏(z^L − 1), with one factor for each loop, L its length and t the number of rows on no loop. The spectrum with multiplicities and the list of loop lengths therefore determine each other. Call a row *recurrent* if it lies on a loop. F permutes the recurrent rows.
 
-**At least 77.** Computing the loop lengths of all 88 representatives at widths 1 to 5 gives 77 different answers. The rules that remain together are the ten groups above.
+**At least 77.** Computing the loop lengths of all 88 representatives at widths 2 to 5 gives 77 different answers. The rules that remain together are the ten groups above.
 
 **At most 77.** It remains to show that the rules in each group have the same loop lengths at every width.
 
@@ -49,12 +58,7 @@ Conversely any set of rows that is closed under T and on which F = T consists of
 
 **4 and 12.** Rule 4 outputs one on 010, and Rule 12 on 010 and 011. Both only delete ones, so by the weight lemma the recurrent rows are the fixed rows. In both cases these are the lone rows.
 
-**18 and 126.** Rule 126 outputs one unless its three inputs agree, so F₁₂₆ = P(D(x)). A check of cases gives D F₁₂₆ = F₁₈ D: both sides are one at i exactly when D(x)ᵢ = 0 and D(x)ᵢ₋₁ ≠ D(x)ᵢ₊₁.
-
-* D is injective on the recurrent rows of Rule 126. If D(x) = D(y) then y is x or its complement. Rule 126 sends x and N(x) to the same row, and it is injective on recurrent rows, so y = x.
-* D reaches every recurrent row of Rule 18. The image of D is the set of rows with an even number of ones. Rule 18 outputs one at a zero with exactly one neighbour equal to one. A run of at least two zeros between ones contributes two such cells, and a run of one zero contributes none. So outputs of Rule 18 have evenly many ones. Thus F₁₈ restricted to the image of D contains all its loops. A semiconjugacy onto a finite set maps recurrent rows onto recurrent rows.
-
-Hence D matches the loops of the two rules.
+**18 and 126.** Rule 126 is PD and Rule 18 is DP. Apply the swap lemma.
 
 **36 and 72.** Rule 72 outputs one on 011 and 110. It only deletes ones, so its recurrent rows are fixed. They are the rows in which every run of ones has length exactly two. Rule 36 outputs one on 010 and 101. A check of all 128 windows of seven cells shows F₃₆³ = F₃₆² on every ring, so its recurrent rows are also fixed. They are the wide rows. P is a bijection from wide rows to rows whose runs all have length two. So both rules have equally many loops, all of length one.
 
@@ -71,6 +75,7 @@ The same argument shows that the graphs in a group differ only in their transien
 ## Reproduce
 
 ```sh
+sh check.sh
 python3 experiments/zoo/spectra.py
 python3 experiments/zoo/spectra_proof.py
 ```

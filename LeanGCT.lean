@@ -25,3 +25,6 @@ public import LeanGCT.Minimal
 public import LeanGCT.Census
 public import LeanGCT.PairCounts
 public import LeanGCT.Parity
+public import LeanGCT.Spectrum
+public import LeanGCT.Spectra
+public import LeanGCT.SpectraCount

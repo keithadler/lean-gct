@@ -118,3 +118,9 @@ open LeanGCT
 #print axioms LeanGCT.Classification.Small.census34
 #print axioms LeanGCT.Classification.Small.pairs4
 #print axioms LeanGCT.Classification.Small.both_parities
+#print axioms LeanGCT.Spectrum.trace_pow
+#print axioms LeanGCT.Spectrum.koopman_apply
+#print axioms LeanGCT.Spectrum.charpoly_iff
+#print axioms LeanGCT.Classification.Spectra.five_cells
+#print axioms LeanGCT.Classification.Spectra.spectral_classification
+#print axioms LeanGCT.Classification.Spectra.exactly_77

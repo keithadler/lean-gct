@@ -2,7 +2,7 @@
 
 Usage: python3 experiments/zoo/spectra_proof.py [largest width, default 12]
 Standard library only. The proof in SPECTRA.md covers every width. This program
-checks its two finite inputs (77 classes at widths 1 to 5, and the seven-cell
+checks its two finite inputs (77 classes at widths 2 to 5, and the seven-cell
 identity for Rule 36) and tests the remaining steps at the widths requested.
 """
 import sys
@@ -31,7 +31,7 @@ def main():
     reps = sorted({least(r) for r in range(256)})
     blocks = defaultdict(list)
     for r in reps:
-        blocks[tuple(loops(graph(r, n)) for n in range(1, 6))].append(r)
+        blocks[tuple(loops(graph(r, n)) for n in range(2, 6))].append(r)
     assert len(blocks) == 77
     groups = [b for b in blocks.values() if len(b) > 1]
     assert groups == [[0, 8], [1, 19], [2, 24, 46], [4, 12], [18, 126], [36, 72],
@@ -81,10 +81,8 @@ def main():
         assert sorted(map(fat, wide)) == sorted(live[72])
 
         edge = lambda x: x ^ left(x)
-        assert all(edge(f[126][x]) == f[18][edge(x)] for x in rows)
-        assert all(f[126][x] == f[126][no(x)] for x in rows)
-        assert {edge(x) for x in rows} == {x for x in rows if bin(x).count('1') % 2 == 0}
-        assert all(bin(f[18][x]).count('1') % 2 == 0 for x in rows)
+        assert all(f[126][x] == fat(edge(x)) for x in rows)
+        assert all(f[18][x] == edge(fat(x)) for x in rows)
 
         for r in (130, 162, 168):
             assert all(f[r][x] & no(left(x)) == 0 for x in rows)
@@ -97,7 +95,7 @@ def main():
 
         for b in groups:
             assert len({loops(f[r]) for r in b}) == 1, (n, b)
-    print('Widths 1 to 5 give 77 classes, and the seven-cell identity holds.')
+    print('Widths 2 to 5 give 77 classes, and the seven-cell identity holds.')
     print('Every other step of SPECTRA.md holds at widths 1 to', top)
 
 
