@@ -93,3 +93,5 @@ open LeanGCT
 #print axioms LeanGCT.dc_det
 #print axioms LeanGCT.Circuit.Timing.ringHardware30_correct
 #print axioms LeanGCT.Circuit.Timing.viewer30_single_seed
+#print axioms LeanGCT.Twins.match_iff_odd
+#print axioms LeanGCT.Twins.wolfram_24_46

@@ -16,3 +16,4 @@ public import LeanGCT.Ring30
 public import LeanGCT.Life
 public import LeanGCT.Bridge
 public import LeanGCT.Symmetry
+public import LeanGCT.Twins

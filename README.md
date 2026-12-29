@@ -16,9 +16,9 @@ Each circle is a ring of 16 cells that all follow one simple rule. The outer edg
 
 - 66 of the 88 freeze, blink or repeat a short routine while sliding round the ring.
 - 19 have a twin under a slide, a change of coordinates or a matching of whole states. Ten of these relations follow from [local checks](experiments/zoo/properties.py) that cover every ring size of the stated parity. They are not formalized in Lean.
-- [Rules 24 and 46](docs/twins.html) have isomorphic state graphs exactly on odd rings for widths ≥ 3. Reflect isolated lights into pairs, then match the remaining parents. [Explore the argument](https://keithadler.github.io/lean-gct/twins.html) or run the [exact checker](experiments/zoo/conjugacy.py) with `python3 experiments/zoo/conjugacy.py --max-width 21`. It checks every transition at odd widths and the fixed-point obstruction at even widths. The general proof is informal.
+- [Rules 24 and 46](docs/twins.html) have isomorphic state graphs exactly on odd rings for widths ≥ 3. Reflect isolated lights into pairs, then match the remaining parents. [Explore the argument](https://keithadler.github.io/lean-gct/twins.html) or run the [exact checker](experiments/zoo/conjugacy.py) with `python3 experiments/zoo/conjugacy.py --max-width 21`. It checks every transition at odd widths and the fixed-point obstruction at even widths. The [Lean theorem](LeanGCT/Twins.lean) <code>LeanGCT.Twins.match_iff_odd</code> proves the result at every positive width.
 
-The 88 classes are well known. The literature has not been searched for the twin relations, and we make no priority claim. Run `python3 experiments/zoo/build.py` to rebuild the page from all states on rings of 3 to 19 cells.
+The 88 classes are well known. See the [literature notes](TWINS.md) for the scope of the comparison. We make no priority claim. Run `python3 experiments/zoo/build.py` to rebuild the page from all states on rings of 3 to 19 cells.
 
 ## Watch real circuits over time
 

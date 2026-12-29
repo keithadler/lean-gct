@@ -43,7 +43,7 @@ button:hover{border-color:white}button:focus-visible,select:focus-visible{outlin
 <h2>Why even rings fail</h2>
 <p>The only fixed point of either rule is all off. Under Rule 24 a lit cell in an isolated pattern turns off. Under Rule 46 every nonempty output contains adjacent ones, and the second one in such a pair must turn off.</p>
 <p>Rule 46 reaches zero only from the two constant inputs. Rule 24 needs constant <i>d</i>. On even rings <i>d</i> can be all ones, adding both alternating inputs to the two constants. A bijection preserving transitions would have to match the unique fixed points and their parents. <strong>Four cannot match two.</strong></p>
-<p>The Python checker in <code>experiments/zoo/conjugacy.py</code> tests the construction separately. The general argument has not been formalized in Lean.</p>
+<p>The Python checker in <code>experiments/zoo/conjugacy.py</code> tests the construction separately. The <a href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/Twins.lean">Lean proof</a> covers every positive width. It counts parents by fixing required markers, cutting the ring at an unconstrained position, and using inclusion–exclusion to exclude unwanted markers.</p>
 </article></main>
 <script>
 const $=id=>document.getElementById(id);
