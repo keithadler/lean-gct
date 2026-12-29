@@ -1,6 +1,6 @@
 # Two rings suffice to classify elementary cellular automata
 
-[Preprint](Two-Rings-Suffice.pdf) · [LaTeX](Two-Rings-Suffice.tex) · [Interactive comparison](https://keithadler.github.io/lean-gct/classify.html)
+[Preprint](../docs/Two-Rings-Suffice.pdf) · [LaTeX](Two-Rings-Suffice.tex) · [Interactive comparison](https://keithadler.github.io/lean-gct/classify.html)
 
 From the repository root with Elan, Git and Python 3 installed, run
 
@@ -12,7 +12,7 @@ python3 experiments/zoo/check_two_widths.py
 
 Node.js enables the additional browser trace checks. The Lean proofs use the toolchain pinned in lean-toolchain. Lean checks the supplied certificates without Python. The independent Python program builds full directed graphs and canonicalizes them without reading the certificates.
 
-To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. To typeset the paper, run `tectonic paper/Two-Rings-Suffice.tex`.
+To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
 
 ## Proof index
 
