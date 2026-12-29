@@ -37,8 +37,9 @@ the entire state space independently at each size. Four integer counts
 recover exactly the 88 classical symmetry classes. Every one of the four
 counts is necessary within this signature. No single ring size suffices,
 and every complete selection from sizes one through four contains both
-three and four. These results are formalized in Lean 4. We also determine
-every complete selection. One odd and one even size always suffice, except
+three and four. If only the lengths of the loops are kept, or equivalently
+the spectrum of the Koopman operator, exactly 77 classes remain. These results
+are formalized in Lean 4. We also determine every complete selection. One odd and one even size always suffice, except
 for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$. That last theorem has a
 computer-assisted proof outside Lean, using certified eigenvalue bounds.
 Rings this small do not suffice for wider neighbourhoods. No fixed finite set
@@ -430,7 +431,7 @@ the right.}\label{figdrift}
 \end{figure}
 
 \newpage
-\sect{What each measurement contributes}
+\sect{What partial information determines}\label{partial}
 \begin{theorem}
 Deleting any coordinate of $\sig$ gives a strictly coarser partition
 of the 256 rules. In order from $A$ to $D$, the resulting numbers of
@@ -459,6 +460,82 @@ This is irredundancy within a specified list. Even a single integer can
 encode the four counts, for instance $A+9(B+65(C+17D))$. A lower
 bound on the number of observables would require a restriction on
 which observables are permitted.
+
+\medskip\noindent
+\textbf{Loops alone.} One can also forget the transient rows and keep only
+the lengths of the loops. The Koopman operator of $F$ sends a function $u$
+on $X_n$ to $u\circ F$. Its matrix has characteristic polynomial
+$z^t\prod(z^L-1)$, with one factor for each loop, of length $L$, and $t$ the
+number of rows on no loop. So its spectrum with multiplicities and the list
+of loop lengths determine each other.
+
+\begin{theorem}\label{spectra}
+Two elementary rules have Koopman operators with equal spectra, counted with
+multiplicity, at every $n\ge1$ if and only if their representatives $m(r)$
+and $m(s)$ are equal or lie in one of the groups
+\begin{gather*}
+\{0,8\},\ \{1,19\},\ \{2,24,46\},\ \{4,12\},\ \{18,126\},\\
+\{36,72\},\ \{128,136\},\ \{130,152\},\ \{132,140\},\ \{162,168\}.
+\end{gather*}
+This gives exactly 77 classes, and sizes 2 through 5 determine them.
+\end{theorem}
+
+The theorem is formalized in Lean. The groups rest on two observations. Call
+a row \emph{recurrent} if it lies on a loop.
+
+\begin{lemma}\label{swap}
+\textup{(i)} For maps $A:X\to Y$ and $B:Y\to X$ of finite sets, $AB$ and $BA$
+have the same loop lengths.
+\textup{(ii)} Let $T$ be a power of $S$. If the ones of $F(x)$ are among the
+ones of $T(x)$ for every recurrent $x$, then $F=T$ on recurrent rows.
+\end{lemma}
+\begin{proof}
+(i) Since $A(BA)=(AB)A$, the map $A$ carries loops of $BA$ to loops of $AB$,
+and $B$ carries them back. Both are injective on recurrent rows, because
+$BA$ and $AB$ are. (ii) The number of ones cannot increase along a loop, so
+it is constant. Then $F(x)$ and $T(x)$ have equally many ones, and one row
+contains the other.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{spectra}]
+Computing the loop lengths of the 88 representatives at sizes 2 through 5
+gives 77 different answers, and the rules left together are the ten groups.
+It remains to treat each group at every size. Recall $P$, $E$ and $\Delta$
+from Section~\ref{one}. Let $N$ be the complement, and put $Q=SP$ and
+$D=S\Delta$. Call a row \emph{wide} if between consecutive ones, taken
+around the ring, there are at least two zeros.
+
+\emph{Swaps.} Rule 1 is $(NQ)P$ and Rule 19 is $P(NQ)$. Rule 18 is $DP$ and
+Rule 126 is $PD$. Rule 24 has its image in $U$, where it equals $EP$, and
+Rule 46 is $PE$ after reflection. Lemma~\ref{swap}(i) applies to each pair.
+
+\emph{Fixed rows.} Rules 4, 12, 72, 128, 132, 136 and 140 only delete ones,
+so by Lemma~\ref{swap}(ii) with $T=1$ their recurrent rows are fixed. For
+Rules 4 and 12 these are the rows of $U$. For 128 and 136 they are the two
+constant rows, and for 132 and 140 the rows of $U$ and the row of all ones.
+For Rule 72 they are the rows whose runs of ones all have length two. Rule 36
+satisfies $F^3=F^2$, by a check of the 128 words of length seven, so its
+recurrent rows are also fixed. They are the wide rows, and $P$ maps them
+bijectively to the fixed rows of Rule 72. Rule 8 satisfies $F^2=0$, so it
+shares its only loop with Rule 0.
+
+\emph{Shifts.} The ones of Rules 2, 130, 162 and 168 lie in $Sx$, so these
+rules act as $S$ on recurrent rows. For Rule 2 these are the wide rows, and
+for Rule 130 the wide rows and the row of all ones. On $U$ the ones of Rule
+24 lie in $S^{-1}x$, so it acts as $S^{-1}$ on its recurrent rows, which are
+again the wide rows. For Rule 162 the recurrent rows are those of $U$ and the
+row of all ones. For Rule 168 they are the complements of these, and $N$
+commutes with $S$.
+
+\emph{Rule 152.} In a row that is not constant, each run of ones loses its
+last cell, and gains the next cell exactly when the gap after it has length at
+least two. So the number of ones never increases, and along a loop every gap
+has length at least two. A run of two or more ones would leave a gap of length
+one behind it. Hence the recurrent rows are the wide rows and the row of all
+ones. Rule 152 acts on them as $S^{-1}$, and Rule 130 acts on them as $S$.
+\end{proof}
+In particular the graphs of Rules 24 and 46 have the same loops at every
+size. At even sizes they differ only in their transient rows.
 
 \sect{Verification and reproducibility}\label{verify}
 \textbf{Exact small-ring partitions.}
@@ -515,6 +592,8 @@ Module & Result or role\\
 \texttt{Census} & All 15 class totals and four deletion totals\\
 \texttt{Parity} & Necessary parity condition for complete tests\\
 \texttt{PairCounts} & Width-three pair count and width-four pair list\\
+\texttt{Spectrum} & Characteristic polynomials and return counts\\
+\texttt{Spectra}, \texttt{SpectraCount} & Loop lengths, spectra and 77 classes\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -593,7 +672,8 @@ for several families. The trace of the $k$th power of that operator is the
 number of $x$ with $F^k(x)=x$, one of the counts used in
 Section~\ref{all}. Their classification groups rules by the type of
 spectrum. We did not find in it a criterion for which ring sizes separate
-the classes.
+the classes. Theorem~\ref{spectra} concerns a different question, namely
+which rules have equal spectra with multiplicity at every size.
 
 \medskip\noindent
 \textbf{Scope.} We have not located an earlier proof of this precise
@@ -627,6 +707,6 @@ arXiv:2610.10967 (2026).
 \end{thebibliography}
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
-Anthropic's Claude assisted with Theorems~\ref{allwidths} and~\ref{wide}, their proofs and programs, literature review and drafting.
+Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorem~\ref{spectra}, literature review and drafting.
 \endgroup
 \end{document}

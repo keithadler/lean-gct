@@ -21,13 +21,13 @@ Node.js enables the additional browser trace checks. The Lean proofs use the too
 
 `four_cells.c` shows that the four-cell Rules 7739 and 14125 have isomorphic graphs on every ring of 1 to 24 cells and different graphs on 25. `four_cells.py` compares their full graphs separately at widths 1 through 16. It also checks three pairs of rules showing that no two of the widths 1 through 14 separate every pair of four-cell rules that the fourteen separate together. Both are outside Lean.
 
-`spectra.py` is a side computation that is not in the paper. It compares the spectra of the Koopman operators, with multiplicities, at widths 1 through 14. They give 77 classes. [SPECTRA.md](../SPECTRA.md) proves that this count is exact over all widths. The proof is formalized in Lean, in Spectrum.lean, Spectra.lean and SpectraCount.lean.
+`spectra.py` compares the spectra of the Koopman operators, with multiplicities, at widths 1 through 14. They give 77 classes. [SPECTRA.md](../SPECTRA.md) proves that this count is exact over all widths. The proof is formalized in Lean, in Spectrum.lean, Spectra.lean and SpectraCount.lean.
 
 To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. The two figures are drawn from computed graphs by `python3 experiments/zoo/figures.py`. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
 
 ## Proof index
 
-All paths below are relative to LeanGCT. The new results belong to the LeanGCT.Classification.Small namespace.
+All paths below are relative to LeanGCT. The small-ring results belong to the LeanGCT.Classification.Small namespace, and the spectral ones to LeanGCT.Spectrum and LeanGCT.Classification.Spectra.
 
 | Statement | File | Declaration |
 |---|---|---|
@@ -37,4 +37,5 @@ All paths below are relative to LeanGCT. The new results belong to the LeanGCT.C
 | Complete labels at each of the first four widths | SmallRings.lean, SmallCertificates.lean | identifies, width1 through width4 |
 | Exact signature and sharp threshold | Threshold.lean | complete, threshold, irredundant |
 | 15 joint partitions and four deletion counts | Census.lean | census1 through census1234, deletion0 through deletion3 |
+| Spectra and 77 classes | Spectrum.lean, Spectra.lean, SpectraCount.lean | charpoly_iff, spectral_classification, five_cells, exactly_77 |
 | Representative pairs merged at widths 3 and 4 | PairCounts.lean | mem_ties, pairs3, pairs4 |
