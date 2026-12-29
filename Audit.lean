@@ -109,3 +109,12 @@ open LeanGCT
 #print axioms LeanGCT.Twins.dark128
 #print axioms LeanGCT.Twins.lit128
 #print axioms LeanGCT.Classification.one_width_never_suffices
+#print axioms LeanGCT.Classification.Small.threshold
+#print axioms LeanGCT.Classification.Small.irredundant
+#print axioms LeanGCT.Classification.Small.complete
+#print axioms LeanGCT.Classification.Small.census4
+#print axioms LeanGCT.Classification.Small.census123
+#print axioms LeanGCT.Classification.Small.census124
+#print axioms LeanGCT.Classification.Small.census34
+#print axioms LeanGCT.Classification.Small.pairs4
+#print axioms LeanGCT.Classification.Small.both_parities

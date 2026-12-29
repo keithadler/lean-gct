@@ -1,0 +1,433 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1.04in,bottom=1.04in]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,xcolor,hyperref,microtype}
+\definecolor{ink}{HTML}{104D55}
+\hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
+pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor={Keith Adler}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Col}{\operatorname{Col}}
+\newcommand{\sig}{\sigma}
+\newcommand{\sect}[1]{\section{\texorpdfstring{\color{ink}#1}{#1}}}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1em}
+\pagestyle{myheadings}
+\markright{\small\textsc{Keith Adler}\qquad Two rings suffice}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{ink}\sffamily\small RESEARCH PREPRINT \hfill DISCRETE DYNAMICS}\par
+\noindent{\color{ink}\rule{\linewidth}{1pt}}\par
+\vspace{10pt}
+\noindent{\huge\bfseries Two rings suffice to classify\\[3pt] elementary cellular automata}\par
+\vspace{8pt}
+\noindent{\large Keith Adler}\par
+\vspace{6pt}
+\begin{abstract}
+Two elementary cellular automata can have isomorphic state graphs on a
+finite ring even when their local rules have no ordinary symmetry in common.
+We prove that testing rings of sizes three and four resolves every such
+ambiguity that can be resolved by any ring size. The bijection may permute
+the entire state space independently at each size. Four integer counts
+recover exactly the 88 classical symmetry classes. Every one of the four
+counts is necessary within this signature. No single ring size suffices,
+and every complete selection from sizes one through four contains both
+three and four. We give explicit obstructions, classify all 15 nonempty
+selections of these sizes, and formalize the results in Lean 4.
+\end{abstract}
+
+\sect{The question}
+Imagine receiving an unlabelled directed graph of a synchronous binary
+cellular automaton. You know the ring size and the neighbourhood, but
+the labels telling you which vertex is which binary word have been lost.
+Can you recover the local rule up to reflection and interchange of the
+two symbols?
+
+With four cells there are 16 vertices. Even the full graph leaves six
+ambiguities among the 88 classical representatives. For example, Rule 15
+copies the left neighbour and inverts it, whereas Rule 170 copies the
+right neighbour. Both maps have two fixed states on four cells. In fact
+their entire graphs agree up to relabelling there. On three cells the
+first has no fixed states and the second has two. A smaller experiment
+supplies the missing information.
+
+For a positive integer $n$ write $X_n=\{0,1\}^{\mathbb Z/n\mathbb Z}$.
+An elementary rule $r\in\{0,\ldots,255\}$ has local function
+$f_r(a,b,c)$ equal to bit $4a+2b+c$ of $r$, numbering bits from zero.
+Its global map is
+\[
+  F_{r,n}(x)_i=f_r(x_{i-1},x_i,x_{i+1}).
+\]
+Indices wrap even when two or three inputs coincide. Write $r\sim_n s$
+if a bijection $H_n:X_n\to X_n$ satisfies $H_n F_{r,n}=F_{s,n}H_n$.
+This is isomorphism of the directed graphs with edges $x\to F_{r,n}(x)$,
+including the transient trees. We impose no locality, translation
+equivariance or compatibility between the bijections at different sizes.
+
+\medskip\noindent
+\textbf{Interactive examples.}
+The \href{https://keithadler.github.io/lean-gct/zoo.html}{Circuit Zoo}
+visualizes trajectories. The
+\href{https://keithadler.github.io/lean-gct/classify.html}{rule comparison}
+displays the four counts used in the proof.
+
+\newpage
+\sect{Four counts and a finite proof}
+Write $r\sim s$ when $r\sim_n s$ for every $n\geq1$. For a finite
+endomap $F$ define
+\[
+ \Fix(F)=|\{x:F(x)=x\}|,\qquad
+ \Col(F)=|\{(x,y):F(x)=F(y)\}|=\sum_z|F^{-1}(z)|^2 .
+\]
+Collisions are ordered and include the diagonal. Put $F_n=F_{r,n}$ and
+\[
+ \sig(r)=(A,B,C,D)=
+ \big(\Fix(F_3^3),\,\Col(F_3),\,\Fix(F_4),\,\Col(F_4)\big).
+\]
+Thus $A$ counts points of periods one and three. Define
+\[
+(Rf)(a,b,c)=f(c,b,a),\qquad (Jf)(a,b,c)=1-f(1-a,1-b,1-c).
+\]
+These commuting involutions
+generate the classical four transformations. Denote the least rule
+number in the orbit by $m(r)$.
+
+\begin{theorem}\label{main}
+For elementary rules $r,s$ the following conditions are equivalent.
+\begin{enumerate}
+\item $r\sim s$.
+\item $r\sim_3 s$ and $r\sim_4 s$.
+\item $\sig(r)=\sig(s)$.
+\item $m(r)=m(s)$.
+\end{enumerate}
+There are exactly 88 equivalence classes.
+\end{theorem}
+\begin{proof}
+Restriction gives (1) to (2). A conjugacy intertwines every iterate
+and carries equal-output pairs bijectively to equal-output pairs.
+This proves (2) to (3). Reflection $x_i\mapsto x_{-i}$ and pointwise
+complement implement $R$ and $J$ on every ring, so (4) implies (1).
+
+For (3) to (4) we give the complete finite calculation below. In this
+pseudocode $\operatorname{bits}(f)=\sum_{a,b,c}2^{4a+2b+c}f(a,b,c)$.
+Rows are the binary words of the indicated length, and brackets around
+a predicate denote its indicator.
+\[
+\begin{array}{ll}
+ 1 & \text{Start with an empty set }P.\\
+ 2 & \text{For }r=0,\ldots,255\text{ compute }
+   m=\min_{T\in\{1,R,J,RJ\}}\operatorname{bits}(Tf_r).\\
+ 3 & \quad\text{For }(n,k)=(3,3),(4,1)\text{ tabulate } y_x=F_{r,n}(x)
+       \text{ for all }x\in X_n.\\
+ 4 & \qquad u_n=\sum_x[F_{r,n}^k(x)=x],\quad v_n=\sum_{x,z}[y_x=y_z].\\
+ 5 & \quad\text{Insert }((u_3,v_3,u_4,v_4),m)\text{ into }P.
+\end{array}
+\]
+The cardinalities of $P$ and of both its projections are all 88.
+Thus each signature has a single orbit representative. The formal
+calculation verifies an explicit decoder by checking its local symmetry
+witness on all eight inputs for each rule. Section~\ref{verify} gives
+the verification details.
+\end{proof}
+
+\newpage
+\sect{How much each size reveals}
+For a set $S$ of widths, write $\sim_S$ for the intersection of the
+relations $\sim_n$ over $n\in S$. Call $S$ complete if $\sim_S$ equals
+$\sim$. The following census uses the full directed graphs at each
+selected size. The two entries of $\sig$ belonging to one size need
+not classify graphs at that size by themselves.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{\qquad}lr@{\qquad}lr@{}}
+\toprule
+$S$ & Classes & $S$ & Classes & $S$ & Classes\\
+\midrule
+$\{1\}$ & 3 & $\{1,3\}$ & 40 & $\{1,2,3\}$ & 75\\
+$\{2\}$ & 9 & $\{1,4\}$ & 86 & $\{1,2,4\}$ & 86\\
+$\{3\}$ & 40 & $\{2,3\}$ & 75 & $\{1,3,4\}$ & 88\\
+$\{4\}$ & 82 & $\{2,4\}$ & 83 & $\{2,3,4\}$ & 88\\
+$\{1,2\}$ & 10 & $\{3,4\}$ & 88 & $\{1,2,3,4\}$ & 88\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{theorem}\label{threshold}
+A subset of $\{1,2,3,4\}$ is complete if and only if it contains
+both 3 and 4. Consequently 4 is the least possible maximum width
+of a finite complete test.
+\end{theorem}
+\begin{proof}
+Sufficiency follows from Theorem~\ref{main}. Rules 8 and 18 agree at
+sizes 1, 2 and 3 but have $D=80$ and $76$. Rules 25 and 45 agree at
+sizes 1, 2 and 4 but have $A=3$ and $6$. The positive matches are
+certified by state permutations as described below. Each pair defeats
+every subset of its three matching sizes.
+\end{proof}
+
+\noindent
+The six pairs merged at width four are shown with the measurements
+that separate them at width three. Each rule number is the least in
+its classical orbit.
+\begin{center}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+$r$ & $s$ & shared $(C,D)$ & $(A,B)$ for $r$ & $(A,B)$ for $s$\\
+\midrule
+15 & 170 & $(2,16)$ & $(0,8)$ & $(8,8)$\\
+23 & 178 & $(2,56)$ & $(0,32)$ & $(2,8)$\\
+25 & 45  & $(0,26)$ & $(3,14)$ & $(6,8)$\\
+28 & 78  & $(3,30)$ & $(1,10)$ & $(4,16)$\\
+77 & 232 & $(6,56)$ & $(6,8)$ & $(2,32)$\\
+105 & 150 & $(4,16)$ & $(0,32)$ & $(2,32)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These six disjoint identifications account for the entire decrease
+from 88 to 82. Width three alone merges 76 unordered pairs of different
+representatives. Its 40 classes include larger blocks, so counting
+merged pairs and counting lost classes give different answers.
+
+\newpage
+\sect{Why one ring never suffices}
+\begin{theorem}\label{single}
+For every positive $n$ there exist rules $r,s$ with $r\sim_n s$ and
+$r\not\sim s$. Thus the minimum number of test widths is two.
+\end{theorem}
+For even $n$, the alternating mask $b_i=i\bmod 2$ is well defined.
+The involution $H(x)_i=x_i\oplus b_i$ conjugates Rule 15 to Rule 240,
+since $(1-x_{i-1})\oplus b_i=x_{i-1}\oplus b_{i-1}$. At size one
+these rules are complement and identity. The odd case requires a
+different construction.
+
+\begin{lemma}\label{odd}
+Rules 24 and 46 have isomorphic state graphs precisely at odd widths.
+\end{lemma}
+\begin{proof}
+Let $(\Delta x)_i=x_{i-1}\oplus x_i$, let $E(x)_i=x_i(1-x_{i+1})$
+mark ends of runs, and let $P(s)_i=s_i\lor s_{i-1}$. The truth tables
+give Rule 24 as $f=E\Delta$ and Rule 46 after spatial reflection as
+$g=PE$. Write $U$ for the rows with no adjacent ones, so $E(X_n)
+\subseteq U$. If $s\in U$, then $\Delta s=P(s)$ and hence
+$E(P(s))=f(s)$.
+
+Suppose $n$ is odd. The map $P$ is injective on $U$. Indeed, any zero
+of $P(s)$ fixes the corresponding bit of $s$ at zero, after which
+successive bits are forced by sparsity and the displayed output.
+An all-one output would require strict alternation around an odd ring.
+
+We claim that $|f^{-1}(s)|=|E^{-1}(s)|$ for every $s$. First prescribe
+ones at a set $I$ of output positions, leaving other outputs free.
+For $E$ this requires input bits $1,0$ at $i,i+1$ for every $i\in I$.
+If these requirements conflict, both counts vanish. Otherwise the
+pairs are disjoint and some position $j$ is uncovered since $n$ is odd.
+Replace $x$ by the row with bit $x_j$ at $j$ and $(\Delta x)_i$
+elsewhere. This is bijective by successive reconstruction starting at
+$j$, and it carries the requirements on $\Delta x$ to those on the
+new row. Inclusion--exclusion over positions required to be zero
+proves the claim for exact outputs.
+
+Prescribe $H(s)=P(s)$ on $U$. This partial injection respects the
+labels $E(H(s))=f(s)$. Within each label the remaining domain and
+target have equal size by the claim. Match them arbitrarily to extend
+$H$ to a bijection. As $f(x)\in U$,
+\[
+               H(f(x))=P(f(x))=P(E(H(x)))=g(H(x)).
+\]
+Composing with reflection gives the desired conjugacy.
+
+For even $n$, zero is fixed by Rule 24 and has both constant and both
+alternating rows as parents. Rule 46 has only the zero fixed point.
+Indeed a fixed one forces a zero on its left, which then updates to
+one. Only constant rows map to zero under Rule 46. The parent counts
+therefore preclude conjugacy.
+\end{proof}
+\noindent
+Lemma~\ref{odd} supplies the odd case of Theorem~\ref{single}.
+Together with the alternating mask it excludes every single width.
+\begin{corollary}
+Every complete finite selection of positive widths contains both an
+odd and an even width.
+\end{corollary}
+\noindent
+Indeed, Rules 24 and 46 defeat any all-odd selection, while Rules 15
+and 240 defeat any all-even selection.
+
+\newpage
+\sect{What each measurement contributes}
+\begin{theorem}
+Deleting any coordinate of $\sig$ gives a strictly coarser partition
+of the 256 rules. In order from $A$ to $D$, the resulting numbers of
+classes are $76,82,80,51$.
+\end{theorem}
+\begin{proof}
+The table gives one witness per deletion. Each pair agrees in the
+three retained positions. The differing entries are in bold.
+\begin{center}
+\begin{tabular}{@{}cccll@{}}
+\toprule
+Omit & Classes & Rules $(r,s)$ & $\sig(r)$ & $\sig(s)$\\
+\midrule
+$A$ & 76 & $(2,8)$ & $(\mathbf4,28,1,80)$ & $(\mathbf1,28,1,80)$\\
+$B$ & 82 & $(6,22)$ & $(1,\mathbf{28},3,46)$ & $(1,\mathbf{34},3,46)$\\
+$C$ & 80 & $(12,34)$ & $(4,16,\mathbf7,42)$ & $(4,16,\mathbf1,42)$\\
+$D$ & 51 & $(2,40)$ & $(4,28,1,\mathbf{80})$ & $(4,28,1,\mathbf{46})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The counts follow by projecting the set of first components of $P$
+in the proof of Theorem~\ref{main} onto the three retained coordinates
+and counting distinct tuples. Lean checks each cardinality.
+\end{proof}
+This is irredundancy within a specified list. Even a single integer can
+encode the four counts, for instance $A+9(B+65(C+17D))$. A lower
+bound on the number of observables would require a restriction on
+which observables are permitted.
+
+\sect{Verification and reproducibility}\label{verify}
+\textbf{Exact small-ring partitions.}
+A separating statistic can certify that two graphs differ. To establish
+that a class count is exact, we also certify an isomorphism whenever
+the statistic agrees. For a fixed width put $p_k=\Fix(F^k)$,
+$q_k=\Col(F^k)$ and $t=|\{x:F^2(x)=F(x)\}|$. We use the labels
+\[
+\begin{array}{ll}
+ L_1=p_1, & L_2=(p_1,q_1),\\
+ L_3=(q_1,p_2,q_2,p_3), & L_4=(q_1,t,p_2,p_4).
+\end{array}
+\]
+Each label is evaluated at its own width. Every entry is invariant
+under conjugacy. For each width and each distinct label choose one
+target rule. For every classical representative $r$ with that label
+and target $s$, the certificate gives a permutation $u$ and a proposed
+inverse $v$, using the identity when $r=s$. The kernel checks
+\[
+ v(u(x))=x,\qquad u(F_{r,n}(x))=F_{s,n}(u(x))
+ \quad\text{for all }x\in X_n .
+\]
+A left inverse implies bijectivity on a finite set. Composing two
+matches to the same target proves sufficiency of the label. Passing
+through the classical representatives covers all 256 rules.
+
+\newpage
+\noindent
+\textbf{Counting joint classes.}
+For each selection $S$ we concatenate the corresponding labels in
+increasing order. By the two directions just proved, equality of the
+resulting lists is precisely $\sim_S$. Every label is constant on each
+classical orbit, so it suffices to remove duplicates among the 88
+representatives. This proves the census in Section 3. The width-four
+pair list is obtained by retaining $r<s$ with equal $L_4$ among those
+representatives.
+
+\medskip\noindent
+\textbf{Proof map.} The source distribution uses Lean 4.36.0 and the
+matching release of Mathlib. The following modules are in
+\texttt{LeanGCT/}. The file \texttt{Audit.lean} traverses the imported
+project theorems and checks their axiom dependencies.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Module & Result or role\\
+\midrule
+\texttt{Classification} & Local witnesses, decoder, two widths and 88 classes\\
+\texttt{Twins}, \texttt{Minimal} & Odd-ring bijection and single-width obstruction\\
+\texttt{SmallRings} & Invariant labels and permutation verifier\\
+\texttt{SmallCertificates} & Explicit witnesses for widths 1 through 4\\
+\texttt{Threshold} & Signature, sharp threshold and deletion witnesses\\
+\texttt{Census} & All 15 class totals and four deletion totals\\
+\texttt{Parity} & Necessary parity condition for complete tests\\
+\texttt{PairCounts} & Width-three pair count and width-four pair list\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent
+From the root of the accompanying source tree, with Lean managed by
+Elan and Python 3 available, run
+\begin{verbatim}
+lake exe cache get
+sh check.sh
+python3 experiments/zoo/check_two_widths.py
+\end{verbatim}
+The first command fetches Mathlib's build cache. The second builds
+the project and runs the proof audit and project checks. The supplied
+permutations can be regenerated with
+\texttt{python3 experiments/zoo/small\_certificates.py}. Their
+generator is outside the trusted proof. The finite checks in the new
+modules use kernel reduction.
+
+\medskip\noindent
+\textbf{Independent check.} The last command uses only Python's standard
+library. It removes noncyclic vertices by iterating the image until it
+stabilizes, then encodes each tree by the sorted tuple of encodings of
+its noncyclic children. It records each cycle's sequence of rooted trees
+up to cyclic rotation, preserving direction, and sorts the components.
+These data are complete by induction on tree height and the fact that a
+directed cycle isomorphism preserves cyclic order. For all
+$\binom{256}{2}=32{,}640$ pairs the joint graph comparison agrees with
+both the classical orbit comparison and signature equality. The
+all-width conclusion uses the symmetry argument of Theorem~\ref{main}.
+
+\newpage
+\sect{Relation to earlier work}
+Li and Packard~\cite{li} give the classical partition into 88 orbits
+under reflection and exchange of symbols. The orbit sizes are one,
+two and four, with multiplicities 8, 36 and 44. These symmetries supply
+the forward construction of isomorphisms. The converse question allows
+all $(2^n)!$ vertex permutations at each size. Theorem~\ref{main}
+shows that even this freedom leaves the same partition when all sizes
+are required.
+
+Powley and Stepney~\cite{powley} relate elementary rule symmetries to
+isomorphisms of transition graphs and study automorphisms of individual
+graphs. Their decomposition into directed cycles and rooted trees is
+also the basis for the independent finite check here.
+
+Krawczyk~\cite{krawczyk} reports state-class data for Rules 24 and 46
+in Table 11. The entries agree for the eight odd widths from 5 through
+19 and differ for the intervening even widths. This is a numerical
+precursor to Lemma~\ref{odd}. The state-class comparison can also
+group Rules 51 and 204 together. One complements every bit and the
+other fixes every row, so their full directed graphs differ at every
+positive width.
+
+Vikrant, Bhattacharjee and Mukherjee~\cite{vikrant} report 129 classes
+using their state-map technique for the four-cell periodic case
+(Table 37 and accompanying discussion). Our count of 82 uses
+unrestricted vertex bijections. The permitted maps matter when
+comparing these counts.
+
+\medskip\noindent
+\textbf{Scope.} We have not located an earlier proof of this precise
+two-width criterion. This literature comparison cannot establish
+priority. The theorem concerns elementary binary rules on synchronous
+periodic rings. It does not characterize all pairs of larger widths
+that suffice, or imply a bound for larger alphabets or neighbourhoods.
+One next question is which even and odd sizes can replace four and
+three. The parity condition proved in Section 4 is necessary. Sizes one and two together give only ten classes, so it is insufficient.
+
+\begingroup
+\small
+\begin{thebibliography}{4}
+\bibitem{li} W. Li and N. Packard.
+\href{https://wpmedia.wolfram.com/sites/13/2018/02/04-3-3.pdf}{The structure of the elementary cellular automata rule space}.
+\emph{Complex Systems} \textbf{4} (1990), 281--297.
+\bibitem{powley} E. J. Powley and S. Stepney.
+\href{https://www-users.york.ac.uk/~ss44/bib/ss/nonstd/jca08.pdf}{Automorphisms of transition graphs for elementary cellular automata}.
+\emph{Journal of Cellular Automata} \textbf{4} (2009), no.~2, 125--136.
+\bibitem{krawczyk} M. J. Krawczyk.
+\href{https://arxiv.org/abs/1304.5771}{New aspects of symmetry of elementary cellular automata}.
+arXiv:1304.5771 (2013), especially Table 11.
+\bibitem{vikrant} V. Vikrant, K. Bhattacharjee and S. Mukherjee.
+\href{https://content.wolfram.com/sites/13/2025/04/34-1-4.pdf}{Isomorphic classification of first degree cellular automata}.
+\emph{Complex Systems} \textbf{34} (2025), no.~1.
+\end{thebibliography}
+\noindent\textit{Preparation note.} OpenAI Codex assisted with proof
+development, computational checks, literature review and drafting.
+\endgroup
+\end{document}

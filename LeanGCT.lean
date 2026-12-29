@@ -22,3 +22,6 @@ public import LeanGCT.Classification
 public import LeanGCT.WidthCheck
 public import LeanGCT.Dark
 public import LeanGCT.Minimal
+public import LeanGCT.Census
+public import LeanGCT.PairCounts
+public import LeanGCT.Parity

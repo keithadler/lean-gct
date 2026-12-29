@@ -1,0 +1,29 @@
+# Two rings suffice to classify elementary cellular automata
+
+[Preprint](Two-Rings-Suffice.pdf) · [LaTeX](Two-Rings-Suffice.tex) · [Interactive comparison](https://keithadler.github.io/lean-gct/classify.html)
+
+From the repository root with Elan, Git and Python 3 installed, run
+
+```sh
+lake exe cache get
+sh check.sh
+python3 experiments/zoo/check_two_widths.py
+```
+
+Node.js enables the additional browser trace checks. The Lean proofs use the toolchain pinned in lean-toolchain. Lean checks the supplied certificates without Python. The independent Python program builds full directed graphs and canonicalizes them without reading the certificates.
+
+To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. To typeset the paper, run `tectonic paper/Two-Rings-Suffice.tex`.
+
+## Proof index
+
+All paths below are relative to LeanGCT. The new results belong to the LeanGCT.Classification.Small namespace.
+
+| Statement | File | Declaration |
+|---|---|---|
+| Two widths and 88 classes | Classification.lean | two_widths, classification, exactly_88 |
+| Odd widths and obstruction at a single width | Twins.lean, Minimal.lean | wolfram_24_46, one_width_never_suffices |
+| Necessary parity condition | Parity.lean | both_parities |
+| Complete labels at each of the first four widths | SmallRings.lean, SmallCertificates.lean | identifies, width1 through width4 |
+| Exact signature and sharp threshold | Threshold.lean | complete, threshold, irredundant |
+| 15 joint partitions and four deletion counts | Census.lean | census1 through census1234, deletion0 through deletion3 |
+| Representative pairs merged at widths 3 and 4 | PairCounts.lean | mem_ties, pairs3, pairs4 |
