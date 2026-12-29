@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why odd rings match · The circuit zoo</title>
+<style>
+*{box-sizing:border-box}body{background:#070d16;color:#edf6ff;font:17px/1.6 system-ui;margin:0}
+main{width:min(90%,860px);margin:32px auto 80px}a{color:#76f3cd;text-underline-offset:4px}
+h1,h2,h3{line-height:1.14;letter-spacing:-.025em}h1{font-size:clamp(34px,6vw,60px);margin:30px 0 10px}
+p{color:#bdcfe0;margin:10px 0 18px}article{max-width:70ch;margin:auto}h2{margin-top:40px}
+section{background:#101d2e;border:1px solid #31465e;border-radius:18px;padding:clamp(12px,3vw,28px);margin:24px 0}
+nav,header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}nav{justify-content:space-between;font-size:15px}
+button,select{color:inherit;background:#192c43;border:1px solid #49617e;font:inherit;border-radius:8px;padding:8px 12px;cursor:pointer}
+#next{background:#76f3cd;color:#071522;font-weight:650}header{border-bottom:1px solid #31465e;padding-bottom:18px;font-size:15px}
+.row{margin:20px 0;--ink:#76f3cd;color:var(--ink)}.row+.row{--ink:#afadff}
+b{width:80px}.cells{flex:1;display:grid;gap:clamp(2px,.6vw,7px)}
+.cells>*{aspect-ratio:1;border:1px solid #425775;background:#081321;border-radius:16%;padding:0;min-width:0;display:grid;place-items:center;font:500 clamp(10px,2vw,17px) monospace;color:#8da5bc}
+.cells .lit{background:var(--ink);border-color:transparent;color:#081321;font-weight:bold}
+button:hover{border-color:white}button:focus-visible,select:focus-visible{outline:3px solid white;outline-offset:2px}
+#status{font-size:15px;color:#cfe1f3;margin-bottom:0}strong{color:#eef6ff}h3{margin:30px 0 8px}
+@media(max-width:580px){b,.cells{flex-basis:100%}header{gap:6px}button,select{padding:8px}main{margin-top:18px}}
+</style>
+<main><nav><a href="zoo.html">← The circuit zoo</a><a href="loop.html">Rule 30 loop →</a></nav>
+<h1>Why odd rings match</h1>
+<p>Rule 24 lights isolated cells. Rule 46 lights pairs. On any odd ring, every state of one circuit can be matched to a state of the other so that every step agrees. On even rings, a single state breaks the match.</p>
+<section aria-label="Compare the two rules">
+<header><label>Cells <select id="width"></select></label><button id="next">Step forward</button><button id="reset">Reset</button><button id="clear">All off</button></header>
+<p id="hint"></p>
+<div class="row"><b>Rule 24</b><div id="a" class="cells"></div></div>
+<div class="row"><b>Rule 46</b><div id="b" class="cells"></div></div>
+<p id="status" role="status"></p></section>
+<article>
+<h2>How the match works</h2>
+<p>Number the cells from 0 around a ring of size <i>n</i> ≥ 3. Indices wrap around. A parent is a pattern one step earlier. The image of a rule consists of all patterns with at least one parent.</p>
+<h3>1. Find the markers</h3>
+<p>Rule 24 lights cell <i>i</i> exactly for 011 or 100. Write <i>dᵢ</i> = <i>xᵢ₋₁</i> XOR <i>xᵢ</i>. A light appears where <i>dᵢ</i> is 1 and <i>dᵢ₊₁</i> is 0. These ends of runs form a set <i>S</i> of isolated markers.</p>
+<p>Rule 46 lights a cell for 001, 010, 011 or 101. Equivalently, each start of a run of ones in the input lights itself and its left neighbour. The starts are isolated. On an odd ring the output has a zero somewhere, so each block of ones splits uniquely into pairs starting from its left end.</p>
+<h3>2. Reflect and double</h3>
+<p>Define <strong>H(S)</strong> by replacing each marker <i>i</i> with lights at <i>−i−1</i> and <i>−i</i>. Every isolated set of starts comes from an input with just those ones. The count below shows every isolated <i>S</i> is also reachable under Rule 24.</p>
+<p>Applying Rule 24 to <i>S</i> moves each marker one cell right, dropping it if the next marker is two cells away. In H(S), the pair ending at <i>−i</i> generates a new pair one cell left exactly when it has a zero immediately before it. This is the same gap test in reverse. Thus <strong>H(F₂₄(S)) = F₄₆(H(S))</strong> on the images.</p>
+<h3>3. Count the parents</h3>
+<p>For nonempty <i>S</i>, let the circular distances between successive markers be <i>g₁, …, gₖ</i>. Each is at least 2. For Rule 46, the reflected starts fix the beginning of each run. Its length can be 1 through <i>g−1</i> before the next start. This gives <strong>∏(g−1)</strong> parents.</p>
+<p>For Rule 24, choose runs in <i>d</i> ending at the markers. The same length choices apply, but the number of ones in <i>d</i> must be even to close the ring. Since the gaps sum to odd <i>n</i>, some gap is odd. Its allowed lengths split evenly between even and odd, so exactly half the choices survive. Each surviving <i>d</i> gives two complementary inputs, restoring the same count. The empty pattern has two parents under each rule on odd rings.</p>
+<h3>4. Match the remaining states</h3>
+<p>H already pairs the images bijectively and respects their transitions. Each matched pair therefore has equal numbers of parents inside the images. Subtract those from the equal totals. Pair the remaining parents in increasing binary order within each group, with cell 0 the least significant bit. These states have no parents themselves, so this completes a bijection respecting every arrow in the graph.</p>
+<h2>Why even rings fail</h2>
+<p>The only fixed point of either rule is all off. Under Rule 24 a lit cell in an isolated pattern turns off. Under Rule 46 every nonempty output contains adjacent ones, and the second one in such a pair must turn off.</p>
+<p>Rule 46 reaches zero only from the two constant inputs. Rule 24 needs constant <i>d</i>. On even rings <i>d</i> can be all ones, adding both alternating inputs to the two constants. A bijection preserving transitions would have to match the unique fixed points and their parents. <strong>Four cannot match two.</strong></p>
+<p>The Python checker in <code>experiments/zoo/conjugacy.py</code> tests the construction separately. The general argument has not been formalized in Lean.</p>
+</article></main>
+<script>
+const $=id=>document.getElementById(id);
+let n,x,y,h,A,B,pa,pb,t;
+function apply(r,v){
+  let out=0;
+  for(let i=0;i<n;i++){
+    const p=4*(v>>((i+n-1)%n)&1)+2*(v>>i&1)+(v>>((i+1)%n)&1);
+    out|=(r>>p&1)<<i;
+  }
+  return out;
+}
+function pair(v){
+  let w=0;
+  for(let i=0;i<n;i++)if(v>>i&1)w|=1<<(n-1-i)|1<<((n-i)%n);
+  return w;
+}
+function setup(){
+  n=+$('width').value;
+  const states=Array.from({length:1<<n},(_,i)=>i);
+  A=states.map(i=>apply(24,i)); B=states.map(i=>apply(46,i));
+  pa=states.map(()=>0);pb=states.map(()=>0);
+  A.forEach(v=>pa[v]++);B.forEach(v=>pb[v]++);
+  if(n%2){
+    const leaves=states.map(()=>[]);
+    for(let i=states.length-1;i>=0;i--)if(!pb[i])leaves[B[i]].push(i);
+    h=states.map(i=>pa[i]?pair(i):leaves[pair(A[i])].pop());
+    if(new Set(h).size!==states.length||states.some(i=>B[h[i]]!==h[A[i]]))throw Error('Invalid match');
+  }
+  reset();
+}
+function reset(){
+  x=n%2?(n>=9?37:n>=5?5:1):0;
+  y=n%2?h[x]:0;t=0;draw();
+}
+function draw(){
+  $('hint').textContent=n%2?'Tap any Rule 24 cell to change the input. Rule 46 follows its match. The first and last cells touch.':'The only fixed point is all off. Rule 24 also gets here from both alternating patterns. Choose an odd size to try the match.';
+  for(const [id,v] of [['a',x],['b',y]]){
+    const row=$(id),editable=id==='a'&&n%2;
+    row.style.gridTemplateColumns='repeat('+n+',1fr)';
+    row.replaceChildren();
+    for(let i=0;i<n;i++){
+      const cell=document.createElement(editable?'button':'span'),bit=v>>i&1;
+      cell.textContent=bit;cell.className=bit?'lit':'';
+      if(editable){
+        cell.setAttribute('aria-label','Cell '+i);cell.setAttribute('aria-pressed',!!bit);
+        cell.onclick=()=>{x^=1<<i;y=h[x];t=0;draw();row.children[i].focus({preventScroll:true})};
+      }
+      row.append(cell);
+    }
+  }
+  $('next').hidden=$('clear').hidden=$('reset').hidden=!(n%2);
+  $('status').textContent=n%2?'Step '+t+' · '+pa[x]+' parents each · All '+h.length.toLocaleString()+' transitions verified in your browser.':'Rule 24 has '+pa[x]+' parents here. Rule 46 has '+pb[y]+'. No match is possible.';
+}
+for(let i=3;i<=15;i++)$('width').add(new Option(i,i,false,i===11));
+$('width').onchange=setup;$('reset').onclick=reset;
+$('clear').onclick=()=>{x=y=t=0;draw()};
+$('next').onclick=()=>{x=A[x];y=B[y];t++;draw()};
+setup();
+</script></html>
