@@ -193,7 +193,7 @@ representatives. Its 40 classes include larger blocks, so counting
 merged pairs and counting lost classes give different answers.
 
 \newpage
-\sect{Why one ring never suffices}
+\sect{Why one ring never suffices}\label{one}
 \begin{theorem}\label{single}
 For every positive $n$ there exist rules $r,s$ with $r\sim_n s$ and
 $r\not\sim s$. Thus the minimum number of test widths is two.
@@ -256,6 +256,27 @@ odd and an even width.
 \noindent
 Indeed, Rules 24 and 46 defeat any all-odd selection, while Rules 15
 and 240 defeat any all-even selection.
+
+\medskip\noindent
+\textbf{Larger widths: computation only.} We compared the full graphs of
+the 88 representatives at every width from 1 through 15. Of the 56 pairs
+consisting of one odd and one even width in this range, exactly three
+are incomplete.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Incomplete pair & $\{1,2\}$ & $\{2,3\}$ & $\{1,4\}$\\
+Classes & 10 & 75 & 86\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the odd widths 9, 11, 13 and 15 the only merged pairs of
+representatives are $(10,34)$, $(24,46)$ and $(136,160)$. At the even
+widths 6, 10 and 14 they are $(15,170)$, $(23,178)$ and $(77,232)$, with
+$(105,150)$ added at 8 and 12. Width five has three further merged pairs
+and width seven has three. This suggests the following question. Is every
+pair of one odd and one even width complete, apart from the three above?
+The computation is outside Lean and does not settle any larger width.
 
 \newpage
 \sect{What each measurement contributes}
@@ -353,6 +374,7 @@ Elan and Python 3 available, run
 lake exe cache get
 sh check.sh
 python3 experiments/zoo/check_two_widths.py
+python3 experiments/zoo/width_pairs.py 15
 \end{verbatim}
 The first command fetches Mathlib's build cache. The second builds
 the project and runs the proof audit and project checks. The supplied
@@ -362,7 +384,7 @@ generator is outside the trusted proof. The finite checks in the new
 modules use kernel reduction.
 
 \medskip\noindent
-\textbf{Independent check.} The last command uses only Python's standard
+\textbf{Independent check.} The third command uses only Python's standard
 library. It removes noncyclic vertices by iterating the image until it
 stabilizes, then encodes each tree by the sorted tuple of encodings of
 its noncyclic children. It records each cycle's sequence of rooted trees
@@ -394,13 +416,21 @@ in Table 11. The entries agree for the eight odd widths from 5 through
 precursor to Lemma~\ref{odd}. The state-class comparison can also
 group Rules 51 and 204 together. One complements every bit and the
 other fixes every row, so their full directed graphs differ at every
-positive width.
+positive width. That paper also matches Rule 23 with 232 and Rule 77
+with 178 by their numbers of state classes. In our computation the full
+graphs of these pairs differ at every width from 3 through 12, while
+Rules 23 and 178, and Rules 77 and 232, agree at every even width tested.
 
 Vikrant, Bhattacharjee and Mukherjee~\cite{vikrant} report 129 classes
 using their state-map technique for the four-cell periodic case
 (Table 37 and accompanying discussion). Our count of 82 uses
 unrestricted vertex bijections. The permitted maps matter when
-comparing these counts.
+comparing these counts. They also compare their classes with an earlier
+grouping of the elementary rules into 76 groups by Lopez~\cite{lopez},
+and remark that it is not stated for which sizes those groups hold. We
+know that grouping only through their account. As they report it, one
+group contains both Rules 15 and 60. Rule 15 is a bijection at every size
+and Rule 60 at none, so their periodic state graphs are never isomorphic.
 
 \medskip\noindent
 \textbf{Scope.} We have not located an earlier proof of this precise
@@ -408,12 +438,13 @@ two-width criterion. This literature comparison cannot establish
 priority. The theorem concerns elementary binary rules on synchronous
 periodic rings. It does not characterize all pairs of larger widths
 that suffice, or imply a bound for larger alphabets or neighbourhoods.
-One next question is which even and odd sizes can replace four and
-three. The parity condition proved in Section 4 is necessary. Sizes one and two together give only ten classes, so it is insufficient.
+The parity condition proved in Section~\ref{one} is necessary. Sizes one and
+two together give only ten classes, so it is insufficient. Whether the
+three exceptions listed there are the only ones is open here.
 
 \begingroup
 \small
-\begin{thebibliography}{4}
+\begin{thebibliography}{5}
 \bibitem{li} W. Li and N. Packard.
 \href{https://wpmedia.wolfram.com/sites/13/2018/02/04-3-3.pdf}{The structure of the elementary cellular automata rule space}.
 \emph{Complex Systems} \textbf{4} (1990), 281--297.
@@ -426,8 +457,12 @@ arXiv:1304.5771 (2013), especially Table 11.
 \bibitem{vikrant} V. Vikrant, K. Bhattacharjee and S. Mukherjee.
 \href{https://content.wolfram.com/sites/13/2025/04/34-1-4.pdf}{Isomorphic classification of first degree cellular automata}.
 \emph{Complex Systems} \textbf{34} (2025), no.~1.
+\bibitem{lopez} J. C. Lopez.
+\href{https://doi.org/10.13140/RG.2.2.24496.61446}{Isomorphism in elementary cellular automatas}.
+ResearchGate (2018). Cited as described in \cite{vikrant}.
 \end{thebibliography}
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
+Anthropic's Claude assisted with the larger-width computation and revisions.
 \endgroup
 \end{document}

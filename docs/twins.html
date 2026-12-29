@@ -19,7 +19,7 @@ button:hover{border-color:white}button:focus-visible,select:focus-visible{outlin
 </style>
 <main><nav><a href="zoo.html">← The circuit zoo</a><a href="loop.html">Rule 30 loop →</a></nav>
 <h1>Why odd rings match</h1>
-<p>Rule 24 lights isolated cells. Rule 46 lights pairs. On any odd ring, every state of one circuit can be matched to a state of the other so that every step agrees. On even rings, a single state breaks the match.</p>
+<p>Rule 24 lights isolated cells. Rule 46 lights pairs. On any odd ring, every state of one circuit can be matched to a state of the other so that every step agrees. On even rings, the all-off state alone is enough to rule out a match.</p>
 <section aria-label="Compare the two rules">
 <header><label>Cells <select id="width"></select></label><button id="next">Step forward</button><button id="reset">Reset</button><button id="clear">All off</button></header>
 <p id="hint"></p>
@@ -44,7 +44,7 @@ button:hover{border-color:white}button:focus-visible,select:focus-visible{outlin
 <p>The same matching survives an extra rotation. After each step, rotate Rule 24 by any number of cells and Rule 46 by the opposite amount. You can even change the amount at each step. Reflection reverses the direction, and the matching of the leftover parents stays the same. Lean checks this in <code>oddDrift</code>.</p>
 <h2>Why even rings fail</h2>
 <p>The only fixed point of either rule is all off. Under Rule 24 a lit cell in an isolated pattern turns off. Under Rule 46 every nonempty output contains adjacent ones, and the second one in such a pair must turn off.</p>
-<p>Rule 46 reaches zero only from the two constant inputs. Rule 24 needs constant <i>d</i>. On even rings <i>d</i> can be all ones, adding both alternating inputs to the two constants. A bijection preserving transitions would have to match the unique fixed points and their parents. <strong>Four cannot match two.</strong></p>
+<p>Rule 46 reaches zero only from the two constant inputs. Rule 24 reaches zero only when <i>d</i> is constant: all zeros or all ones. On even rings <i>d</i> can be all ones, adding both alternating inputs to the two constants. A bijection preserving transitions would have to match the unique fixed points and their parents. <strong>Four cannot match two.</strong></p>
 <p>The Python checker in <code>experiments/zoo/conjugacy.py</code> tests the construction separately. The <a href="https://github.com/keithadler/lean-gct/blob/main/LeanGCT/Twins.lean">Lean proof</a> covers every positive width. It counts parents by fixing required markers, cutting the ring at an unconstrained position, and using inclusion–exclusion to exclude unwanted markers.</p>
 <p><a href="four.html">Next experiment · Why Rules 105 and 150 need a multiple of four →</a></p></article></main>
 <script>

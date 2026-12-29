@@ -8,9 +8,12 @@ From the repository root with Elan, Git and Python 3 installed, run
 lake exe cache get
 sh check.sh
 python3 experiments/zoo/check_two_widths.py
+python3 experiments/zoo/width_pairs.py 15
 ```
 
 Node.js enables the additional browser trace checks. The Lean proofs use the toolchain pinned in lean-toolchain. Lean checks the supplied certificates without Python. The independent Python program builds full directed graphs and canonicalizes them without reading the certificates.
+
+The last command compares all 88 representatives at widths 1 through 15 and lists the odd/even pairs of widths that fail. It is computation, not a proof about larger widths.
 
 To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
 
