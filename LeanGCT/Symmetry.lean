@@ -114,12 +114,12 @@ theorem shear_separates [CharZero K] (hn : 2 ≤ n) :
       of fun i j => r i * (of fun _ _ => (1 : K)) i j * 1 := by
     ext k l
     simp only [of_apply, sandwich, mul_one, Fintype.sum_prod_type, Matrix.one_apply, mul_ite,
-      mul_zero, Finset.sum_ite_eq', mem_univ, if_true, r]
+      mul_zero, Finset.sum_ite_eq', mem_univ, ite_true, r]
     by_cases hk : k = i0
     · subst hk
-      simp [transvection, Matrix.one_apply, Matrix.single_apply, sum_add_distrib, hne]
+      simp [transvection, Matrix.one_apply, Matrix.single_apply, sum_add_distrib]
       norm_num
-    · simp [transvection, Matrix.one_apply, Matrix.single_apply, sum_add_distrib, hk, Ne.symm hk]
+    · simp [transvection, Matrix.one_apply, hk, Ne.symm hk]
   rw [row, permanent_scale] at this
   have hr : ∏ i, r i = 2 := by
     simp [r, Finset.prod_ite_eq']

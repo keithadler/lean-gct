@@ -155,10 +155,10 @@ theorem padded_eq_subst [Infinite K] {m d : ℕ} (h : m < d) (A₀ : Matrix (Fin
   have lin (x : Cells d → K) (i j : Fin d) :
       ∑ c, homog h A₀ A c (i, j) * x c = A₀ i j * x z + ∑ v, A v i j * x (emb h v) := by
     simp only [homog, add_mul, sum_add_distrib, ite_mul, zero_mul, sum_mul]
-    rw [Finset.sum_ite_eq' univ z, if_pos (mem_univ _), sum_comm]
+    rw [Finset.sum_ite_eq' univ z, ite_eq_left (mem_univ _), sum_comm]
     congr 1
     refine sum_congr rfl fun v _ => ?_
-    rw [Finset.sum_ite_eq univ (emb h v), if_pos (mem_univ _)]
+    rw [Finset.sum_ite_eq univ (emb h v), ite_eq_left (mem_univ _)]
   have evalDet (x : Cells d → K) : eval x (substVars (homog h A₀ A) (detPoly K d)) =
       (Matrix.of fun i j => A₀ i j * x z + ∑ v, A v i j * x (emb h v)).det := by
     rw [eval_substVars, detPoly, RingHom.map_det]
