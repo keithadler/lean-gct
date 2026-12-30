@@ -66,9 +66,11 @@ def canonical(g, types=None):
     tree ids depend on traversal order).  Each cyclic component becomes the
     least rotation of its word of tree shapes.
     """
+    succ = [g[x] for x in range(len(g))]   # accept a list or a dict keyed 0..N-1;
+    g = succ                                # `for y in g` over a dict yields keys
     deg = [0] * len(g)
     ch = [[] for _ in g]
-    for y in g:
+    for y in succ:
         deg[y] += 1
     shape = [None] * len(g)
 

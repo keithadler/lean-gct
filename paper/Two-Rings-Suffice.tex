@@ -573,6 +573,31 @@ the two orders. The identities of this remark, together with
 $f=E\Delta$, $g=\Delta E$ and the identification of Rule 116, are formalized in
 Lean as \texttt{composition\_orders}, \texttt{delta\_semiconj},
 \texttt{ends\_semiconj} and \texttt{reflect116}.
+
+The other pairs of Theorem~\ref{main} are accounted for elsewhere, and by
+mechanisms unrelated to this one. Rules 136 and 160 are $x_i\wedge x_{i+1}$ and
+$x_{i-1}\wedge x_{i+1}$; Rules 34 and 10 are $\lnot x_i\wedge x_{i+1}$ and
+$\lnot x_{i-1}\wedge x_{i+1}$. Each pair is one local map reading cells one
+apart and the same map reading cells two apart, so renumbering the ring by
+$i\mapsto ci$ with $2c\equiv 1$ carries one to the other up to a rotation. That
+renumbering is a bijection of $\mathbb{Z}/n$ exactly when $n$ is odd, which is
+the parity criterion for these two pairs; at even $n$ the step-two cycle splits
+the ring in two and no such map exists. This is the scaling operator of
+Schaller and Svozil~\cite{schaller}, who work on the infinite lattice and
+merge precisely these classes, taking Wolfram's 88 to 81. The even-width pairs
+$(15,170)$, $(23,178)$ and $(77,232)$ are conjugate by the alternating mask of
+Section~\ref{one}, which is Epperlein's~\cite{epperlein}, and $(105,150)$ joins
+$[90]$ by a result of Kurka.
+
+Rules 24 and 46 are in none of these. They are merged by no scaling class, they
+are not among Epperlein's conjugate pairs, and Epperlein's classification is
+exhaustive: apart from permutation, reflection, his three pairs and Kurka's
+triple there are no further topological conjugacies between elementary rules. A
+bijective translation-invariant block map would be a sliding-block conjugacy,
+hence a topological conjugacy, so no block map of any radius carries Rule 24 to
+Rule 46. The isomorphism of Theorem~\ref{main} at odd widths is therefore not
+the restriction of anything defined on $\{0,1\}^{\mathbb{Z}}$, which is
+consistent with its absence from classifications carried out there.
 \end{remark}
 \begin{figure}[htbp]
 \centering
@@ -791,6 +816,18 @@ errata \textbf{99} (1974), 380--381.
 \bibitem{castillo} A. Castillo-Ram\'irez and M. A. Maga\~na-Ch\'avez.
 \href{https://arxiv.org/abs/2305.02947}{A study on the composition of elementary cellular automata}.
 arXiv:2305.02947 (2023).
+\bibitem{schaller} M. Schaller and K. Svozil.
+\emph{Irreducible rules and equivalence classes of one-dimensional cellular
+automata}. arXiv:2512.08117 (2025).
+
+\bibitem{epperlein} J. Epperlein.
+\emph{Classification of elementary cellular automata up to topological
+conjugacy}. In \emph{Cellular Automata and Discrete Complex Systems}
+(AUTOMATA 2015), Lecture Notes in Computer Science \textbf{9099},
+Springer, 2015, 99--112; see also
+\emph{Topological conjugacies between cellular automata},
+PhD thesis, Technische Universit\"at Dresden, 2017.
+
 \bibitem{zhu} Q. Zhu and S. Richard.
 \href{https://arxiv.org/abs/2610.10967}{Elementary cellular automata: spectral properties of Koopman operator for finite periodic realizations}.
 arXiv:2610.10967 (2026).
@@ -808,7 +845,11 @@ Rules 24 and 46 is a factor of the other and $\Delta E$ is Rule 116, and it
 credits Williams~\cite{williams} and Castillo-Ram\'irez and
 Maga\~na-Ch\'avez~\cite{castillo}. The \emph{Swaps} paragraph in the proof of
 Theorem~\ref{spectra} now states these identities on every row rather than on
-$U$ alone. The theorems and their proofs are unchanged.
+$U$ alone. Remark~\ref{order} also now places the other pairs of
+Theorem~\ref{main}: Rules 10 and 34 and Rules 136 and 160 are merged by the
+scaling operator of Schaller and Svozil~\cite{schaller}, the even-width pairs
+by Epperlein's conjugacy~\cite{epperlein}, and Rules 24 and 46 by neither.
+The theorems and their proofs are unchanged.
 
 \smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof

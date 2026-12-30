@@ -186,7 +186,13 @@ The additions are four, and no more:
    the odd-width lemma comes from.
 4. The Lean formalisation.
 
-**Proved in Lean.** `LeanGCT/Twins.lean` now carries the identity, beside
+**Proved in Lean.** One duplication to own: `rev_rev` already existed in
+`LeanGCT/Spectra.lean`, and the copy added to `Twins.lean` is a second one.
+`Twins` cannot import `Spectra`, so the new copy has to live where it is;
+removing the older one breaks three downstream proofs that are sensitive to
+which version `simp` picks, so both stay.
+
+`LeanGCT/Twins.lean` now carries the identity, beside
 `local24` and `local46` and using the same `delta`, `ends`, `pair` and `Sparse`:
 `local116` (`rule116 x = delta (ends x)`), `code116` (it really is Wolfram 116),
 `pairDelta` (`pair` and `delta` agree on a sparse row, which is what reconciles
@@ -412,11 +418,11 @@ python3 wide_scan.py --widths 17 18 19 20 # the extension (about an hour)
 
 Stated as conjectures with their evidence range, none proved in Lean:
 
-- **A.** `pair∘rev` conjugates the two attractors at every width. Exhaustive at
-  3–18. This should now follow from the composition-order identity rather than
-  needing its own argument: `v` always carries the eventual image of `u∘v`
-  onto that of `v∘u`. The paper proves the loop half of it already, as
-  Lemma `swap`(i) applied to this pair.
+- ~~**A.** `pair∘rev` conjugates the two attractors at every width.~~ **Already
+  a Lean theorem before I started**, as `LeanGCT.Classification.Spectra.p24_46`
+  (`Loops n 24 46`, every width, via `sparse24` and `intertwine`), with
+  `p2_24` doing the same for Rule 2. I listed it as a conjecture without
+  checking `Spectra.lean`. My exhaustive sweep at 3–18 was redundant.
 - ~~**A′.** `F₂₄ = ends∘delta` and `F₄₆' = delta∘ends`.~~ **Proved in Lean**
   for every width, as `composition_orders` in `LeanGCT/Twins.lean`.
 - **B.** core(F₂₄) is exactly the 3-sparse rows, with `F₂₄` the rotation by +1
@@ -427,3 +433,104 @@ Stated as conjectures with their evidence range, none proved in Lean:
 - **D.** No bijective translation-commuting conjugacy exists at any radius.
   Settled for radius ≤ 3, and for radius 4 in unreflected coordinates, in each
   case for all widths simultaneously.
+
+## 5. Where the other twin pairs come from, and where 24/46 sits
+
+Asked after the fact: the other pairs match too, so what is their reason?
+It is not the composition-order mechanism. Every one of them turns out to be a
+published equivalence, and 24/46 turns out to be the only one that is not.
+
+**The scaling mechanism, for 10/34 and 136/160.** Write the four rules out:
+
+| rule | local map | the two cells it reads |
+|---|---|---|
+| 136 | `x_i ∧ x_{i+1}` | distance 1 |
+| 160 | `x_{i-1} ∧ x_{i+1}` | distance 2 |
+| 34 | `¬x_i ∧ x_{i+1}` | distance 1 |
+| 10 | `¬x_{i-1} ∧ x_{i+1}` | distance 2 |
+
+Each pair is one local map reading cells one apart and the same map reading
+cells two apart. Renumbering the ring by `i ↦ ci` is a bijection of `ℤ/n`
+exactly when `gcd(c,n)=1`, and it turns distance 2 into distance 1 when
+`2c ≡ 1`, which needs `n` odd. At even `n` the step-2 cycle splits the ring
+into two cycles of `n/2` and the renumbering does not exist. That is the
+odd-width criterion for these two pairs, and it has nothing to do with Rules
+24 and 46.
+
+Scaling spreads the neighbourhood, so the renumbering is a conjugacy only up
+to a rotation. The statement that holds is in two steps, both exhaustive over
+every row:
+
+1. `H ∘ F_a = R^k ∘ F_b ∘ H` with `H(x)_i = x_{ci+b}`, at every odd width
+   3–15 and at no even width. For 136/160 `k = -1`; for 10/34 `k = (n-1)/2`.
+2. `graph(R^k ∘ F_b) = graph(F_b)` for that `k`, again at every odd width
+   3–15 and no even one.
+
+Together these give the isomorphism. Step 2 is an observation, not something
+I derived. `experiments/core/scaling.py` prints both rows.
+
+**This is prior work.** Schaller and Svozil, *Irreducible Rules and
+Equivalence Classes of One-dimensional Cellular Automata*, arXiv:2512.08117
+(December 2025), introduce exactly this as a *scaling operator* on global
+maps and use it to cut Wolfram's 88 classes to 81. Read from the arXiv LaTeX
+source, their merged classes are
+
+```
+A_3 = {10,80,175,245}   A_6 = {34,48,187,243}    C_1 = A_3 ∪ A_4 ∪ A_6
+A_10 = {136,192,238,252} A_11 = {160,250}        C_4 = A_10 ∪ A_11
+```
+
+so both of our pairs are theirs. I found this independently and it is not
+new. What is not in their paper is the ring: they work on an infinite
+lattice throughout, and never state the `gcd` condition or the odd-width
+consequence. That is the only part of this subsection that is ours, and it
+is a routine consequence of their operator.
+
+**Every other pair is also published.** From the same source, Epperlein
+classified the elementary rules up to topological conjugacy and showed that
+beyond permutation and reflection the only further conjugate pairs are
+
+```
+([15],[170])   ([23],[178])   ([77],[232])
+```
+
+conjugated by the alternating mask `ϑ(x)_i = c·x_i` on odd `i`, `x_i` on
+even `i` — the paper's own even-width construction — together with
+`[90] ~ [105] ~ [150]` from Kurka.
+
+**24 and 46 appear nowhere in that paper.** Checked by grep against the
+arXiv source, not inferred: the only `24` in it is a table entry and there is
+no `46` at all. The pair is in none of the scaling merges `C_1…C_6`, none of
+the conjugacy merges `D_1…D_4`, and none of the combined classes `E_1…E_7`.
+
+| pair | widths | mechanism | where it is published |
+|---|---|---|---|
+| 10/34 | odd | index scaling | Schaller–Svozil `C_1` |
+| 136/160 | odd | index scaling | Schaller–Svozil `C_4` |
+| 15/170 | even | alternating mask | Epperlein `D_1` |
+| 23/178 | even | alternating mask | Epperlein `D_3` |
+| 77/232 | even | alternating mask | Epperlein `D_2` |
+| 105/150 | 4 \| n | additive | Kurka `D_4` |
+| **24/46** | **odd** | **composition order** | **nowhere** |
+
+**Why Question 3 had to come back negative.** Epperlein's theorem says that
+apart from his three pairs and Kurka's triple there are *no other*
+topological conjugacies between elementary rules. A bijective
+translation-invariant block map is a sliding-block conjugacy, hence a
+topological conjugacy. So no such map can carry Rule 24 to Rule 46 at *any*
+radius, and the radius 1, 2, 3 searches were confirming a published theorem
+rather than probing an open question. The radius-4 run was stopped for the
+same reason; `run_q3.py --radii 4` still restarts it if anyone wants the
+independent check.
+
+This also sharpens what the 24/46 result is. The two rules are not
+topologically conjugate as infinite-lattice systems — Epperlein rules it
+out — so the isomorphism of their ring graphs at odd widths is not the
+restriction of anything on the line. It is a genuinely finite phenomenon,
+which is consistent with its being invisible to a classification carried out
+on `{0,1}^ℤ`.
+
+**Caveat on how far this was checked.** The pair table above rests on
+Schaller–Svozil's and Epperlein's classifications, which I read but did not
+re-derive. What I verified myself is the scaling conjugacy and the graph
+isomorphisms, exhaustively over every row at widths 3–15.
