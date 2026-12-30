@@ -60,6 +60,61 @@ theorem intertwine (s : Row n) (hs : Sparse s) : ends (pair s) = f s := by
   revert a b
   cases s (i-1) <;> cases s i <;> cases s (i+1) <;> decide
 
+/-! ### The two rules are the two composition orders of one pair of local maps
+
+`rule24 = ends ∘ delta` is `local24`.  The other order, `delta ∘ ends`, is
+Rule 116, which is Rule 46 in reflected coordinates.  Each rule is therefore a
+factor of the other, with `delta` and `ends` themselves as the factor maps.
+This is the shape of an elementary strong shift equivalence; it does not by
+itself give a conjugacy, because `delta` is two-to-one. -/
+
+/-- Rule 116: take differences of the row that marks run ends. -/
+def rule116 (x : Row n) : Row n := fun i =>
+  (x (i-1) && !x i) ^^ (x i && !x (i+1))
+
+theorem code116 (x : Row n) : rule116 x = wolfram 116 x := by
+  funext i
+  simp only [rule116, wolfram]
+  cases x (i-1) <;> cases x i <;> cases x (i+1) <;> rfl
+
+theorem local116 (x : Row n) : rule116 x = delta (ends x) := by
+  funext i
+  simp only [rule116, delta, ends, sub_add_cancel]
+
+theorem rev_rev (x : Row n) : rev (rev x) = x := by
+  funext i
+  simp only [rev, neg_neg]
+
+/-- On a sparse row no two adjacent cells are both on, so the pair map of the
+Lean proof and the difference map agree there. -/
+theorem pairDelta (s : Row n) (hs : Sparse s) : pair s = delta s := by
+  funext i
+  have a := hs (i-1)
+  rw [sub_add_cancel] at a
+  simp only [pair, delta]
+  revert a
+  cases s (i-1) <;> cases s i <;> decide
+
+/-- Rule 116 is Rule 46 read backwards. -/
+theorem reflect116 (x : Row n) : rule116 x = rev (rule46 (rev x)) := by
+  rw [local46, rev_rev, g, pairDelta _ (isolated x), local116]
+
+/-- The difference row carries Rule 24 onto Rule 116. -/
+theorem delta_semiconj (x : Row n) : delta (rule24 x) = rule116 (delta x) := by
+  rw [local24, f, local116]
+
+/-- Marking run ends carries Rule 116 back onto Rule 24. -/
+theorem ends_semiconj (x : Row n) : ends (rule116 x) = rule24 (ends x) := by
+  rw [local116, local24, f]
+
+/-- Both statements in Wolfram numbering: Rule 24 is `ends` after `delta`, and
+Rule 46 read backwards is `delta` after `ends`. -/
+theorem composition_orders (x : Row n) :
+    wolfram 24 x = ends (delta x) ∧ rev (wolfram 46 (rev x)) = delta (ends x) := by
+  constructor
+  · rw [← (codes x).1, local24, f]
+  · rw [← (codes (rev x)).2, ← reflect116, local116]
+
 variable [NeZero n]
 
 omit [NeZero n] in

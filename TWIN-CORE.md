@@ -24,7 +24,7 @@ group {2, 24, 46}.
 | | Question | Answer |
 |---|---|---|
 | 1 | Do 24 and 46 have the same minimal automaton? | Isomorphic at odd widths, not at even. Minimisation does **not** collapse the even obstruction; it preserves it and makes it 250× cheaper to see. |
-| 2 | Is there a common factor system? | **Yes, and it is exact.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each is a factor of the other. They also share an attractor at every width — the one-cell shift on configurations whose 1s are at pairwise distance ≥ 3 — which is a consequence. |
+| 2 | Is there a common factor system? | **Yes, and it is exact — now proved in Lean.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each is a factor of the other. Among the seven twin pairs only 24/46 factors this way. |
 | 3 | Is the conjugacy local? | **No cellular map of radius ≤ 3 realises any conjugacy, on any ring size.** The only local intertwiners at all are the constant map and the 2-to-1 run-boundary map. |
 | 4 | Do complex rules have twins? | No. Over widths 3–20 and all 88 symmetry classes, every pair agreeing at a width ≥ 6 is either class 1/2 or additive. |
 
@@ -140,6 +140,44 @@ This also explains the paper's own spectral theorem. For linear operators,
 operators of `u∘v` and `v∘u` that is exactly why Rules 24 and 46 land in the
 same spectral group. It does **not** explain Rule 2's membership in that group
 — see below.
+
+**Proved in Lean.** `LeanGCT/Twins.lean` now carries the identity, beside
+`local24` and `local46` and using the same `delta`, `ends`, `pair` and `Sparse`:
+`local116` (`rule116 x = delta (ends x)`), `code116` (it really is Wolfram 116),
+`pairDelta` (`pair` and `delta` agree on a sparse row, which is what reconciles
+this with `TWINS.md`'s `pair∘ends`), `reflect116`
+(`rule116 x = rev (rule46 (rev x))`), the two semiconjugacies `delta_semiconj`
+and `ends_semiconj`, and `composition_orders` stating both halves in Wolfram
+numbering. No new machinery and no `sorry`; `sh check.sh` audits it with the
+rest of the library.
+
+**Prior work.** Writing one system as `u∘v` and the other as `v∘u` is the shape
+of Williams' *elementary strong shift equivalence* (1973): for nonnegative
+integer matrices, `A = RS` and `B = SR`, with chains of such steps
+characterising conjugacy of shifts of finite type. The resemblance is in the
+algebra, not the theorem — here `u` and `v` are local maps on a finite ring
+rather than matrices, it is a single step rather than a chain, and it yields no
+conjugacy at all, because `delta` is two-to-one. The spectral consequence is
+likewise standard: `AB` and `BA` share their spectrum away from zero.
+
+The notion of factoring an elementary rule into two elementary rules is also not
+new. Castillo-Ramírez and Magaña-Chávez, *A study on the composition of
+elementary cellular automata* (arXiv:2305.02947), define exactly this —
+an "ECA factorization" of `X` is a pair `(Y, Z)` with `X = Y∘Z` — prove that
+equivalent rules have equally many factorizations, and tabulate counts per
+equivalence class. I did not verify their appendix tables, and I did not find
+the factorization `24 = 68 ∘ 60` stated there, nor any treatment of `u∘v`
+against `v∘u`; but the framework is theirs, and anyone writing this up should
+cite it rather than present ECA factorization as new.
+
+**It does not generalise to the other twin pairs.** `experiments/core/factorize.py`
+enumerates all 65,536 ordered pairs of radius-1 cellwise maps, keeps the 4,128
+whose composite is itself an elementary rule, and then asks which twin pairs
+`(a, b)` have `F_a = u∘v` with some member of `b`'s symmetry family equal to
+`v∘u`. Only 24/46 does. 10/34, 136/160, 15/170, 23/178, 77/232 and 105/150 all
+come back empty. The canonical factorization is `u = ends = rule 68`,
+`v = delta = rule 60`, which the search finds along with five other pairs that
+agree with it on the relevant images.
 
 Restricted to the radius-1 recodings whose target rule is *pinned* (a φ with a
 small image satisfies the identity for many rules at once and says nothing), the
@@ -318,9 +356,8 @@ Stated as conjectures with their evidence range, none proved in Lean:
   3–18. This should now follow from the composition-order identity rather than
   needing its own argument: `v` always carries the eventual image of `u∘v`
   onto that of `v∘u`.
-- **A′.** `F₂₄ = ends∘delta` and `F₄₆' = delta∘ends`. Exhaustive at 3–18, but
-  this one is not really conjectural — it is a truth-table identity of local
-  maps and should be a short Lean lemma beside `local24` and `local46`.
+- ~~**A′.** `F₂₄ = ends∘delta` and `F₄₆' = delta∘ends`.~~ **Proved in Lean**
+  for every width, as `composition_orders` in `LeanGCT/Twins.lean`.
 - **B.** core(F₂₄) is exactly the 3-sparse rows, with `F₂₄` the rotation by +1
   there. The forward inclusion is proved above; equality is exhaustive at 3–18.
   This is the piece most worth formalising, and it would be short.

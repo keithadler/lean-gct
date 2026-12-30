@@ -9,6 +9,9 @@ pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor=
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{plain}
 \newcommand{\Fix}{\operatorname{Fix}}
 \newcommand{\Col}{\operatorname{Col}}
 \newcommand{\sig}{\sigma}
@@ -487,7 +490,9 @@ a row \emph{recurrent} if it lies on a loop.
 
 \begin{lemma}\label{swap}
 \textup{(i)} For maps $A:X\to Y$ and $B:Y\to X$ of finite sets, $AB$ and $BA$
-have the same loop lengths.
+have the same loop lengths. \textup{(}The pair $(A,B)$ is an elementary strong
+shift equivalence in the sense of Williams~\cite{williams}, where the matrix
+form of this relation classifies shifts of finite type.\textup{)}
 \textup{(ii)} Let $T$ be a power of $S$. If the ones of $F(x)$ are among the
 ones of $T(x)$ for every recurrent $x$, then $F=T$ on recurrent rows.
 \end{lemma}
@@ -508,8 +513,11 @@ $D=S\Delta$. Call a row \emph{wide} if between consecutive ones, taken
 around the ring, there are at least two zeros.
 
 \emph{Swaps.} Rule 1 is $(NQ)P$ and Rule 19 is $P(NQ)$. Rule 18 is $DP$ and
-Rule 126 is $PD$. Rule 24 has its image in $U$, where it equals $EP$, and
-Rule 46 is $PE$ after reflection. Lemma~\ref{swap}(i) applies to each pair.
+Rule 126 is $PD$. Rule 24 is $E\Delta$ and Rule 46 after reflection is
+$\Delta E$: since $E(X_n)\subseteq U$ and $\Delta=P$ on $U$, the identity
+$g=PE$ of Section~\ref{one} may be written $\Delta E$, so these two rules are
+one pair of maps composed in the two orders, on every row rather than only on
+$U$. Lemma~\ref{swap}(i) applies to each pair.
 
 \emph{Fixed rows.} Rules 4, 12, 72, 128, 132, 136 and 140 only delete ones,
 so by Lemma~\ref{swap}(ii) with $T=1$ their recurrent rows are fixed. For
@@ -538,6 +546,34 @@ ones. Rule 152 acts on them as $S^{-1}$, and Rule 130 acts on them as $S$.
 \end{proof}
 In particular the graphs of Rules 24 and 46 have the same loops at every
 size. At even sizes they differ only in their transient rows.
+
+\begin{remark}\label{order}
+Because $f=E\Delta$ and $g=\Delta E$ hold on every row, associativity gives
+\[
+ \Delta f=(\Delta E)\Delta=g\Delta,\qquad Eg=(E\Delta)E=fE,
+\]
+so each of the two rules is a factor of the other, with $\Delta$ and $E$
+themselves as the factor maps. The map $\Delta E$ is Rule 116, which is Rule 46
+conjugated by reflection and by none of the other three transformations; this
+is where the reflection in Lemma~\ref{odd} comes from. The image of $\Delta$ is
+the set of rows of even weight, which $g$ preserves and which contains every
+recurrent row of Rule 46, so the quotient carries that rule's whole recurrent
+dynamics. None of this yields the bijection of Lemma~\ref{odd}: $\Delta$ is
+two-to-one, so the factorization holds at every width and cannot see the
+parity. Writing one system as $AB$ and the other as $BA$ is the shape of an
+elementary strong shift equivalence in the sense of Williams~\cite{williams},
+and factoring an elementary rule into two elementary rules is studied, and
+counted for each of the 88 classes, by Castillo-Ram\'irez and
+Maga\~na-Ch\'avez~\cite{castillo}. Among the pairs of distinct representatives
+that agree at some width, 24 and 46 are the only one admitting such a
+factorization: an enumeration of all $256^2$ ordered pairs of radius-one maps
+finds 4128 whose composite is again elementary, and none of them factors
+10 and 34, 136 and 160, 15 and 170, 23 and 178, 77 and 232, or 105 and 150 in
+the two orders. The identities of this remark, together with
+$f=E\Delta$, $g=\Delta E$ and the identification of Rule 116, are formalized in
+Lean as \texttt{composition\_orders}, \texttt{delta\_semiconj},
+\texttt{ends\_semiconj} and \texttt{reflect116}.
+\end{remark}
 
 \sect{Verification and reproducibility}\label{verify}
 \textbf{Exact small-ring partitions.}
@@ -738,6 +774,13 @@ arXiv:1304.5771 (2013), especially Table 11.
 \bibitem{lopez} J. C. Lopez.
 \href{https://doi.org/10.13140/RG.2.2.24496.61446}{Isomorphism in elementary cellular automatas}.
 ResearchGate (2018). Cited as described in \cite{vikrant}.
+\bibitem{williams} R. F. Williams.
+\href{https://doi.org/10.2307/1970908}{Classification of subshifts of finite type}.
+\emph{Annals of Mathematics} \textbf{98} (1973), 120--153;
+errata \textbf{99} (1974), 380--381.
+\bibitem{castillo} A. Castillo-Ram\'irez and M. A. Maga\~na-Ch\'avez.
+\href{https://arxiv.org/abs/2305.02947}{A study on the composition of elementary cellular automata}.
+arXiv:2305.02947 (2023).
 \bibitem{zhu} Q. Zhu and S. Richard.
 \href{https://arxiv.org/abs/2610.10967}{Elementary cellular automata: spectral properties of Koopman operator for finite periodic realizations}.
 arXiv:2610.10967 (2026).
