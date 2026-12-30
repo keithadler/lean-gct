@@ -99,7 +99,7 @@ for R in reps:
         kin=[k for k in range(256) if species[k] == R and k != R], odd=others(R, twins(EXACT, odd)), even=others(R, twins(EXACT, even)),
         wtwin=others(R, twins(ROTATED, WIDTHS)), owalk=others(R, [[3, 5], [60, 90]]),
         four=others(R, [[105, 150]]), heart=others(R, [g for g in hearts.values() if len(g) > 1])))
-page = (here / "template.html").read_text(encoding="utf-8").replace("/*DATA*/", json.dumps(animals, separators=(",", ":")))
+page = (here / "template.html").read_text(encoding="utf-8").replace("/*RING3D*/", (here / "ring3d.js").read_text(encoding="utf-8")).replace("/*DATA*/", json.dumps(animals, separators=(",", ":")))
 (root / "docs/zoo.html").write_text(page, encoding="utf-8")
 build_classification()
 print("Wrote docs/zoo.html:", {h: sum(a["h"] == h for a in animals) for h in ("still", "walker", "crystal", "wild")})

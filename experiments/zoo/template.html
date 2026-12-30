@@ -120,13 +120,27 @@ button{font-size:14px;font-weight:520;transition:background .16s,color .16s}
 #history p{font-size:13px}
 @media(max-width:720px){.studies a:first-child{flex-basis:auto}.studies{gap:8px 14px}}
 @media(prefers-reduced-motion:reduce){.pet,.head,.pet canvas{transition:none}}
+#cube{border:1px solid #354456;background:#101c2b;color:#eef6ff}
+#bar #cube[aria-pressed=true]{color:#061711;background:var(--walker)}
+.studies .go{background:var(--walker);color:#061711;border:0;border-radius:8px;padding:8px 14px;font-weight:650;min-height:0}
+#card .go{display:block;width:100%;margin:12px 0 4px;background:var(--walker);color:#061711;border:0;font-weight:650}
+#stage{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#070d16;color:#eef6ff}
+#stage[open]{display:flex;flex-direction:column}#stage::backdrop{background:#070d16}
+#view{flex:1;min-height:0;position:relative}#view canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#view .cap{position:absolute;left:24px;top:18px;right:84px;pointer-events:none}#view h2{margin:0;font-size:clamp(23px,3vw,36px);letter-spacing:-.03em;line-height:1.15}
+#view .cap p{margin:5px 0 0;font-size:15px}#count{position:absolute;left:24px;bottom:14px;font-weight:650;color:var(--walker);font-variant-numeric:tabular-nums;pointer-events:none}
+#key{position:absolute;right:24px;bottom:14px;font-size:14px;color:#c4d1dd;pointer-events:none}#key i{font-style:normal;margin-left:14px}#key i:before{content:"";display:inline-block;width:18px;height:9px;background:var(--c);margin-right:6px}
+#shut{position:absolute;right:18px;top:16px;z-index:1;font-size:20px;padding:3px 13px}
+#stage footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}#stage footer label{font-size:14px;color:var(--dim)}
+#stage select{font:inherit;font-size:14px;color:inherit;background:#16273c;border:1px solid #3b5066;border-radius:8px;min-height:40px;padding:5px 8px}#play3{min-width:76px;background:var(--walker);color:#061711;font-weight:650}#stage footer .gap{flex:1}
+@media(max-width:720px){#bar{grid-template-columns:1fr 1fr 46px 40px}#bar button#cube{display:block;min-height:40px;padding:0;width:100%;margin:0!important}nav a[href='circuits.html']{display:none}#view .cap{left:16px;top:12px}#view .cap p{font-size:13px}#count{left:16px;font-size:13px}#key{right:16px;font-size:12px}#key i{margin-left:8px}#stage footer{padding:8px 10px;gap:6px}#stage footer button,#stage select{padding:4px 9px;min-height:40px;font-size:13px}#stage footer .gap{display:none}#stage footer label{font-size:0}}
 </style><main>
 <nav><a class="brand" href="index.html"><svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M0 12h8v8H0zm12-12h8v8h-8zm0 24h8v8h-8zm12-12h8v8h-8z"/><circle cx="16" cy="16" r="4"/></svg>Lean GCT</a>
-<div><a href="loop.html">Rule 30</a><a href="#math">Field notes</a><a href="https://github.com/keithadler/lean-gct">GitHub ↗</a></div></nav>
+<div><a href="loop.html">Rule 30</a><a href="circuits.html">More circuits</a><a href="#math">Field notes</a><a href="https://github.com/keithadler/lean-gct">GitHub ↗</a></div></nav>
 <header class="hero">
 <div class="intro"><h1>The circuit <em>zoo</em></h1>
 <p>Explore 88 species of cellular automata. Each ring has 16 cells. Read time from the centre out to the present.</p>
-<div class="studies"><a href="Two-Rings-Suffice.pdf" type="application/pdf" title="Two rings suffice to classify elementary cellular automata" style="color:var(--walker)">Read the paper · PDF <span aria-hidden="true">↗</span></a><a href="classify.html">Compare all 256 <span>↗</span></a><a href="twins.html">Odd rings · 24 &amp; 46 <span>↗</span></a><a href="four.html">Multiples of four · 105 &amp; 150 <span>↗</span></a></div></div>
+<div class="studies"><button class="go" id="enter">See the circuits in 3D</button><a href="Two-Rings-Suffice.pdf" type="application/pdf" title="Two rings suffice to classify elementary cellular automata" style="color:var(--walker)">Read the paper · PDF <span aria-hidden="true">↗</span></a><a href="classify.html">Compare all 256 <span>↗</span></a><a href="twins.html">Odd rings · 24 &amp; 46 <span>↗</span></a><a href="four.html">Multiples of four · 105 &amp; 150 <span>↗</span></a></div></div>
 <div id="specimen"><canvas id="heroRing" width="1325" height="765"></canvas><button id="feature" aria-label="Inspect featured Rule 30" title="Inspect Rule 30"></button></div></header>
 <div class="bar" id="bar" role="group" aria-label="Sort the zoo"></div><p id="say" aria-live="polite"></p><div class="bar f" id="filter" role="group" aria-label="Highlight a property"></div><div id="zoo"></div>
 <section id="math"><h2>Field notes</h2>
@@ -144,8 +158,15 @@ button{font-size:14px;font-weight:520;transition:background .16s,color .16s}
 <h3>What is proved and what is computed</h3><ul><li>Each of the first ten relations follows from a finite local check, so it holds at every width listed. Those ten checks are outside Lean. The results for <a href="twins.html">24 and 46</a> and <a href="four.html">105 and 150</a> are verified in Lean for every positive width.</li><li>Loop lengths, transients and Garden of Eden counts come from running all 2<sup>n</sup> states, for n from 3 to 19.</li><li>Graph comparisons use 64-bit canonical hashes, so a hash match alone is evidence. The separate checker for 24 and 46 constructs a bijection and checks every transition on the selected odd rings.</li><li>Pairs 10, 34 and 136, 160 also have fully isomorphic graphs, rotation included, at every odd n from 3 to 19.</li><li>Habitats are a working label from n = 8 to 16, not Wolfram’s classes. Walkers have loops of at most 3 steps up to rotation at all those widths.</li><li>A long loop does not make a rule hard to predict. On 19 cells Rule 60 reaches 9,709 steps and Rule 30 reaches 3,705, but Rule 60 is linear, so repeated squaring jumps straight to any step. No comparable shortcut is known for Rule 30, and none has been ruled out.</li><li>The 88 classes, and which rules are onto, reversible or number-conserving, are long established. See the <a href="https://github.com/keithadler/lean-gct/blob/main/TWINS.md">literature notes for 24 and 46</a>. No priority is claimed.</li></ul>
 <h3>Take the data</h3><p>One row per species: formula, properties, and the longest loop at each width from 5 to 19.</p><button id="copy">Copy as CSV</button> <span id="copied" role="status"></span></section>
 <aside id="card" hidden aria-live="polite"></aside></main>
+<dialog id="stage" aria-labelledby="name3"><div id="view"><canvas id="gl3" aria-label="A ring of 16 cells built from logic gates, with its past trailing behind it. Drag to turn it."></canvas>
+<div class="cap"><h2 id="name3"></h2><p id="parts"></p></div><button id="shut" aria-label="Close the 3D view">×</button><div id="count"></div><div id="key"><i style="--c:#62efc4">1</i><i style="--c:#ff8a2b">glitch</i></div></div>
+<footer><button id="play3"></button><button id="step3">Step</button><button id="past3" aria-pressed="true">Past</button>
+<label>Start <select id="from3" aria-label="Starting row"><option value="loop">Longest loop</option><option value="1">One light</option><option value="22485">Mixed row</option><option value="65535">All on</option></select></label>
+<label>Speed <select id="speed3" aria-label="Speed"><option value="2">Slow</option><option value="8" selected>Normal</option><option value="30">Fast</option></select></label><button id="reset3">Reset view</button>
+<span class="gap"></span><button id="prev3" aria-label="Previous species">←</button><select id="rule3" aria-label="Species"></select><button id="next3" aria-label="Next species">→</button></footer></dialog>
 <script>
 'use strict';
+/*RING3D*/
 const Z=/*DATA*/;
 const H={still:['Statues','settle down, or just blink'],walker:['Walkers','a short routine, sliding around the ring'],crystal:['Crystals','can look wild, but plain XOR arithmetic predicts them'],wild:['Wild','loops change irregularly with ring size, and some get very long']};
 const by=new Map(Z.map(z=>[z.r,z])),css=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim(),fmt=x=>x.toLocaleString('en-US');
@@ -168,7 +189,13 @@ let sort='gallery',sel=null,prop=null;
 const pets=Z.map(z=>{const b=document.createElement('button');b.className=z.seed===0&&step(z.r,0)===0?'pet dark':'pet';b.innerHTML='<canvas width="360" height="360"></canvas><b>Rule '+z.r+'</b><small></small>';b.onclick=()=>pick(sel===z.r?null:z.r);zoo.append(b);
   let x=z.seed;const hist=[x];for(let i=1;i<ROWS;i++){x=step(z.r,x);hist.unshift(x)}return{z,b,hist,c:b.firstChild.getContext('2d'),small:b.lastChild,col:css(z.h)}});
 let minis=[];
-function paint(p,g=p.c){g.save();g.scale(2,2);const C=90,r0=17,dr=(87-r0)/ROWS;g.clearRect(0,0,180,180);g.fillStyle='#142333';g.beginPath();g.arc(C,C,87,0,2*Math.PI);g.moveTo(C+r0,C);g.arc(C,C,r0,0,2*Math.PI,true);g.fill();g.fillStyle=p.col;
+// Small tubes for the gallery. One WebGL canvas draws them all.
+let solid=false;const small3=document.createElement('canvas');small3.width=small3.height=360;let draw3;
+function paint3(p,g){
+  if(draw3===undefined)draw3=Ring3D(small3);if(!draw3)return false;
+  draw3({C:p.C??=ringCircuit(p.z.r),row:k=>k<0?null:p.hist[ROWS-1-k]??0,f:(ROWS-1)*4+3,history:ROWS-1,past:true,gates:false,color:p.col,zoom:1.32});
+  g.clearRect(0,0,360,360);g.drawImage(small3,0,0);return true}
+function paint(p,g=p.c){if(solid&&paint3(p,g))return;g.save();g.scale(2,2);const C=90,r0=17,dr=(87-r0)/ROWS;g.clearRect(0,0,180,180);g.fillStyle='#142333';g.beginPath();g.arc(C,C,87,0,2*Math.PI);g.moveTo(C+r0,C);g.arc(C,C,r0,0,2*Math.PI,true);g.fill();g.fillStyle=p.col;
   for(let j=0;j<ROWS;j++){const R=87-j*dr,q=R-dr+1,x=p.hist[j];g.globalAlpha=1-.72*j/ROWS;g.beginPath();for(let i=0;i<N;i++)if(x>>i&1){const a=-Math.PI/2+i*Math.PI/8+.02,b=a+Math.PI/8-.04;g.moveTo(C+R*Math.cos(a),C+R*Math.sin(a));g.arc(C,C,R,a,b);g.arc(C,C,q,b,a,true);g.closePath()}g.fill()}g.globalAlpha=1;g.restore()}
 const featuredPet=pets.find(p=>p.z.r===30);
 el('feature').onclick=()=>pick(sel===30?null:30);
@@ -262,10 +289,12 @@ function pick(r){sel=r;minis=[];const z=by.get(r),t=z?twins(z):[];for(const p of
   if(z.even.length)n.push('On even rings it is '+L(z.even)+' in disguise: flip every other cell.');
   if(z.heart.length)n.push('Has the same set of loop lengths as '+L(z.heart)+' on 3 to 11 cells.');
   if(r!==24&&r!==46&&(z.odd.length||z.owalk.length))n.push('The rings drawn here have 16 cells, an even number, so an odd-ring match need not show.');
-  c.innerHTML=`<button id="x" aria-label="Close">×</button><h2>Rule ${z.r}</h2><div style="color:${css(z.h)}">${H[z.h][0]}: ${H[z.h][1]}</div>${t.length?'<div class="minis" role="group" aria-label="This rule and its twins"></div>':''}<dl><dt>Formula</dt><dd class="eq" style="white-space:normal">${z.anf.replace(/l/g,'ℓ').replace(/([ℓc])(?=[ℓcr])/g,'$1·')} <small style="font-family:system-ui;color:var(--dim)">mod 2</small></dd><dt>Properties</dt><dd>${Object.keys(PROPS).filter(k=>z[k]).map(k=>PROPS[k][0].toLowerCase()).join(', ')||'none of those listed'}</dd><dt>Longest loop, 16 cells</dt><dd>${fmt(z.L[11])}</dd><dt>Without rotation</dt><dd>${fmt(z.lap)}</dd><dt>Longest childhood</dt><dd>${fmt(z.age)}</dd><dt>Cells flipping</dt><dd>${Math.round(z.flip*100)}% per step</dd><dt>Can’t be reached</dt><dd>${Math.round(z.orphan*100)}% of patterns</dd><dt>Same species</dt><dd>${z.kin.length?z.kin.join(', '):'only itself'}</dd></dl>`+n.map(s=>`<p>${s}</p>`).join('')+'<p>Truth table, for left, centre, right:</p><div class="tt">'+[7,6,5,4,3,2,1,0].map(p=>`<span>${p.toString(2).padStart(3,'0')}<b>${z.r>>p&1}</b></span>`).join('')+'</div><p>Longest loop by ring size (log scale):</p><div class="grow">'+z.L.map((v,i)=>`<span>${i+5}</span><i style="--c:${css(z.h)};--w:${2+62*Math.log(v)/Math.log(200000)}%">${fmt(v)}</i>`).join('')+'</div>';el('x').onclick=()=>pick(null);c.scrollTop=0;historyPanel(z,c);
+  c.innerHTML=`<button id="x" aria-label="Close">×</button><h2>Rule ${z.r}</h2><div style="color:${css(z.h)}">${H[z.h][0]}: ${H[z.h][1]}</div>${t.length?'<div class="minis" role="group" aria-label="This rule and its twins"></div>':''}<button class="go" id="open3">See Rule ${z.r} in 3D</button><dl><dt>Formula</dt><dd class="eq" style="white-space:normal">${z.anf.replace(/l/g,'ℓ').replace(/([ℓc])(?=[ℓcr])/g,'$1·')} <small style="font-family:system-ui;color:var(--dim)">mod 2</small></dd><dt>Properties</dt><dd>${Object.keys(PROPS).filter(k=>z[k]).map(k=>PROPS[k][0].toLowerCase()).join(', ')||'none of those listed'}</dd><dt>Longest loop, 16 cells</dt><dd>${fmt(z.L[11])}</dd><dt>Without rotation</dt><dd>${fmt(z.lap)}</dd><dt>Longest childhood</dt><dd>${fmt(z.age)}</dd><dt>Cells flipping</dt><dd>${Math.round(z.flip*100)}% per step</dd><dt>Can’t be reached</dt><dd>${Math.round(z.orphan*100)}% of patterns</dd><dt>Same species</dt><dd>${z.kin.length?z.kin.join(', '):'only itself'}</dd></dl>`+n.map(s=>`<p>${s}</p>`).join('')+'<p>Truth table, for left, centre, right:</p><div class="tt">'+[7,6,5,4,3,2,1,0].map(p=>`<span>${p.toString(2).padStart(3,'0')}<b>${z.r>>p&1}</b></span>`).join('')+'</div><p>Longest loop by ring size (log scale):</p><div class="grow">'+z.L.map((v,i)=>`<span>${i+5}</span><i style="--c:${css(z.h)};--w:${2+62*Math.log(v)/Math.log(200000)}%">${fmt(v)}</i>`).join('')+'</div>';el('x').onclick=()=>pick(null);el('open3').onclick=()=>open3(z.r);c.scrollTop=0;historyPanel(z,c);
   const box=c.querySelector('.minis');if(box)for(const q of [r,...t].sort((a,b)=>a-b)){const p=pets.find(p=>p.z.r===q),b=document.createElement('button');b.innerHTML='<canvas width="360" height="360"></canvas>Rule '+q;b.setAttribute('aria-pressed',q===r);b.onclick=()=>{pick(q);el('card').querySelector('.minis [aria-pressed=true]').focus()};box.append(b);const m=[p,b.firstChild.getContext('2d')];minis.push(m);paint(...m)}}
-for(const k in SORTS){const b=document.createElement('button');b.textContent=SORTS[k][0];b.setAttribute('aria-pressed',k===sort);b.onclick=()=>{sort=k;[...el('bar').querySelectorAll('button')].forEach(q=>q!==run&&q.setAttribute('aria-pressed',q===b));pick(null);place()};el('bar').append(b)}
-const run=document.createElement('button');let on=!matchMedia('(prefers-reduced-motion: reduce)').matches;const lab=()=>{run.textContent=on?'Pause':'Play';run.classList.toggle('paused',!on);run.setAttribute('aria-label',run.textContent)};run.id='run';run.style.marginLeft='auto';run.onclick=()=>{on=!on;lab()};lab();el('bar').append(run);
+for(const k in SORTS){const b=document.createElement('button');b.textContent=SORTS[k][0];b.setAttribute('aria-pressed',k===sort);b.onclick=()=>{sort=k;[...el('bar').querySelectorAll('button')].forEach(q=>q!==run&&q!==cube&&q.setAttribute('aria-pressed',q===b));pick(null);place()};el('bar').append(b)}
+const run=document.createElement('button');let on=!matchMedia('(prefers-reduced-motion: reduce)').matches;const lab=()=>{run.textContent=on?'Pause':'Play';run.classList.toggle('paused',!on);run.setAttribute('aria-label',run.textContent)};run.id='run';run.style.marginLeft='auto';run.onclick=()=>{on=!on;lab()};lab();
+const cube=document.createElement('button');cube.id='cube';cube.textContent='3D';cube.style.marginLeft='auto';cube.setAttribute('aria-pressed',false);cube.setAttribute('aria-label','Show every ring in 3D');
+cube.onclick=()=>{solid=!solid;cube.setAttribute('aria-pressed',solid);pets.forEach(p=>paint(p));minis.forEach(m=>paint(...m))};run.style.marginLeft=0;el('bar').append(cube,run);
 // Compact controls invoke the same handlers as the desktop buttons.
 const view=document.createElement('select'),highlight=document.createElement('select');
 view.setAttribute('aria-label','Sort the zoo');
@@ -278,10 +307,48 @@ highlight.onchange=()=>{
   const k=highlight.value||prop;
   if(k)el('filter').children[Object.keys(PROPS).indexOf(k)].click()
 };
-el('bar').insertBefore(view,run);el('bar').insertBefore(highlight,run);
+el('bar').insertBefore(view,cube);el('bar').insertBefore(highlight,cube);
 el('bar').addEventListener('click',()=>{view.value=sort});
 el('filter').addEventListener('click',()=>{highlight.value=prop||''});
-pets.forEach(p=>paint(p));place();addEventListener('resize',place);addEventListener('keydown',e=>{if(e.key==='Escape')pick(null)});
+pets.forEach(p=>paint(p));place();addEventListener('resize',place);addEventListener('keydown',e=>{if(e.key==='Escape'&&!el('stage').open)pick(null)});
 const vis=new Set,io=new IntersectionObserver(es=>es.forEach(e=>{const p=pets.find(p=>p.b===e.target);e.isIntersecting?vis.add(p):vis.delete(p)}));pets.forEach(p=>io.observe(p.b));
-setInterval(()=>{if(on&&!document.hidden)for(const p of pets){p.hist.unshift(step(p.z.r,p.hist[0]));p.hist.pop();if(p===featuredPet)drawFeature();if(vis.has(p))paint(p)}if(on&&!document.hidden)minis.forEach(m=>paint(...m))},450);
+setInterval(()=>{if(el('stage').open)return;if(on&&!document.hidden)for(const p of pets){p.hist.unshift(step(p.z.r,p.hist[0]));p.hist.pop();if(p===featuredPet)drawFeature();if(vis.has(p))paint(p)}if(on&&!document.hidden)minis.forEach(m=>paint(...m))},450);
+// ---- the 3D stage ----
+const S3={r:30,f:0,rows:[],play:on,past:true,yaw:0,pitch:0,zoom:1,last:0,draw:undefined},gl3=el('gl3'),order3=pets.map(p=>p.z.r).sort((a,b)=>a-b);
+for(const r of order3)el('rule3').add(new Option('Rule '+r,r));
+const row3=k=>{if(k<0)return null;while(S3.rows.length<=k)S3.rows.push(step(S3.r,S3.rows.at(-1)));return S3.rows[k]};
+function show3(){
+  const d=Math.min(2,devicePixelRatio||1),w=Math.round(gl3.clientWidth*d),h=Math.round(gl3.clientHeight*d);if(!w||!h||!S3.draw)return;
+  if(gl3.width!==w||gl3.height!==h){gl3.width=w;gl3.height=h}
+  S3.draw({C:S3.C,row:row3,f:S3.f,history:24,past:S3.past,gates:true,color:'#62efc4',yaw:S3.yaw,pitch:S3.pitch,zoom:S3.zoom});
+  const k=Math.floor(S3.f/4);let n=0;if(k)for(let i=0;i<16;i++)n+=ringGlitch(S3.C,row3(k-1),row3(k),i);
+  el('count').textContent='Step '+fmt(k-S3.base)+' · '+n+(n===1?' glitch':' glitches');
+}
+function load3(r){
+  S3.r=r;S3.C=ringCircuit(r);const v=el('from3').value,z=by.get(r);S3.rows=[v==='loop'?z.seed:+v];S3.f=v==='loop'?96:0;S3.base=S3.f/4;
+  const c=S3.C,names=[...c.mid.map(g=>g.op),c.last],tally=names.map((n,i)=>names.indexOf(n)===i?(names.filter(m=>m===n).length>1?names.filter(m=>m===n).length+' × ':'')+n:'').filter(Boolean);
+  el('name3').textContent='Rule '+r+', built from gates';el('parts').textContent='Each of the 16 cells has one register and '+tally.join(' + ')+'. This is one possible circuit. Others can glitch differently.';
+  el('rule3').value=r;history.replaceState(null,'','#3d-'+r);show3();
+}
+function open3(r){
+  const d=el('stage');if(!d.open)d.showModal();
+  if(S3.draw===undefined)S3.draw=Ring3D(gl3);
+  load3(r);if(!S3.draw)el('parts').textContent='This browser has WebGL 2 turned off, so the 3D view cannot draw.';
+  label3();S3.last=performance.now();requestAnimationFrame(tick3);
+}
+const label3=()=>el('play3').textContent=S3.play?'Pause':'Play',move3=d=>load3(order3[(order3.indexOf(S3.r)+d+order3.length)%order3.length]);
+function tick3(ms){if(!el('stage').open)return;if(S3.play){S3.f+=Math.max(0,Math.min(.1,(ms-S3.last)/1000))*+el('speed3').value;show3()}S3.last=ms;requestAnimationFrame(tick3)}
+el('enter').onclick=()=>open3(sel??30);el('shut').onclick=()=>el('stage').close();
+el('stage').addEventListener('close',()=>history.replaceState(null,'',location.pathname+location.search));
+el('play3').onclick=()=>{S3.play=!S3.play;label3()};
+el('step3').onclick=()=>{S3.play=false;label3();S3.f=Math.floor(S3.f)+1;show3()};el('step3').title='Advance one gate delay';
+el('past3').onclick=e=>{S3.past=!S3.past;e.currentTarget.setAttribute('aria-pressed',S3.past);show3()};
+el('from3').onchange=()=>load3(S3.r);el('rule3').onchange=e=>load3(+e.target.value);el('prev3').onclick=()=>move3(-1);el('next3').onclick=()=>move3(1);
+el('reset3').onclick=()=>{S3.yaw=S3.pitch=0;S3.zoom=1;show3()};
+let drag3;gl3.onpointerdown=e=>{gl3.setPointerCapture(e.pointerId);drag3=[e.clientX,e.clientY,S3.yaw,S3.pitch]};
+gl3.onpointermove=e=>{if(drag3){S3.yaw=drag3[2]-(e.clientX-drag3[0])*.007;S3.pitch=Math.max(-1.6,Math.min(1.1,drag3[3]+(e.clientY-drag3[1])*.006));show3()}};
+gl3.onlostpointercapture=()=>{drag3=null};
+gl3.addEventListener('wheel',e=>{e.preventDefault();S3.zoom=Math.max(.5,Math.min(2.5,S3.zoom*Math.exp(-e.deltaY*.0012)));show3()},{passive:false});
+addEventListener('resize',()=>{if(el('stage').open)show3()});
+const link3=()=>{const m=/^#3d-(\d+)$/.exec(location.hash);if(m&&by.has(+m[1]))open3(+m[1])};addEventListener('hashchange',link3);link3();
 </script></html>

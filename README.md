@@ -20,6 +20,7 @@ The [Lean classification](LeanGCT/Classification.lean) proves that two rules hav
 
 Each circle is a ring of 16 cells that all follow one simple rule. The outer edge is now, and the past sinks toward the middle. The 256 rules come in 88 kinds once mirror images and negatives are merged. Sort them by habitat, loop length, transient or activity, or look for hidden twins.
 
+- Press **3D** to turn every ring into a tube with its past behind it. Open any rule to see [its gates, wires and glitches in 3D](https://keithadler.github.io/lean-gct/zoo.html#3d-110). `node experiments/zoo/ring3d.test.js` checks that all 256 circuits compute their rules.
 - 66 of the 88 freeze, blink or repeat a short routine while sliding round the ring.
 - 21 have a twin under a slide, a change of coordinates or a matching of whole states. Ten of these relations follow from [local checks](experiments/zoo/properties.py) that cover every ring size of the stated parity. They are not formalized in Lean.
 - [Rules 24 and 46](docs/twins.html) have isomorphic state graphs exactly on odd rings for widths ≥ 3. Reflect isolated lights into pairs, then match the remaining parents. [Explore the argument](https://keithadler.github.io/lean-gct/twins.html) or run the [exact checker](experiments/zoo/conjugacy.py) with `python3 experiments/zoo/conjugacy.py --max-width 21`. It checks every transition at odd widths and the fixed-point obstruction at even widths. The [Lean theorem](LeanGCT/Twins.lean) <code>LeanGCT.Twins.match_iff_odd</code> proves the result at every positive width.
