@@ -7,15 +7,24 @@ live in [experiments/core](experiments/core); each states the width range it
 reached and `experiments/core/wide_scan.py` reproduces
 [matches.csv](experiments/zoo/matches.csv) exactly before extending it.
 
-One question came back positive, three negative. The positive one is also the
-least surprising; the most interesting answer is a negative.
+One question came back positive, three negative. The positive one says the
+twin is an instance of the classical `u∘v` / `v∘u` relation, which explains the
+parity criterion, the reflection in the Lean proof and the paper's spectral
+grouping all at once. Among the negatives, question 3 is the interesting one.
+
+A correction to an earlier version of this file: question 2 was first written up
+as a negative. That was my error, not a property of the rules — I had checked
+whether the induced dynamics of a recoding matched *another recoding's* induced
+dynamics, and never whether it was an elementary rule in its own right. The
+lead to look again came from the sibling session that noticed the spectral
+group {2, 24, 46}.
 
 ## Summary
 
 | | Question | Answer |
 |---|---|---|
 | 1 | Do 24 and 46 have the same minimal automaton? | Isomorphic at odd widths, not at even. Minimisation does **not** collapse the even obstruction; it preserves it and makes it 250× cheaper to see. |
-| 2 | Is there a common factor system? | No compressing common factor, and no local one. But both rules **do** share an attractor, at every width including even: the one-cell shift on ring configurations whose 1s are at pairwise distance ≥ 3. |
+| 2 | Is there a common factor system? | **Yes, and it is exact.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each is a factor of the other. They also share an attractor at every width — the one-cell shift on configurations whose 1s are at pairwise distance ≥ 3 — which is a consequence. |
 | 3 | Is the conjugacy local? | **No cellular map of radius ≤ 3 realises any conjugacy, on any ring size.** The only local intertwiners at all are the constant map and the 2-to-1 run-boundary map. |
 | 4 | Do complex rules have twins? | No. Over widths 3–20 and all 88 symmetry classes, every pair agreeing at a width ≥ 6 is either class 1/2 or additive. |
 
@@ -79,20 +88,65 @@ it keeps *grows* with the ring: 31% at width 4, 57% at width 7, 71% at width 9,
 systems get bigger, and anything smaller is a further coarsening that discards
 more. Negative, widths 3–14.
 
-**Local** — φ a radius-1 cellwise recoding. Sweeping all 256 of them at widths
-5–11 (`experiments/core/run_q2.py`):
-32 factor `F₂₄`, 28 factor `F₄₆'`, and the only φ factoring both with the same
-induced G is the constant map. Allowing *different* φ, ψ of the same radius with
-merely *isomorphic* induced dynamics and non-trivial compression: no solutions
-at all. Negative.
+**Local, first pass — wrong.** Sweeping all 256 radius-1 cellwise recodings as
+φ at widths 5–11 (`experiments/core/run_q2.py`): 32 factor `F₂₄`, 28 factor
+`F₄₆'`, and the only φ factoring both with the *same* induced G is the constant
+map. I first recorded that as a negative. It is a negative only for the
+question as posed, and the question as posed was the wrong one: I never asked
+whether the induced dynamics G was *itself an elementary rule*. It is, and that
+is the whole answer.
 
-The run-boundary map suggested as the natural candidate does behave exactly as
-the Lean decomposition predicts: `δ(x)ᵢ = xᵢ₋₁ ⊕ xᵢ` is a factor map of
-`F₂₄` with induced dynamics `δ∘ends` — because `F₂₄ = ends∘δ`, so
-`δ∘(ends∘δ) = (δ∘ends)∘δ`. But it is not a factor map of `F₄₆'`, whose
-decomposition is `pair∘ends`, the same two letters in the other order. That
-asymmetry is the whole difficulty, and it is why the composition trick gives
-`G = δ∘ends` on one side and `G = ends∘pair` on the other.
+**The composition-order relation — the actual answer.** Write
+
+```
+delta(x)_i = x_{i-1} xor x_i        ends(x)_i = x_i and not x_{i+1}
+```
+
+Both are radius-1 local maps. Then, verified on every row at widths 3–18
+(`experiments/core/semiconj.py`):
+
+> **F₂₄ = ends ∘ delta** and **F₄₆' = delta ∘ ends**, where `F₄₆' = rev∘F₄₆∘rev`.
+
+The two rules are the two composition orders of one and the same pair of local
+maps. Everything follows by associativity:
+
+```
+delta . F24  = delta . ends . delta = F46' . delta      (delta is 2-to-1)
+ends  . F46' = ends . delta . ends  = F24  . ends       (ends is onto the sparse rows)
+```
+
+So each rule is a factor of the other, and the factor maps are the two letters
+themselves. `delta`'s image is exactly the even-weight rows, which are
+`F₄₆'`-invariant and contain the whole of `core(F₄₆)`, so the recurrent dynamics
+of Rule 46 is a genuine quotient of Rule 24 — not merely of a fragment.
+
+The identity `delta ∘ ends = F₁₁₆` is a truth-table computation, three lines:
+`(delta∘ends)(x)ᵢ = (xᵢ₋₁ ∧ ¬xᵢ) ⊕ (xᵢ ∧ ¬xᵢ₊₁)`, which is 1 exactly on the
+windows 010, 100, 101 and 110, i.e. `4 + 16 + 32 + 64 = 116`. And `F₁₁₆` is
+`F₄₆` conjugated by reflection — checked directly at widths 3–14, and the only
+one of the three symmetries that works. This is why the Lean proof needs a
+spatial reflection and why it works from run boundaries: the reflection is the
+difference between `delta∘ends` and `ends∘delta`, and the run boundaries *are*
+`delta` and `ends`.
+
+The Lean file's `pair(x)ᵢ = xᵢ ∨ xᵢ₋₁` and `delta` agree on the sparse rows —
+on an isolated 1 at `i` both produce the pair `{i, i+1}` — so
+`TWINS.md`'s `F₄₆' = pair∘ends` and the identity above are the same statement.
+Using `delta` on both sides is what makes it a composition order rather than a
+coincidence of two different maps.
+
+This also explains the paper's own spectral theorem. For linear operators,
+`AB` and `BA` have the same spectrum away from zero; applied to the Koopman
+operators of `u∘v` and `v∘u` that is exactly why Rules 24 and 46 land in the
+same spectral group. It does **not** explain Rule 2's membership in that group
+— see below.
+
+Restricted to the radius-1 recodings whose target rule is *pinned* (a φ with a
+small image satisfies the identity for many rules at once and says nothing), the
+only non-trivial semiconjugacy out of Rule 24 is `delta → Rule 116`, with its
+complement `¬delta → Rule 209`; both targets are in Rule 46's symmetry class.
+Out of Rule 46 and out of Rule 2 there is no non-trivial pinned semiconjugacy to
+any other class at all.
 
 **The eventual image — positive, and width-independent.** Verified on every row
 at widths 3–18: `F₂₄ = ends∘δ` and `rev∘F₄₆∘rev = pair∘ends`, where
@@ -124,13 +178,13 @@ at those widths. At `k = 2` it works at every width. **So the conjugacy exists
 on the attractor at every width; parity controls only whether it extends
 backwards over the transient trees.**
 
-Honesty about how much this proves: not much by itself. Exactly 12 of the 256
-rules — three symmetry classes, representatives 2, 24 and 46 — have an attractor
-isomorphic to this one at every width 3–12. The shift on 3-sparse rings is a
-common attractor, not a fingerprint. What *is* specific to 24/46 is narrower and
-more suggestive: among the seven twin pairs the graph-hash search found, 24/46
-is the only one whose cores agree at every width. Every other pair's cores agree
-at exactly the widths where their full graphs agree.
+Honesty about how much the attractor alone proves: not much. Exactly 12 of the
+256 rules — three symmetry classes, representatives 2, 24 and 46 — have an
+attractor isomorphic to this one at every width 3–12. The shift on 3-sparse
+rings is a common attractor, not a fingerprint. What *is* specific to 24/46 is
+narrower: among the seven twin pairs the graph-hash search found, 24/46 is the
+only one whose cores agree at every width. Every other pair's cores agree at
+exactly the widths where their full graphs agree.
 
 ```
   10/34   Y4  .9  Y11 .16 Y29 .49 Y76 .121 Y199 .324 Y521 .841
@@ -138,6 +192,28 @@ at exactly the widths where their full graphs agree.
  136/160  Y2  .2  Y2  .2  Y2  .2  Y2  .2   Y2   .2   Y2   .2
   23/178  .2  Y8  .12 Y22 .30 Y48 .74 Y124 .200 Y326 .522 Y844
 ```
+
+### Rule 2 and the spectral triple
+
+The paper's `spectra` theorem puts {2, 24, 46} in one group, the only triple
+among its ten groups. Two things explain the triple, and they are not the same
+thing.
+
+Equal Koopman spectra with multiplicity is equal *loop* structure, and loops are
+exactly what the attractor computation above measures: all three classes have
+the same attractor at every width 3–12, namely the shift on the 3-sparse rows.
+That is why they are spectrally equal, and it is also why the spectral
+classification drops 88 classes to 77 — the transient trees are discarded.
+
+What Rule 2 does *not* have is the composition-order relation. Among the
+radius-1 recodings with a pinned target rule, Rule 24 has `delta → Rule 116` and
+`¬delta → Rule 209`, both in Rule 46's class; Rule 2 has nothing outside its own
+class, and no recoding carries `F₂` to Rule 24's or Rule 46's class. Nor does
+Rule 2 appear in any twin pair under the full-graph comparison — `matches.csv`
+has it only against Rule 40, at width 3. So it sits with the twins on the loops
+and parts company on the trees, which is a concrete reading of the 88/77 gap for
+this family: what the trees carry here is precisely the factorisation
+`ends∘delta` versus `delta∘ends`.
 
 ## 3. Is H local?
 
@@ -227,7 +303,8 @@ This says nothing about widths past 20.
 ```sh
 cd experiments/core
 python3 run_q1.py                         # minimal automata, widths 3-15
-python3 run_q2.py --max-width 14          # all three readings of `common factor'
+python3 run_q2.py --max-width 14          # attractor, congruence, and the first-pass sweep
+python3 semiconj.py                       # the composition-order identity and pinned semiconjugacies
 python3 test_local.py && python3 run_q3.py   # local conjugacy search, radius 1-3
 python3 wide_scan.py --widths 3 4 5 6 7 8 9 10 11 12 13 14 15 16   # reproduces matches.csv
 python3 wide_scan.py --widths 17 18 19 20 # the extension (about an hour)
@@ -238,7 +315,12 @@ python3 wide_scan.py --widths 17 18 19 20 # the extension (about an hour)
 Stated as conjectures with their evidence range, none proved in Lean:
 
 - **A.** `pair∘rev` conjugates the two attractors at every width. Exhaustive at
-  3–18.
+  3–18. This should now follow from the composition-order identity rather than
+  needing its own argument: `v` always carries the eventual image of `u∘v`
+  onto that of `v∘u`.
+- **A′.** `F₂₄ = ends∘delta` and `F₄₆' = delta∘ends`. Exhaustive at 3–18, but
+  this one is not really conjectural — it is a truth-table identity of local
+  maps and should be a short Lean lemma beside `local24` and `local46`.
 - **B.** core(F₂₄) is exactly the 3-sparse rows, with `F₂₄` the rotation by +1
   there. The forward inclusion is proved above; equality is exhaustive at 3–18.
   This is the piece most worth formalising, and it would be short.
