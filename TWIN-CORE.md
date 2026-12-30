@@ -162,6 +162,30 @@ operators of `u∘v` and `v∘u` that is exactly why Rules 24 and 46 land in the
 same spectral group. It does **not** explain Rule 2's membership in that group
 — see below.
 
+**Exactly what is new, and what was already in the paper.** The paper's proof
+of its spectral theorem already said *"Rule 24 has its image in $U$, where it
+equals $EP$, and Rule 46 is $PE$ after reflection. Lemma 4(i) applies to each
+pair"*, its "Shifts" paragraph already identified the recurrent rows of Rules 2
+and 24 as the wide rows carrying a shift, and it already concluded that the two
+graphs *"have the same loops at every size"* and *"at even sizes they differ
+only in their transient rows"*. Its Lemma `swap`(i) **is** the `AB`/`BA`
+relation. So the composition framing, the attractor, the reason Rule 2 joins the
+spectral group, and the loops-versus-trees split were all there, and I reported
+several of them as new when they were not.
+
+The additions are four, and no more:
+
+1. The paper's identity is restricted — Rule 24 equals `EP` *on its image in
+   `U`*. The identities here are **global**, on every row, which is what makes
+   "one pair of maps in two orders" a statement about the rules themselves
+   rather than about their recurrent parts.
+2. The two global factor maps, `Δf = gΔ` and `Eg = fE`, holding everywhere
+   rather than on loops.
+3. `delta ∘ ends` is Rule 116, which is Rule 46 under reflection **and under
+   none of the other three transformations** — which is where the reflection in
+   the odd-width lemma comes from.
+4. The Lean formalisation.
+
 **Proved in Lean.** `LeanGCT/Twins.lean` now carries the identity, beside
 `local24` and `local46` and using the same `delta`, `ends`, `pair` and `Sparse`:
 `local116` (`rule116 x = delta (ends x)`), `code116` (it really is Wolfram 116),
@@ -356,6 +380,21 @@ Read carefully, the result is that complexity and twinning are mutually
 exclusive in this range *except where additivity supplies the coincidence* —
 Rule 90 is chaotic and has a twin at width 7 precisely because it is linear.
 This says nothing about widths past 20.
+
+## The paper
+
+`paper/Two-Rings-Suffice.tex` now carries a sharpened Swaps sentence, Remark 12
+after it, a Williams credit on Lemma `swap`, two bibliography entries, and a
+`remark` theorem environment in the preamble (none existed). It compiles clean
+with `tectonic`: no errors, no undefined references, no over- or underfull
+boxes.
+
+One cosmetic cost worth knowing before submission: the paper goes from 12 pages
+to 14, and page 10 of the new version is about half empty, because the added
+text pushes the unbreakable module table in Section 8 onto the following page.
+The content is right; the layout is looser than it was. Tightening Remark 12 —
+moving the enumeration of the six non-factoring pairs and the Lean lemma names
+out of it — would most likely recover a page and close the gap.
 
 ## Reproducing
 
