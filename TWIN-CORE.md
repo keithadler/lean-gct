@@ -24,7 +24,7 @@ group {2, 24, 46}.
 | | Question | Answer |
 |---|---|---|
 | 1 | Do 24 and 46 have the same minimal automaton? | Isomorphic at odd widths, not at even. Minimisation does **not** collapse the even obstruction; it preserves it and makes it 250× cheaper to see. |
-| 2 | Is there a common factor system? | **Yes, and it is exact — now proved in Lean.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each is a factor of the other. Among the seven twin pairs only 24/46 factors this way. |
+| 2 | Is there a common factor system? | **Yes, exact, and proved in Lean for every width.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each is a factor of the other. Among the seven twin pairs only 24/46 factors this way. It holds at every width, so it does *not* explain the odd-only criterion. |
 | 3 | Is the conjugacy local? | **No cellular map of radius ≤ 3 realises any conjugacy, on any ring size.** The only local intertwiners at all are the constant map and the 2-to-1 run-boundary map. |
 | 4 | Do complex rules have twins? | No. Over widths 3–20 and all 88 symmetry classes, every pair agreeing at a width ≥ 6 is either class 1/2 or additive. |
 
@@ -102,10 +102,20 @@ is the whole answer.
 delta(x)_i = x_{i-1} xor x_i        ends(x)_i = x_i and not x_{i+1}
 ```
 
-Both are radius-1 local maps. Then, verified on every row at widths 3–18
-(`experiments/core/semiconj.py`):
+Both are radius-1 local maps. Then:
 
 > **F₂₄ = ends ∘ delta** and **F₄₆' = delta ∘ ends**, where `F₄₆' = rev∘F₄₆∘rev`.
+
+**This is a theorem for every n ≥ 3, not a measured range.** `delta` reads the
+window `(xᵢ₋₁, xᵢ)` and `ends` reads `(xᵢ, xᵢ₊₁)`, so each composition reads
+only `(xᵢ₋₁, xᵢ, xᵢ₊₁)` and is itself an elementary rule — the two 2-cell
+windows overlap, so the composite does not widen to radius 2 as a composition of
+two radius-1 maps generally would. Agreement of two elementary rules is then
+decided by their eight-entry truth tables, so checking the eight neighbourhoods
+settles the identity at every width at once; no induction on `n` is involved.
+The Lean proofs below have exactly that shape — `funext` on the cell, then a
+case split on three bits — and are therefore stated for every `n`. The sweep of
+widths 3–18 in `experiments/core/semiconj.py` is confirmation, not the evidence.
 
 The two rules are the two composition orders of one and the same pair of local
 maps. Everything follows by associativity:
@@ -119,6 +129,17 @@ So each rule is a factor of the other, and the factor maps are the two letters
 themselves. `delta`'s image is exactly the even-weight rows, which are
 `F₄₆'`-invariant and contain the whole of `core(F₄₆)`, so the recurrent dynamics
 of Rule 46 is a genuine quotient of Rule 24 — not merely of a fragment.
+
+**What this does and does not explain.** Read plainly: the factorisation holds
+at *every* width, even widths included, so it cannot by itself be the reason for
+the odd-only isomorphism — anything true at every width cannot distinguish the
+parities. It explains why Rules 24 and 46 are related at all, why they share a
+Koopman spectrum, and why a spatial reflection turns up in the proof. The
+odd/even split still rests entirely on the parent-count argument already in the
+Lean development: at even width the all-off fixed point has at least three
+parents under Rule 24 and exactly two under Rule 46 (`evenObstruction`,
+`dark46`), and the odd case on the matching construction. A reader who takes the
+factorisation as the reason for the parity criterion has it wrong.
 
 The identity `delta ∘ ends = F₁₁₆` is a truth-table computation, three lines:
 `(delta∘ends)(x)ᵢ = (xᵢ₋₁ ∧ ¬xᵢ) ⊕ (xᵢ ∧ ¬xᵢ₊₁)`, which is 1 exactly on the
@@ -355,7 +376,8 @@ Stated as conjectures with their evidence range, none proved in Lean:
 - **A.** `pair∘rev` conjugates the two attractors at every width. Exhaustive at
   3–18. This should now follow from the composition-order identity rather than
   needing its own argument: `v` always carries the eventual image of `u∘v`
-  onto that of `v∘u`.
+  onto that of `v∘u`. The paper proves the loop half of it already, as
+  Lemma `swap`(i) applied to this pair.
 - ~~**A′.** `F₂₄ = ends∘delta` and `F₄₆' = delta∘ends`.~~ **Proved in Lean**
   for every width, as `composition_orders` in `LeanGCT/Twins.lean`.
 - **B.** core(F₂₄) is exactly the 3-sparse rows, with `F₂₄` the rotation by +1
