@@ -27,6 +27,8 @@ pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor=
 \noindent{\huge\bfseries Two rings suffice to classify\\[3pt] elementary cellular automata}\par
 \vspace{8pt}
 \noindent{\large Keith Adler}\par
+\vspace{3pt}
+\noindent{\small Revised 29 December 2026}\par
 \vspace{6pt}
 \begin{abstract}
 Two elementary cellular automata can have isomorphic state graphs on a
@@ -630,7 +632,7 @@ both the classical orbit comparison and signature equality. The
 all-width conclusion uses the symmetry argument of Theorem~\ref{main}.
 
 \newpage
-\sect{Relation to earlier work}
+\sect{Relation to earlier work}\label{earlier}
 Li and Packard~\cite{li} give the classical partition into 88 orbits
 under reflection and exchange of symbols. The orbit sizes are one,
 two and four, with multiplicities 8, 36 and 44. These symmetries supply
@@ -639,6 +641,16 @@ all $(2^n)!$ vertex permutations at each size. Theorem~\ref{main}
 shows that even this freedom leaves the same partition when all sizes
 are required.
 
+Wuensche and Lesser~\cite{wuensche} draw the state graphs, which they call
+basin of attraction fields, of representatives of all 88 classes on periodic
+rings of 1 to 15 cells, and tabulate data for each basin. They note that
+rules in the same class have identical basin field topology. Their tables
+for Rules 24 and 46 (pages 169 and 179) agree at every odd size, up to the
+order in which the basins are listed, and differ at every even size. This
+is the earliest numerical precursor to Lemma~\ref{odd} that we know of. We
+did not find in the atlas a comment on this agreement, a criterion for which
+sizes separate the classes, or a proof covering all sizes.
+
 Powley and Stepney~\cite{powley} relate elementary rule symmetries to
 isomorphisms of transition graphs and study automorphisms of individual
 graphs. Their decomposition into directed cycles and rooted trees is
@@ -646,7 +658,7 @@ also the basis for the independent finite check here.
 
 Krawczyk~\cite{krawczyk} reports state-class data for Rules 24 and 46
 in Table 11. The entries agree for the eight odd widths from 5 through
-19 and differ for the intervening even widths. This is a numerical
+19 and differ for the intervening even widths. This is a further numerical
 precursor to Lemma~\ref{odd}. The state-class comparison can also
 group Rules 51 and 204 together. One complements every bit and the
 other fixes every row, so their full directed graphs differ at every
@@ -657,9 +669,15 @@ Rules 23 and 178, and Rules 77 and 232, agree at every even width tested.
 
 Vikrant, Bhattacharjee and Mukherjee~\cite{vikrant} report 129 classes
 using their state-map technique for the four-cell periodic case
-(Table 37 and accompanying discussion). Our count of 82 uses
-unrestricted vertex bijections. The permitted maps matter when
-comparing these counts. They also compare their classes with an earlier
+(Table 37 and accompanying discussion). Their definition of isomorphism
+allows any permutation of the configurations, as ours does. The state-map
+technique is narrower. It permutes the states of each cell separately, so
+for two symbols and four cells it uses only the 16 maps that flip a fixed
+set of cells. Enumerating those maps reproduces their 129 classes. They
+state that a count obtained from their synthesis methods is an upper bound
+on the number of isomorphism classes. Our count of 82 uses unrestricted
+vertex bijections, so the two counts are consistent. Table 37 also places
+Rules 105 and 150 in one class for four cells. They also compare their classes with an earlier
 grouping of the elementary rules into 76 groups by Lopez~\cite{lopez},
 and remark that it is not stated for which sizes those groups hold. We
 know that grouping only through their account. As they report it, one
@@ -685,10 +703,13 @@ Theorems~\ref{allwidths} and~\ref{wide} have not been formalized.
 
 \begingroup
 \small
-\begin{thebibliography}{6}
+\begin{thebibliography}{7}
 \bibitem{li} W. Li and N. Packard.
 \href{https://wpmedia.wolfram.com/sites/13/2018/02/04-3-3.pdf}{The structure of the elementary cellular automata rule space}.
 \emph{Complex Systems} \textbf{4} (1990), 281--297.
+\bibitem{wuensche} A. Wuensche and M. Lesser.
+\href{https://www.ddlab.com/gdca.html}{The Global Dynamics of Cellular Automata: An Atlas of Basin of Attraction Fields of One-Dimensional Cellular Automata}.
+Santa Fe Institute Studies in the Sciences of Complexity, Reference Volume~I. Addison-Wesley, 1992.
 \bibitem{powley} E. J. Powley and S. Stepney.
 \href{https://www-users.york.ac.uk/~ss44/bib/ss/nonstd/jca08.pdf}{Automorphisms of transition graphs for elementary cellular automata}.
 \emph{Journal of Cellular Automata} \textbf{4} (2009), no.~2, 125--136.
@@ -697,7 +718,7 @@ Theorems~\ref{allwidths} and~\ref{wide} have not been formalized.
 arXiv:1304.5771 (2013), especially Table 11.
 \bibitem{vikrant} V. Vikrant, K. Bhattacharjee and S. Mukherjee.
 \href{https://content.wolfram.com/sites/13/2025/04/34-1-4.pdf}{Isomorphic classification of first degree cellular automata}.
-\emph{Complex Systems} \textbf{34} (2025), no.~1.
+\emph{Complex Systems} \textbf{34} (2025), no.~1, 59--90.
 \bibitem{lopez} J. C. Lopez.
 \href{https://doi.org/10.13140/RG.2.2.24496.61446}{Isomorphism in elementary cellular automatas}.
 ResearchGate (2018). Cited as described in \cite{vikrant}.
@@ -705,6 +726,13 @@ ResearchGate (2018). Cited as described in \cite{vikrant}.
 \href{https://arxiv.org/abs/2610.10967}{Elementary cellular automata: spectral properties of Koopman operator for finite periodic realizations}.
 arXiv:2610.10967 (2026).
 \end{thebibliography}
+\noindent\textit{Revision note, 29 December 2026.} Section~\ref{earlier} now credits
+the atlas of Wuensche and Lesser~\cite{wuensche}, whose tables already show the
+agreement of Rules 24 and 46 at odd sizes up to 15. It also explains why the
+129 classes of Vikrant, Bhattacharjee and Mukherjee~\cite{vikrant} are
+consistent with our 82. The theorems and proofs are unchanged.
+
+\smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
 Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorem~\ref{spectra}, literature review and drafting.
