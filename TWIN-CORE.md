@@ -573,11 +573,28 @@ Lemma `swap`(i) doing the work — `u∘v` and `v∘u` share their nonzero spect
 so the construction cannot help but land inside a spectral group.
 
 The four it misses are `p128_136`, `p130_152`, `p132_140` and `p162_168`.
-Those are proved in `Spectra.lean` by other arguments, and the obvious
-explanation is that the paper's original form of the swap applies on an
-invariant subset (`EP` on `U`) rather than on every row, where my enumeration
-demands a globally elementary composite. Whether those four factor on their
-own recurrent sets is not something I checked.
+Those are proved in `Spectra.lean` by other arguments. I guessed the reason was
+that the paper's own form of the swap applies on an invariant subset (`EP` on
+`U`) rather than on every row, where my enumeration demands a globally
+elementary composite. **That guess is wrong.** `experiments/core/restricted.py`
+asks the weaker question — is there any pair of elementary maps `u`, `v`, with
+the composite taken as a ring map and not required to be elementary, such that
+`u∘v = F_a` on the image of `F_a` and `v∘u = F_b'` on the image of `F_b'` for
+some `b'` in `b`'s class — and the answer for all four is no:
+
+```
+128/136  n=5:48 n=7:0 n=9:0   surviving every width: 0
+130/152  n=5:0  n=7:0 n=9:0   surviving every width: 0
+132/140  n=5:0  n=7:0 n=9:0   surviving every width: 0
+162/168  n=5:0  n=7:0 n=9:0   surviving every width: 0
+ 24/46   n=5:82 n=7:82 n=9:82 surviving every width: 82
+```
+
+24/46 is the control and behaves as it should; 128/136's 48 solutions at width
+5 are gone by width 7. So those four spectral pairs are not factorizations in
+even the weakest sense, and their equal spectra come from somewhere else
+entirely. The composition mechanism accounts for exactly seven of the eleven,
+and not for the rest.
 
 **What this says about 24/46.** Sharing a spectrum is sharing the loops. All
 seven pairs do that, by construction. Only 24/46 also matches on the trees,
