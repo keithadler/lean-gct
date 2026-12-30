@@ -534,3 +534,55 @@ on `{0,1}^ℤ`.
 Schaller–Svozil's and Epperlein's classifications, which I read but did not
 re-derive. What I verified myself is the scaling conjugacy and the graph
 isomorphisms, exhaustively over every row at widths 3–15.
+
+## 6. Running the mechanism forwards
+
+Asked whether the composition trick is a shortcut to more pairs. It is not,
+and the shape of the failure is worth recording.
+
+`experiments/core/compose.py` takes every ordered pair `(u,v)` of the 256
+elementary maps, keeps those where **both** `u∘v` and `v∘u` are again
+elementary, forms `a = u∘v` and `b = v∘u`, and asks whether `a` and `b` have
+isomorphic ring graphs. (`factorize.py` asked the opposite question — does a
+known twin factor — and counted 4128 pairs whose composite is elementary in
+one order. Requiring both orders leaves 2652.)
+
+The construction produces exactly seven class pairs with the two sides
+different:
+
+```
+0/8      1/19     2/46     4/12     18/126     24/46     36/72
+```
+
+Two of them are ever isomorphic. 36/72 agrees at width 5 and nowhere else, an
+accident of the kind Theorem `allwidths` is about. **24/46 is the only one
+isomorphic at every odd width.** So the mechanism does not generate a family;
+among the elementary rules it generates exactly one twin.
+
+**Those seven pairs are not arbitrary.** Compare them with the ten spectral
+groups of Theorem `spectra`:
+
+```
+{0,8} {1,19} {2,24,46} {4,12} {18,126} {36,72} {128,136} {130,152} {132,140} {162,168}
+```
+
+Every one of the seven sits inside one of those groups, and together they
+cover seven of the eleven `Loops` theorems in `LeanGCT/Spectra.lean`:
+`p0_8`, `p1_19`, `p2_24`, `p4_12`, `p18_126`, `p24_46`, `p36_72`. This is
+Lemma `swap`(i) doing the work — `u∘v` and `v∘u` share their nonzero spectrum,
+so the construction cannot help but land inside a spectral group.
+
+The four it misses are `p128_136`, `p130_152`, `p132_140` and `p162_168`.
+Those are proved in `Spectra.lean` by other arguments, and the obvious
+explanation is that the paper's original form of the swap applies on an
+invariant subset (`EP` on `U`) rather than on every row, where my enumeration
+demands a globally elementary composite. Whether those four factor on their
+own recurrent sets is not something I checked.
+
+**What this says about 24/46.** Sharing a spectrum is sharing the loops. All
+seven pairs do that, by construction. Only 24/46 also matches on the trees,
+and only at odd widths. So the composition identity explains why the two rules
+have the same loops at every width — which the paper already knew — and leaves
+the odd-width tree agreement exactly where Lemma `odd` left it: the parent
+counts, not the factorization. Running the mechanism forwards confirms the
+limit I stated in section 2 rather than escaping it.
