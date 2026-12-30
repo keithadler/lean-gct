@@ -165,6 +165,7 @@ inside the search space.
 | 1 | constant 0 only | constant 0, and `h(x)ᵢ = xᵢ ⊕ xᵢ₊₁` |
 | 2 | constant 0 only | constant 0 only |
 | 3 | constant 0 only | constant 0 only |
+| 4 | constant 0 only | not settled — search still running after 20 min |
 
 The single non-constant solution is the run-boundary map, which is 2-to-1 and
 therefore not a conjugacy — it is the semiconjugacy the Lean proof already uses,
@@ -177,8 +178,11 @@ at any width. The classical symmetries — reflection, complement, rotation — 
 all radius ≤ 1 block maps, so none of them and no composite of them with a
 radius-3 recoding can produce this agreement. It is hidden from them.
 
-Scope: translation-invariant maps only, radius ≤ 3 only. A conjugacy that is
-local but not translation invariant is not covered, and neither is radius ≥ 4.
+Scope: translation-invariant maps only. Radius 4 is settled for `24 → 46`
+(constant map only, decided in well under a second) but **not** for the
+reflected case `66 → 46`, whose search was still running after twenty minutes
+and was stopped; `run_q3.py --radii 4` restarts it. A conjugacy that is local
+but not translation invariant is not covered at any radius.
 
 ## 4. Do complex rules ever have twins?
 
@@ -241,4 +245,5 @@ Stated as conjectures with their evidence range, none proved in Lean:
 - **C.** The in-degree-minimal automata of 24 and 46 are isomorphic iff n is odd.
   Exhaustive at 3–15.
 - **D.** No bijective translation-commuting conjugacy exists at any radius.
-  Settled for radius ≤ 3, for all widths simultaneously.
+  Settled for radius ≤ 3, and for radius 4 in unreflected coordinates, in each
+  case for all widths simultaneously.
