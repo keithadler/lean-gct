@@ -574,6 +574,16 @@ $f=E\Delta$, $g=\Delta E$ and the identification of Rule 116, are formalized in
 Lean as \texttt{composition\_orders}, \texttt{delta\_semiconj},
 \texttt{ends\_semiconj} and \texttt{reflect116}.
 \end{remark}
+\begin{figure}[htbp]
+\centering
+\input{fig-orders}
+\caption{Above: the same two maps in the two orders, on one row of nine cells.
+Taking differences and then marking run ends gives Rule 24; marking run ends
+and then taking differences gives Rule 116, which is Rule 46 after reflection.
+Below: the resulting square. Applying $\Delta$ to a row and to its Rule 24
+image lands on the same place, so $\Delta$ carries Rule 24 onto reflected Rule
+46. The map $E$ carries it back the other way.}\label{figorders}
+\end{figure}
 
 \sect{Verification and reproducibility}\label{verify}
 \textbf{Exact small-ring partitions.}
