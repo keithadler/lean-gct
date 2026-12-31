@@ -564,40 +564,33 @@ parity. Writing one system as $AB$ and the other as $BA$ is the shape of an
 elementary strong shift equivalence in the sense of Williams~\cite{williams},
 and factoring an elementary rule into two elementary rules is studied, and
 counted for each of the 88 classes, by Castillo-Ram\'irez and
-Maga\~na-Ch\'avez~\cite{castillo}. Among the pairs of distinct representatives
-that agree at some width, 24 and 46 are the only one admitting such a
-factorization: an enumeration of all $256^2$ ordered pairs of radius-one maps
-finds 4128 whose composite is again elementary, and none of them factors
-10 and 34, 136 and 160, 15 and 170, 23 and 178, 77 and 232, or 105 and 150 in
-the two orders. The identities of this remark, together with
-$f=E\Delta$, $g=\Delta E$ and the identification of Rule 116, are formalized in
-Lean as \texttt{composition\_orders}, \texttt{delta\_semiconj},
-\texttt{ends\_semiconj} and \texttt{reflect116}.
+Maga\~na-Ch\'avez~\cite{castillo}. Among the pairs of Theorem~\ref{main},
+Rules 24 and 46 are the only one admitting such a
+factorization.\footnote{An enumeration of all $256^2$ ordered pairs of
+radius-one maps finds 4128 whose composite is again elementary, and none of
+them factors any other pair of Theorem~\ref{main} in the two orders. The
+identities of this remark are formalized in Lean as
+\texttt{composition\_orders}, \texttt{delta\_semiconj}, \texttt{ends\_semiconj}
+and \texttt{reflect116}.}
 
 The other pairs of Theorem~\ref{main} are accounted for elsewhere, and by
-mechanisms unrelated to this one. Rules 136 and 160 are $x_i\wedge x_{i+1}$ and
-$x_{i-1}\wedge x_{i+1}$; Rules 34 and 10 are $\lnot x_i\wedge x_{i+1}$ and
-$\lnot x_{i-1}\wedge x_{i+1}$. Each pair is one local map reading cells one
-apart and the same map reading cells two apart, so renumbering the ring by
-$i\mapsto ci$ with $2c\equiv 1$ carries one to the other up to a rotation. That
-renumbering is a bijection of $\mathbb{Z}/n$ exactly when $n$ is odd, which is
-the parity criterion for these two pairs; at even $n$ the step-two cycle splits
-the ring in two and no such map exists. This is the scaling operator of
-Schaller and Svozil~\cite{schaller}, who work on the infinite lattice and
-merge precisely these classes, taking Wolfram's 88 to 81. The even-width pairs
+mechanisms unrelated to this one. In each of $(136,160)$ and $(10,34)$ one rule
+reads two cells one apart and the other reads the same two cells two apart, so
+renumbering the ring by $i\mapsto ci$ with $2c\equiv1$ carries one to the other
+up to a rotation. That renumbering is a bijection of $\mathbb{Z}/n$ exactly
+when $n$ is odd, which is the parity criterion for these two pairs. This is the
+scaling operator of Schaller and Svozil~\cite{schaller}, who work on the
+infinite lattice and merge precisely these classes. The even-width pairs
 $(15,170)$, $(23,178)$ and $(77,232)$ are conjugate by the alternating mask of
 Section~\ref{one}, which is Epperlein's~\cite{epperlein}, and $(105,150)$ joins
 $[90]$ by a result of Kurka.
 
 Rules 24 and 46 are in none of these. They are merged by no scaling class, they
-are not among Epperlein's conjugate pairs, and Epperlein's classification is
-exhaustive: apart from permutation, reflection, his three pairs and Kurka's
-triple there are no further topological conjugacies between elementary rules. A
-bijective translation-invariant block map would be a sliding-block conjugacy,
-hence a topological conjugacy, so no block map of any radius carries Rule 24 to
-Rule 46. The isomorphism of Theorem~\ref{main} at odd widths is therefore not
-the restriction of anything defined on $\{0,1\}^{\mathbb{Z}}$, which is
-consistent with its absence from classifications carried out there.
+are not among Epperlein's conjugate pairs, and that classification is
+exhaustive. Since a bijective translation-invariant block map would be a
+topological conjugacy, no block map of any radius carries Rule 24 to Rule 46,
+and the isomorphism of Theorem~\ref{main} at odd widths is not the restriction
+of anything defined on $\{0,1\}^{\mathbb{Z}}$.
 \end{remark}
 \begin{figure}[htbp]
 \centering
