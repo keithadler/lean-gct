@@ -45,11 +45,10 @@ and every complete selection from sizes one through four contains both
 three and four. If only the lengths of the loops are kept, or equivalently
 the spectrum of the Koopman operator, exactly 77 classes remain. We also
 determine every complete selection. One odd and one even size always suffice,
-except for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$. These results are
-formalized in Lean 4.
+except for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$.
 Rings this small do not suffice for wider neighbourhoods. No fixed finite set
 of sizes works for every neighbourhood, and rules reading four cells already need a
-ring of at least 25 cells.
+ring of at least 25 cells. These results are formalized in Lean 4.
 \end{abstract}
 
 \sect{The question}
@@ -380,9 +379,10 @@ is a multiple of $q$.
 \end{enumerate}
 \end{theorem}
 
-Parts (i) and (ii) are proved by hand. Part (iii) uses a finite
-computation, and none of the three has been formalized. The following
-lemma explains why some pairs separate so late.
+The theorem is formalized in Lean as \texttt{wider\_neighbourhoods}. Parts
+(i) and (ii) have short proofs. Part (iii) uses a finite computation, which
+Lean's kernel repeats. The following lemma explains why some pairs separate
+so late.
 
 \begin{lemma}\label{drift}
 Let $F:X_n\to X_n$ commute with $S$, and let $j\in\mathbb Z$. For a
@@ -433,6 +433,25 @@ are isomorphic at all these widths. At width 25 Rule 7739 has six
 loops of length 5 and Rule 14125 has one.
 \end{proof}
 
+\emph{The formal proof.} Lean proves parts (i) and (ii) as above. It proves
+Lemma~\ref{drift} under the hypothesis that $F^m(x)=x$ exactly when
+$(S^jF)^m(x)=x$, for every periodic $x$ and every $m$. For part (iii) it does
+not list the loops. At each width $n\le24$ it applies $F$ a fixed number of
+times to all $2^n$ rows, at most 41 times, and checks that every resulting
+row $y$ satisfies one of
+\begin{enumerate}
+\setlength{\itemsep}{1pt}
+\item[(a)] $F^2(y)=Sy$;
+\item[(b)] $F^6(y)=S^3y$, where either $3\nmid n$ or neither $F^2(y)$ nor
+$F^3(y)$ is a shift of $y$;
+\item[(c)] $S^{11}y=y$, and $F^3(y)$ is $Sy$ or $S^2y$.
+\end{enumerate}
+Every periodic row is among these $y$, and each condition forces $y$ to
+return at the same times under $F$ and $S^{-1}F$. Each cell is stored as one
+long integer with a bit for every row, so a step of the rule on up to
+$2^{16}$ rows takes a few integer operations. At width 25 Lean exhibits
+six rows fixed by $F^5$ and checks that $(S^{-1}F)^5$ fixes at most five.
+
 At width 25 some row satisfies $F(x)=S^{10}x$ and has least period 25. Its
 loop has length 5 under $F$ and length 25 under $S^{-1}F$, since
 $\gcd(25,10)=5$ and $\gcd(25,9)=1$. Figure~\ref{figdrift} shows both
@@ -454,7 +473,6 @@ starting row. It returns every 5 steps on the left and only after 25 on
 the right.}\label{figdrift}
 \end{figure}
 
-\newpage
 \sect{What partial information determines}\label{partial}
 \begin{theorem}
 Deleting any coordinate of $\sig$ gives a strictly coarser partition
@@ -647,8 +665,7 @@ A left inverse implies bijectivity on a finite set. Composing two
 matches to the same target proves sufficiency of the label. Passing
 through the classical representatives covers all 256 rules.
 
-\newpage
-\noindent
+\medskip\noindent
 \textbf{Counting joint classes.}
 For each selection $S$ we concatenate the corresponding labels in
 increasing order. By the two directions just proved, equality of the
@@ -682,11 +699,13 @@ Module & Result or role\\
 \texttt{Walk}, \texttt{Counts}, \texttt{Growth} & Counts as traces, growth bounds and residues\\
 \texttt{Certificate}, \texttt{Machine}, \texttt{Pairs} & Certificate checkers for pairs of rules\\
 \texttt{Widths} & Every complete selection, Theorem~\ref{allwidths}\\
+\texttt{Drift}, \texttt{Wide} & Lemma~\ref{drift}, and Theorem~\ref{wide}(i) and (ii)\\
+\texttt{Tables}, \texttt{Loops} & Rule 7739 on many rows at once, and return times\\
+\texttt{Neighbourhoods} & Widths 1 through 25 and Theorem~\ref{wide}\\
 \bottomrule
 \end{tabular}
 \end{center}
-\newpage
-\noindent
+\medskip\noindent
 From the root of the accompanying source tree, with Lean managed by
 Elan and Python 3 available, run
 \begin{verbatim}
@@ -704,10 +723,12 @@ the project and runs the proof audit and project checks. The supplied
 permutations can be regenerated with
 \texttt{python3 experiments/zoo/small\_certificates.py}, and the
 certificates for Theorem~\ref{allwidths} with
-\texttt{python3 experiments/zoo/width\_certificates.py}. Both
-generators are outside the trusted proof. The finite checks in these
+\texttt{python3 experiments/zoo/width\_certificates.py}. The checks for
+Theorem~\ref{wide}(iii) are written by
+\path{experiments/zoo/ring_certificates.py}. All three generators are outside the trusted proof. The finite checks in these
 modules use kernel reduction. The program \path{all_widths.py} belongs to
-the eigenvalue proof in Section~\ref{all}, and Lean does not use it.
+the eigenvalue proof in Section~\ref{all}, and Lean does not use it. Nor does
+it use the two \path{four_cells} programs.
 
 \medskip\noindent
 \textbf{Independent check.} The third command uses only Python's standard
@@ -801,7 +822,6 @@ two-width criterion. This literature comparison cannot establish
 priority. The criterion concerns elementary binary rules on synchronous
 periodic rings. Section~\ref{wider} shows that it does not extend to wider
 neighbourhoods with rings this small. We have not studied larger alphabets.
-Theorem~\ref{wide} has not been formalized.
 
 \sect{Acknowledgments}
 We thank Andrew Wuensche for helpful correspondence on this material and on
@@ -871,14 +891,16 @@ by Epperlein's conjugacy~\cite{epperlein}, and Rules 24 and 46 by neither.
 The theorems and their proofs are unchanged.
 
 \smallskip
-\noindent\textit{Revision note, 1 January 2027.} Theorem~\ref{allwidths} is now
-formalized in Lean. Section~\ref{all} describes the formal proof, which replaces
-the eigenvalue bounds by integer inequalities and congruences. The statement
-and the earlier proof are unchanged.
+\noindent\textit{Revision note, 1 January 2027.} Theorems~\ref{allwidths}
+and~\ref{wide} are now formalized in Lean. Section~\ref{all} describes the
+first formal proof, which replaces the eigenvalue bounds by integer inequalities
+and congruences. Section~\ref{wider} describes the second, which replaces the
+list of loops by an identity checked on every row. The statements and the
+earlier proofs are unchanged.
 
 \smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
-Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorems~\ref{allwidths} and~\ref{spectra} and of Remark~\ref{order}, literature review and drafting.
+Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra} and of Remark~\ref{order}, literature review and drafting.
 \endgroup
 \end{document}

@@ -1,0 +1,141 @@
+module
+public import LeanGCT.Loops
+
+/-! Written by experiments/zoo/ring_certificates.py. Lean's kernel evaluates every check. -/
+@[expose] public section
+namespace LeanGCT.Wide.Rings
+
+def returns : List ℕ := [7576807, 15153614, 20565619, 27060025, 30307228]
+
+theorem w25_0 : fixedIn 16 0 returns = true := by decide +kernel
+theorem w25_1 : fixedIn 16 1 returns = true := by decide +kernel
+theorem w25_2 : fixedIn 16 2 returns = true := by decide +kernel
+theorem w25_3 : fixedIn 16 3 returns = true := by decide +kernel
+theorem w25_4 : fixedIn 16 4 returns = true := by decide +kernel
+theorem w25_5 : fixedIn 16 5 returns = true := by decide +kernel
+theorem w25_6 : fixedIn 16 6 returns = true := by decide +kernel
+theorem w25_7 : fixedIn 16 7 returns = true := by decide +kernel
+theorem w25_8 : fixedIn 16 8 returns = true := by decide +kernel
+theorem w25_9 : fixedIn 16 9 returns = true := by decide +kernel
+theorem w25_10 : fixedIn 16 10 returns = true := by decide +kernel
+theorem w25_11 : fixedIn 16 11 returns = true := by decide +kernel
+theorem w25_12 : fixedIn 16 12 returns = true := by decide +kernel
+theorem w25_13 : fixedIn 16 13 returns = true := by decide +kernel
+theorem w25_14 : fixedIn 16 14 returns = true := by decide +kernel
+theorem w25_15 : fixedIn 16 15 returns = true := by decide +kernel
+theorem w25_16 : fixedIn 16 16 returns = true := by decide +kernel
+theorem w25_17 : fixedIn 16 17 returns = true := by decide +kernel
+theorem w25_18 : fixedIn 16 18 returns = true := by decide +kernel
+theorem w25_19 : fixedIn 16 19 returns = true := by decide +kernel
+theorem w25_20 : fixedIn 16 20 returns = true := by decide +kernel
+theorem w25_21 : fixedIn 16 21 returns = true := by decide +kernel
+theorem w25_22 : fixedIn 16 22 returns = true := by decide +kernel
+theorem w25_23 : fixedIn 16 23 returns = true := by decide +kernel
+theorem w25_24 : fixedIn 16 24 returns = true := by decide +kernel
+theorem w25_25 : fixedIn 16 25 returns = true := by decide +kernel
+theorem w25_26 : fixedIn 16 26 returns = true := by decide +kernel
+theorem w25_27 : fixedIn 16 27 returns = true := by decide +kernel
+theorem w25_28 : fixedIn 16 28 returns = true := by decide +kernel
+theorem w25_29 : fixedIn 16 29 returns = true := by decide +kernel
+theorem w25_30 : fixedIn 16 30 returns = true := by decide +kernel
+theorem w25_31 : fixedIn 16 31 returns = true := by decide +kernel
+theorem w25_32 : fixedIn 16 32 returns = true := by decide +kernel
+theorem w25_33 : fixedIn 16 33 returns = true := by decide +kernel
+theorem w25_34 : fixedIn 16 34 returns = true := by decide +kernel
+theorem w25_35 : fixedIn 16 35 returns = true := by decide +kernel
+theorem w25_36 : fixedIn 16 36 returns = true := by decide +kernel
+theorem w25_37 : fixedIn 16 37 returns = true := by decide +kernel
+theorem w25_38 : fixedIn 16 38 returns = true := by decide +kernel
+theorem w25_39 : fixedIn 16 39 returns = true := by decide +kernel
+theorem w25_40 : fixedIn 16 40 returns = true := by decide +kernel
+theorem w25_41 : fixedIn 16 41 returns = true := by decide +kernel
+theorem w25_42 : fixedIn 16 42 returns = true := by decide +kernel
+theorem w25_43 : fixedIn 16 43 returns = true := by decide +kernel
+theorem w25_44 : fixedIn 16 44 returns = true := by decide +kernel
+theorem w25_45 : fixedIn 16 45 returns = true := by decide +kernel
+theorem w25_46 : fixedIn 16 46 returns = true := by decide +kernel
+theorem w25_47 : fixedIn 16 47 returns = true := by decide +kernel
+theorem w25_48 : fixedIn 16 48 returns = true := by decide +kernel
+theorem w25_49 : fixedIn 16 49 returns = true := by decide +kernel
+theorem w25_50 : fixedIn 16 50 returns = true := by decide +kernel
+theorem w25_51 : fixedIn 16 51 returns = true := by decide +kernel
+theorem w25_52 : fixedIn 16 52 returns = true := by decide +kernel
+theorem w25_53 : fixedIn 16 53 returns = true := by decide +kernel
+theorem w25_54 : fixedIn 16 54 returns = true := by decide +kernel
+theorem w25_55 : fixedIn 16 55 returns = true := by decide +kernel
+theorem w25_56 : fixedIn 16 56 returns = true := by decide +kernel
+theorem w25_57 : fixedIn 16 57 returns = true := by decide +kernel
+theorem w25_58 : fixedIn 16 58 returns = true := by decide +kernel
+theorem w25_59 : fixedIn 16 59 returns = true := by decide +kernel
+theorem w25_60 : fixedIn 16 60 returns = true := by decide +kernel
+theorem w25_61 : fixedIn 16 61 returns = true := by decide +kernel
+theorem w25_62 : fixedIn 16 62 returns = true := by decide +kernel
+theorem w25_63 : fixedIn 16 63 returns = true := by decide +kernel
+theorem w25_64 : fixedIn 16 64 returns = true := by decide +kernel
+theorem w25_65 : fixedIn 16 65 returns = true := by decide +kernel
+theorem w25_66 : fixedIn 16 66 returns = true := by decide +kernel
+theorem w25_67 : fixedIn 16 67 returns = true := by decide +kernel
+theorem w25_68 : fixedIn 16 68 returns = true := by decide +kernel
+theorem w25_69 : fixedIn 16 69 returns = true := by decide +kernel
+theorem w25_70 : fixedIn 16 70 returns = true := by decide +kernel
+theorem w25_71 : fixedIn 16 71 returns = true := by decide +kernel
+theorem w25_72 : fixedIn 16 72 returns = true := by decide +kernel
+theorem w25_73 : fixedIn 16 73 returns = true := by decide +kernel
+theorem w25_74 : fixedIn 16 74 returns = true := by decide +kernel
+theorem w25_75 : fixedIn 16 75 returns = true := by decide +kernel
+theorem w25_76 : fixedIn 16 76 returns = true := by decide +kernel
+theorem w25_77 : fixedIn 16 77 returns = true := by decide +kernel
+theorem w25_78 : fixedIn 16 78 returns = true := by decide +kernel
+theorem w25_79 : fixedIn 16 79 returns = true := by decide +kernel
+theorem w25_80 : fixedIn 16 80 returns = true := by decide +kernel
+theorem w25_81 : fixedIn 16 81 returns = true := by decide +kernel
+theorem w25_82 : fixedIn 16 82 returns = true := by decide +kernel
+theorem w25_83 : fixedIn 16 83 returns = true := by decide +kernel
+theorem w25_84 : fixedIn 16 84 returns = true := by decide +kernel
+theorem w25_85 : fixedIn 16 85 returns = true := by decide +kernel
+theorem w25_86 : fixedIn 16 86 returns = true := by decide +kernel
+theorem w25_87 : fixedIn 16 87 returns = true := by decide +kernel
+theorem w25_88 : fixedIn 16 88 returns = true := by decide +kernel
+theorem w25_89 : fixedIn 16 89 returns = true := by decide +kernel
+theorem w25_90 : fixedIn 16 90 returns = true := by decide +kernel
+theorem w25_91 : fixedIn 16 91 returns = true := by decide +kernel
+theorem w25_92 : fixedIn 16 92 returns = true := by decide +kernel
+theorem w25_93 : fixedIn 16 93 returns = true := by decide +kernel
+theorem w25_94 : fixedIn 16 94 returns = true := by decide +kernel
+theorem w25_95 : fixedIn 16 95 returns = true := by decide +kernel
+theorem w25_96 : fixedIn 16 96 returns = true := by decide +kernel
+theorem w25_97 : fixedIn 16 97 returns = true := by decide +kernel
+theorem w25_98 : fixedIn 16 98 returns = true := by decide +kernel
+theorem w25_99 : fixedIn 16 99 returns = true := by decide +kernel
+theorem w25_100 : fixedIn 16 100 returns = true := by decide +kernel
+theorem w25_101 : fixedIn 16 101 returns = true := by decide +kernel
+theorem w25_102 : fixedIn 16 102 returns = true := by decide +kernel
+theorem w25_103 : fixedIn 16 103 returns = true := by decide +kernel
+theorem w25_104 : fixedIn 16 104 returns = true := by decide +kernel
+theorem w25_105 : fixedIn 16 105 returns = true := by decide +kernel
+theorem w25_106 : fixedIn 16 106 returns = true := by decide +kernel
+theorem w25_107 : fixedIn 16 107 returns = true := by decide +kernel
+theorem w25_108 : fixedIn 16 108 returns = true := by decide +kernel
+theorem w25_109 : fixedIn 16 109 returns = true := by decide +kernel
+theorem w25_110 : fixedIn 16 110 returns = true := by decide +kernel
+theorem w25_111 : fixedIn 16 111 returns = true := by decide +kernel
+theorem w25_112 : fixedIn 16 112 returns = true := by decide +kernel
+theorem w25_113 : fixedIn 16 113 returns = true := by decide +kernel
+theorem w25_114 : fixedIn 16 114 returns = true := by decide +kernel
+theorem w25_115 : fixedIn 16 115 returns = true := by decide +kernel
+theorem w25_116 : fixedIn 16 116 returns = true := by decide +kernel
+theorem w25_117 : fixedIn 16 117 returns = true := by decide +kernel
+theorem w25_118 : fixedIn 16 118 returns = true := by decide +kernel
+theorem w25_119 : fixedIn 16 119 returns = true := by decide +kernel
+theorem w25_120 : fixedIn 16 120 returns = true := by decide +kernel
+theorem w25_121 : fixedIn 16 121 returns = true := by decide +kernel
+theorem w25_122 : fixedIn 16 122 returns = true := by decide +kernel
+theorem w25_123 : fixedIn 16 123 returns = true := by decide +kernel
+theorem w25_124 : fixedIn 16 124 returns = true := by decide +kernel
+theorem w25_125 : fixedIn 16 125 returns = true := by decide +kernel
+theorem w25_126 : fixedIn 16 126 returns = true := by decide +kernel
+theorem w25_127 : fixedIn 16 127 returns = true := by decide +kernel
+theorem w25_from0 : Between (fun c => fixedIn 16 c returns = true) 0 128 :=
+  ((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((((Between.nil _ 0).snoc w25_0).snoc w25_1).snoc w25_2).snoc w25_3).snoc w25_4).snoc w25_5).snoc w25_6).snoc w25_7).snoc w25_8).snoc w25_9).snoc w25_10).snoc w25_11).snoc w25_12).snoc w25_13).snoc w25_14).snoc w25_15).snoc w25_16).snoc w25_17).snoc w25_18).snoc w25_19).snoc w25_20).snoc w25_21).snoc w25_22).snoc w25_23).snoc w25_24).snoc w25_25).snoc w25_26).snoc w25_27).snoc w25_28).snoc w25_29).snoc w25_30).snoc w25_31).snoc w25_32).snoc w25_33).snoc w25_34).snoc w25_35).snoc w25_36).snoc w25_37).snoc w25_38).snoc w25_39).snoc w25_40).snoc w25_41).snoc w25_42).snoc w25_43).snoc w25_44).snoc w25_45).snoc w25_46).snoc w25_47).snoc w25_48).snoc w25_49).snoc w25_50).snoc w25_51).snoc w25_52).snoc w25_53).snoc w25_54).snoc w25_55).snoc w25_56).snoc w25_57).snoc w25_58).snoc w25_59).snoc w25_60).snoc w25_61).snoc w25_62).snoc w25_63).snoc w25_64).snoc w25_65).snoc w25_66).snoc w25_67).snoc w25_68).snoc w25_69).snoc w25_70).snoc w25_71).snoc w25_72).snoc w25_73).snoc w25_74).snoc w25_75).snoc w25_76).snoc w25_77).snoc w25_78).snoc w25_79).snoc w25_80).snoc w25_81).snoc w25_82).snoc w25_83).snoc w25_84).snoc w25_85).snoc w25_86).snoc w25_87).snoc w25_88).snoc w25_89).snoc w25_90).snoc w25_91).snoc w25_92).snoc w25_93).snoc w25_94).snoc w25_95).snoc w25_96).snoc w25_97).snoc w25_98).snoc w25_99).snoc w25_100).snoc w25_101).snoc w25_102).snoc w25_103).snoc w25_104).snoc w25_105).snoc w25_106).snoc w25_107).snoc w25_108).snoc w25_109).snoc w25_110).snoc w25_111).snoc w25_112).snoc w25_113).snoc w25_114).snoc w25_115).snoc w25_116).snoc w25_117).snoc w25_118).snoc w25_119).snoc w25_120).snoc w25_121).snoc w25_122).snoc w25_123).snoc w25_124).snoc w25_125).snoc w25_126).snoc w25_127
+
+end LeanGCT.Wide.Rings

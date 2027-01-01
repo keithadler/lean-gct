@@ -125,3 +125,6 @@ open LeanGCT
 #print axioms LeanGCT.Classification.Spectra.spectral_classification
 #print axioms LeanGCT.Classification.Spectra.exactly_77
 #print axioms LeanGCT.Classification.complete_widths
+#print axioms LeanGCT.Wide.wider_neighbourhoods
+#print axioms LeanGCT.Wide.no_finite_set
+#print axioms LeanGCT.Drift.conjugate
