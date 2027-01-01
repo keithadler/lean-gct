@@ -304,7 +304,8 @@ $F^3(x)=F(x)$, the collision counts $\Col(F)$ and $\Col(F^2)$, and the
 number of triples with a common image. Each condition is local, so each
 count is the number of closed walks of length $n$ in a fixed finite
 graph. It equals $\operatorname{tr}M^n$ for a fixed zero-one matrix $M$
-and every $n\ge1$. For two rules the difference of one count is therefore
+and every $n\ge1$. Jen~\cite{jen} used this method for fixed points and
+limit cycles of cellular automata on rings. For two rules the difference of one count is therefore
 $\sum_z m_z z^n$, over nonzero algebraic numbers $z$ with integer
 coefficients $m_z$.
 
@@ -412,6 +413,10 @@ isomorphic, and $(S^jF)^b(x)$ is a shift of $F^b(x)$, so the loops through
 $x$ carry the same cyclic sequence of trees. All components therefore
 match.
 \end{proof}
+
+Jen~\cite{jen} already described limit cycles by such shifts. Her Theorem~3
+relates the period of a cycle to $n$, $L$ and $d$ much as the first length
+above does.
 
 \begin{proof}[Proof of Theorem~\ref{wide}]
 (i) Let $r\in W_k$ output one only on the word $0^{k-1}1$. If $n<k$, the
@@ -521,8 +526,16 @@ this property go back to Radchenko's unpublished thesis of 1958 and to
 Yoeli~\cite{yoeli}, and Lempel~\cite{lempel} treated every alphabet. Cutting
 them from a linear recurring sequence, as we do, is also a known method.
 Nellore and Ward~\cite{nellore} survey this history. We include a proof
-because the formalization needs one. What we add is the pair of rules that
-turns such a pattern into a bound on widths. We have not found that bound in
+because the formalization needs one.
+
+Building a rule around a pattern is not new either. Theorem~2 of
+Jen~\cite{jen} starts from any primitive word, takes a rule that fixes it and
+changes the centre cell of every window not found in it, and determines how
+large the radius must be, in terms of the longest repeated subword, for the word and
+its repetitions to be the only fixed points on rings of every size. Our rule
+$F$ instead erases, so that on the other rings every row falls to zero. That
+is what makes $F$ and $S^{-1}F$ isomorphic there and yields a bound on widths.
+Jen does not compare the graphs of two rules. We have not found the bound in
 the literature, but our search was limited.
 
 The theorem is formalized in Lean as \texttt{every\_divisor} and
@@ -847,6 +860,12 @@ with 178 by their numbers of state classes. In our computation the full
 graphs of these pairs differ at every width from 3 through 12, while
 Rules 23 and 178, and Rules 77 and 232, agree at every even width tested.
 
+Jen~\cite{jen} counts the fixed points and limit cycles of a rule on every
+ring size by traces of matrix powers, and treats limit cycles as shifts.
+Both ideas are used here, in Sections~\ref{all} and~\ref{wider}. Her paper
+concerns the attractors of a single rule. It does not consider isomorphism of
+state graphs or ask which sizes separate rules.
+
 Vikrant, Bhattacharjee and Mukherjee~\cite{vikrant} report 129 classes
 using their state-map technique for the four-cell periodic case
 (Table 37 and accompanying discussion). Their definition of isomorphism
@@ -927,6 +946,9 @@ PhD thesis, Technische Universit\"at Dresden, 2017.
 \bibitem{zhu} Q. Zhu and S. Richard.
 \href{https://arxiv.org/abs/2610.10967}{Elementary cellular automata: spectral properties of Koopman operator for finite periodic realizations}.
 arXiv:2610.10967 (2026).
+\bibitem{jen} E. Jen.
+\href{https://projecteuclid.org/journals/communications-in-mathematical-physics/volume-118/issue-4/Cylindrical-cellular-automata/cmp/1104162165.pdf}{Cylindrical cellular automata}.
+\emph{Communications in Mathematical Physics} \textbf{118} (1988), 569--590.
 \bibitem{yoeli} M. Yoeli.
 Binary ring sequences.
 \emph{American Mathematical Monthly} \textbf{69} (1962), no.~9, 852--855.
@@ -963,7 +985,8 @@ first formal proof, which replaces the eigenvalue bounds by integer inequalities
 and congruences. Section~\ref{wider} describes the second, which replaces the
 list of loops by an identity checked on every row. Their statements and
 earlier proofs are unchanged. Theorem~\ref{growth} has been added, and is also
-formalized.
+formalized. The paper now credits Jen~\cite{jen} for counting by traces, for
+describing cycles by shifts and for rules built around a pattern.
 
 \smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
