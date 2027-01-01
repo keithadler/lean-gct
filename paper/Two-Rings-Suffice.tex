@@ -5,7 +5,7 @@
 \definecolor{ink}{HTML}{104D55}
 \definecolor{accent}{HTML}{C2571A}
 \hypersetup{colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink,
-pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor={Keith Adler}}
+pdftitle={Two rings suffice: a complete classification of elementary cellular automata by their state graphs},pdfauthor={Keith Adler}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
@@ -23,33 +23,39 @@ pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor=
 \markright{\small\textsc{Keith Adler}\qquad Two rings suffice}
 \raggedbottom
 \begin{document}
+\abovedisplayshortskip=\abovedisplayskip
+\belowdisplayshortskip=\belowdisplayskip
 \thispagestyle{plain}
 \noindent{\color{ink}\sffamily\small RESEARCH PREPRINT \hfill DISCRETE DYNAMICS}\par
 \noindent{\color{ink}\rule{\linewidth}{1pt}}\par
 \vspace{10pt}
-\noindent{\huge\bfseries Two rings suffice to classify\\[3pt] elementary cellular automata}\par
+\noindent{\huge\bfseries Two rings suffice}\par
+\vspace{5pt}
+\noindent{\Large A complete classification of elementary cellular automata\\[2pt] by their state graphs}\par
 \vspace{8pt}
 \noindent{\large Keith Adler}\par
 \vspace{3pt}
 \noindent{\small Revised 1 January 2027}\par
 \vspace{6pt}
 \begin{abstract}
-Two elementary cellular automata can have isomorphic state graphs on a
-finite ring even when their local rules have no ordinary symmetry in common.
-We prove that testing rings of sizes three and four resolves every such
-ambiguity that can be resolved by any ring size. The bijection may permute
-the entire state space independently at each size. Four integer counts
-recover exactly the 88 classical symmetry classes. Every one of the four
-counts is necessary within this signature. No single ring size suffices,
-and every complete selection from sizes one through four contains both
-three and four. If only the lengths of the loops are kept, or equivalently
-the spectrum of the Koopman operator, exactly 77 classes remain. We also
-determine every complete selection. One odd and one even size always suffice,
-except for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$.
-Rings this small do not suffice for wider neighbourhoods. No fixed finite set
-of sizes works for every neighbourhood, and rules reading four cells already need a
-ring of at least 25 cells. The largest size needed grows at least exponentially with
-the number of cells read. These results are formalized in Lean 4.
+The state graph of a cellular automaton on a finite ring has the
+configurations as vertices and an arrow from each one to its successor.
+Two elementary rules can have isomorphic state graphs on some rings even
+when their local rules have no ordinary symmetry in common. We prove that
+rings of three and four cells together resolve every such ambiguity that
+any ring can resolve. Exactly the 88 classical symmetry classes remain, and
+four integer counts identify them.
+
+We then determine every set of ring sizes that suffices. One odd and one even
+size always do, except for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$, and no
+set without both parities does. If only the lengths of the loops are kept, or
+equivalently the spectrum of the Koopman operator, 77 classes remain. Sizes
+five and six determine them, and again no single size does.
+
+Wider neighbourhoods behave differently. For rules reading $k\ge4$ cells,
+every positive integer below $2^{\lfloor(k-2)/2\rfloor}$ must divide some size in a
+sufficient set, so the largest size needed grows at least exponentially
+in $k$. For $k=4$ it is at least 25. All the theorems are formalized in Lean 4.
 \end{abstract}
 
 \sect{The question}
@@ -81,13 +87,43 @@ including the transient trees. We impose no locality, translation
 equivariance or compatibility between the bijections at different sizes.
 
 \medskip\noindent
+\textbf{Results.}
+Call a set of sizes \emph{complete} if two elementary rules with isomorphic
+graphs at every size in the set have isomorphic graphs at all sizes.
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \emph{Two sizes suffice and one does not.} The set $\{3,4\}$ is
+complete, and the rules fall into exactly the 88 classical classes
+(Theorem~\ref{main}). No single size is complete (Theorem~\ref{single}).
+\item \emph{Every complete set is known.} A set is complete if and only if it
+contains an odd and an even size other than the pairs $\{1,2\}$, $\{2,3\}$ and
+$\{1,4\}$ (Theorem~\ref{allwidths}). For example:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Complete & Not complete\\
+\midrule
+$\{3,4\}$, $\{1,6\}$, $\{2,5\}$ & $\{1,2\}$, $\{2,3\}$, $\{1,4\}$, $\{1,2,3\}$, $\{1,2,4\}$\\
+$\{99,100\}$, $\{1000000,1000001\}$ & all odd sizes together, all even sizes together\\
+\bottomrule
+\end{tabular}
+\end{center}
+\item \emph{Loop lengths alone.} They leave exactly 77 classes, which sizes 5
+and 6 determine and no single size does (Theorem~\ref{spectra}).
+\item \emph{Wider neighbourhoods need exponentially large rings.} For rules
+that read $k\ge4$ consecutive cells, every positive integer below
+$2^{\lfloor(k-2)/2\rfloor}$ divides some size in a complete set
+(Theorem~\ref{growth}).
+\end{itemize}
+
+\medskip\noindent
 \textbf{Interactive examples.}
 The \href{https://keithadler.github.io/lean-gct/zoo.html}{Circuit Zoo}
 visualizes trajectories. The
 \href{https://keithadler.github.io/lean-gct/classify.html}{rule comparison}
 displays the four counts used in the proof.
 
-\newpage
 \sect{Four counts and a finite proof}
 Write $r\sim s$ when $r\sim_n s$ for every $n\geq1$. For a finite
 endomap $F$ define
@@ -111,6 +147,7 @@ number in the orbit by $m(r)$.
 \begin{theorem}\label{main}
 For elementary rules $r,s$ the following conditions are equivalent.
 \begin{enumerate}
+\setlength{\itemsep}{1pt}
 \item $r\sim s$.
 \item $r\sim_3 s$ and $r\sim_4 s$.
 \item $\sig(r)=\sig(s)$.
@@ -146,7 +183,6 @@ witness on all eight inputs for each rule. Section~\ref{verify} gives
 the verification details.
 \end{proof}
 
-\newpage
 \sect{How much each size reveals}
 For a set $S$ of widths, write $\sim_S$ for the intersection of the
 relations $\sim_n$ over $n\in S$. Call $S$ complete if $\sim_S$ equals
@@ -205,7 +241,6 @@ from 88 to 82. Width three alone merges 76 unordered pairs of different
 representatives. Its 40 classes include larger blocks, so counting
 merged pairs and counting lost classes give different answers.
 
-\newpage
 \sect{Why one ring never suffices}\label{one}
 \begin{theorem}\label{single}
 For every positive $n$ there exist rules $r,s$ with $r\sim_n s$ and
@@ -271,7 +306,7 @@ isomorphic. On four cells they are not. The highlighted states are the
 parents of the zero row, itself included. There are four for Rule 24 and
 two for Rule 46.}\label{figgraphs}
 \end{figure}
-\begin{corollary}
+\begin{corollary}\label{parity}
 Every complete finite selection of positive widths contains both an
 odd and an even width.
 \end{corollary}
@@ -286,30 +321,134 @@ width $a$ and an even width $b$ with
 $\{a,b\}\notin\{\{1,2\},\{2,3\},\{1,4\}\}$.
 \end{theorem}
 
-This theorem is formalized in Lean as \texttt{complete\_widths}. We first give a
-computer-assisted proof, which uses eigenvalues and the program
-\path{all_widths.py} in \path{experiments/zoo}. The formal proof does not
-depend on that program and is described afterwards.
+This theorem is formalized in Lean as \texttt{complete\_widths}. The proof is
+computer assisted. It reduces the infinitely many widths to a finite list of
+integer inequalities and congruences. We describe the reduction, work one
+case by hand, and then say what the computer checks.
 
-\begin{proof}
-Necessity follows from the parity condition and the census. A set that
-contains both parities but no permitted pair is one of $\{1,2\}$,
+\medskip\noindent
+\textbf{Necessity.} This follows from the parity condition and the census. A set
+that contains both parities but no permitted pair is one of $\{1,2\}$,
 $\{2,3\}$, $\{1,4\}$, $\{1,2,3\}$ and $\{1,2,4\}$, with 10, 75, 86, 75
 and 86 classes. For sufficiency it is enough to treat a single permitted
 pair $\{a,b\}$.
 
-\emph{Counts as traces.} Consider the numbers of $x\in X_n$ with
+\medskip\noindent
+\textbf{Counts as traces.} Consider the numbers of $x\in X_n$ with
 $F^k(x)=x$ for $k\le4$, with $F^2(x)=F(x)$, with $F^3(x)=F^2(x)$ or with
 $F^3(x)=F(x)$, the collision counts $\Col(F)$ and $\Col(F^2)$, and the
 number of triples with a common image. Each condition is local, so each
 count is the number of closed walks of length $n$ in a fixed finite
 graph. It equals $\operatorname{tr}M^n$ for a fixed zero-one matrix $M$
 and every $n\ge1$. Jen~\cite{jen} used this method for fixed points and
-limit cycles of cellular automata on rings. For two rules the difference of one count is therefore
-$\sum_z m_z z^n$, over nonzero algebraic numbers $z$ with integer
-coefficients $m_z$.
+limit cycles of cellular automata on rings.
 
-\emph{Large widths.} Fix the parity of $n$ and use it to replace $-z$ by
+\medskip\noindent
+\textbf{Bounds for all large widths.} Let $M$ be one of these matrices and fix
+a period $C$. If $(M^C)_{vv}\ge g$ for some vertex $v$, then for all $i,j\ge0$
+\begin{equation}\label{lower}
+  \operatorname{tr}M^{i+Cj}\ \ge\ g^j(M^i)_{vv}.
+\end{equation}
+If a positive integer vector $w$ satisfies $M^Cw\le g\,w$ in every entry, then
+\begin{equation}\label{upper}
+  \operatorname{tr}M^{i+Cj}\ \le\ g^j\sum_u\bigl\lceil (M^iw)_u/w_u\bigr\rceil .
+\end{equation}
+Both follow because $M$ has no negative entries. For the second,
+$(M^{i+Cj})_{uu}w_u\le(M^{i+Cj}w)_u\le g^j(M^iw)_u$. When a lower bound for one rule and an upper bound for another
+share the same $g$, comparing them over one period separates the two rules at
+every later width. Other pairs are separated by residues. If
+$M^{N+C}\equiv M^N\pmod m$, then the traces are periodic modulo $m$ from $N$
+on, and again one period decides.
+
+\medskip\noindent
+\textbf{A complete example.} We show that Rules 4 and 5 have different numbers
+of fixed rows at every width. Under Rule 4 a cell is one exactly when it reads
+010. So a row is fixed when it has no two adjacent ones. Under Rule 5
+a cell is one when it reads 000 or 010, so a row is fixed when it has neither
+two adjacent ones nor three adjacent zeros. Such rows are the closed walks on
+the two-cell words $00$, $01$, $10$, in this order, with the matrices
+\[
+ A=\begin{pmatrix}1&1&0\\0&0&1\\1&1&0\end{pmatrix}\ \text{(Rule 4)},\qquad
+ B=\begin{pmatrix}0&1&0\\0&0&1\\1&1&0\end{pmatrix}\ \text{(Rule 5)}.
+\]
+The word $11$ has no successor and is omitted. The traces of their powers
+are the Lucas and the Perrin numbers. For $n=1,\dots,9$ they are
+\[
+\begin{array}{r|rrrrrrrrr}
+ n&1&2&3&4&5&6&7&8&9\\ \hline
+ \operatorname{tr}A^n&1&3&4&7&11&18&29&47&76\\
+ \operatorname{tr}B^n&0&2&3&2&5&5&7&10&12
+\end{array}
+\]
+and they differ each time. For larger $n$ take the period $C=5$ and $g=5$.
+Direct multiplication gives
+\[
+ A^5=\begin{pmatrix}5&5&3\\3&3&2\\5&5&3\end{pmatrix},\qquad
+ B^5\begin{pmatrix}1\\1\\1\end{pmatrix}=\begin{pmatrix}3\\4\\5\end{pmatrix}
+ \le5\begin{pmatrix}1\\1\\1\end{pmatrix}.
+\]
+So \eqref{lower} holds for $A$ with $v=00$, and \eqref{upper} for $B$ with
+$w=(1,1,1)$. Starting from $n=10+i$ with $0\le i\le4$, they give
+\[
+\begin{array}{l|rrrrr}
+ i&0&1&2&3&4\\ \hline
+ \operatorname{tr}A^{10+i+5j}\ \ge\ 5^j\,\cdot&55&89&144&233&377\\
+ \operatorname{tr}B^{10+i+5j}\ \le\ 5^j\,\cdot&49&65&86&114&151
+\end{array}
+\]
+for every $j\ge0$. The upper line is the larger one in all five columns, so the
+two counts differ at every width $n\ge1$, and so do the graphs.
+The numbers in the last table, the vertex $v$, the vector $w$, $g$ and $C$ form
+the whole certificate.
+
+\medskip\noindent
+\textbf{All pairs.} There are $\binom{88}{2}=3828$ pairs of representatives,
+and each is treated at odd and at even widths separately. A Python program
+proposes the certificates. It uses the period $C=12$ and the widths from
+$N=24$ on, unless a pair needs its own choice. The following table says what
+settles the large widths. When both a growth bound and a residue
+would do, the pair is listed under growth.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Large widths settled by & Even widths & Odd widths\\
+\midrule
+Growth bounds, from a table made once for each rule & 3266 & 3228\\
+Residues, from the same tables & 463 & 335\\
+Growth bounds made for this pair & 45 & 31\\
+Residues made for this pair & 15 & 30\\
+Not settled, and not needed & 39 & 204\\
+\midrule
+Total & 3828 & 3828\\
+\bottomrule
+\end{tabular}
+\end{center}
+The widths from 5 to 23 are settled by comparing counts, where 43
+combinations of a pair and a width need a count chosen for them, and widths 1
+through 4 by the labels of Section~\ref{verify}. A pair of rules that is settled in
+only one parity differs at every width of that parity, which is all that is
+needed. A pair settled in both parities from width 5 on must still differ at
+width 3 or 4, since $\{3,4\}$ is the only permitted pair below 5, and the labels
+confirm this.
+
+The matrices have at most 256 rows, and those of the tables made once for each
+rule at most 64. There are 309 such tables. The longest certificates belong to
+Rules 54 and 110. Their counts are compared up to width 528, and growth takes
+over from there with period 192. The residues made for single pairs use
+periods up to 96 and moduli up to 64. The program
+writes all certificates in about 12 seconds. Checking them took Lean
+about 14 minutes of processor time on an Apple M3, at most 2.9 gigabytes of memory for
+a file, and 94 seconds for the slowest of 46 files, with four running at once.
+
+\medskip\noindent
+\textbf{A second proof.} An earlier proof uses eigenvalues and is carried out by the
+program \path{all_widths.py} in \path{experiments/zoo}. Lean does not depend
+on it.
+
+\emph{Large widths.} For two rules the difference of one count is
+$\sum_z m_z z^n$, over nonzero algebraic numbers $z$ with integer
+coefficients $m_z$. Fix the parity of $n$ and use it to replace $-z$ by
 $z$ where possible. If one real $z_0$ then has modulus larger than every
 remaining $z$, the inequality
 $|m_{z_0}|>\sum_{z\ne z_0}|m_z|\,(|z|/|z_0|)^n$ persists once it holds. The program factors the characteristic
@@ -333,28 +472,11 @@ through 16. If a pair of rules is not separated by the argument above in
 one parity, its graphs differ at every width of the other parity. Hence a
 pair $\{a,b\}$ can fail only through agreement at two widths below 17, and
 the comparison leaves exactly the three listed.
-\end{proof}
 
-\emph{The formal proof.} The Lean proof also writes counts as traces, but it
-uses only integers. Let $M$ be one of the matrices above and fix a period $C$.
-If $(M^C)_{vv}\ge g$ for some vertex $v$, then
-$\operatorname{tr}M^{i+Cj}\ge g^j(M^i)_{vv}$ for all $i,j\ge0$. If a positive
-integer vector $w$ satisfies $M^Cw\le g\,w$ in every entry, then
-\[
-  \operatorname{tr}M^{i+Cj}\le g^j\sum_u\bigl\lceil (M^iw)_u/w_u\bigr\rceil .
-\]
-When a lower bound for one rule and an upper bound for another share the same
-$g$, comparing them over one period separates the two rules at every later
-width of that parity. Other pairs are separated by residues, since
-$M^{N+C}\equiv M^N\pmod m$ makes the traces periodic modulo $m$ from $N$ on.
-Smaller widths are settled by evaluating counts, and widths 1 through 4 by the
-labels of Section~\ref{verify}. The five pairs above need no separate
-treatment. A Python program proposes $v$, $w$, $g$, $C$ and $m$, and Lean's
-kernel checks every inequality and congruence.
-
-A single width can behave irregularly. Width seven merges
+\medskip\noindent
+\textbf{Accidents at one width.} A single width can behave irregularly. Width seven merges
 $(15,105)$, $(60,90)$ and $(150,170)$ in addition to $(10,34)$, $(24,46)$
-and $(136,160)$, which merge at every odd width from 1 through 15.
+and $(136,160)$, which merge at every odd width.
 The theorem says that no such accident survives a second width of the
 other parity, beyond the three small exceptions.
 
@@ -384,32 +506,34 @@ is a multiple of $q$.
 The theorem is formalized in Lean as \texttt{wider\_neighbourhoods}. Parts
 (i) and (ii) have short proofs. Part (iii) uses a finite computation, which
 Lean's kernel repeats. The following lemma explains why some pairs separate
-so late.
+so late. We use it with $X=X_n$ and the shift $S$, but it concerns any finite
+dynamical system with a commuting permutation.
 
-\begin{lemma}\label{drift}
-Let $F:X_n\to X_n$ commute with $S$, and let $j\in\mathbb Z$. For a
-periodic row $x$ let $L\ge1$ be least such that $F^L(x)=S^d x$ for some
-$d$, and let $p$ be the least period of $x$ under $S$. The loop through
-$x$ has length $Lp/\gcd(p,d)$ under $F$ and $Lp/\gcd(p,d+jL)$ under
-$S^jF$. If these lengths agree for every periodic $x$, then $F$ and
-$S^jF$ have isomorphic graphs.
+\begin{lemma}[Drift lemma]\label{drift}
+Let $X$ be a finite set, $S$ a permutation of $X$ and $F:X\to X$ a map with
+$FS=SF$. Let $j\in\mathbb Z$. For a periodic point $x$ of $F$ let $L\ge1$ be
+least such that $F^L(x)=S^d x$ for some $d$, and let $p$ be the least period
+of $x$ under $S$. The loop through $x$ has length $Lp/\gcd(p,d)$ under $F$ and
+$Lp/\gcd(p,d+jL)$ under $S^jF$. If these lengths agree for every periodic $x$,
+then $F$ and $S^jF$ have isomorphic graphs.
 \end{lemma}
 \begin{proof}
-A loop through $x$ first meets the shifts of $x$ after $L$ steps, and
-each further $L$ steps shifts by $d$ under $F$ and by $d+jL$ under $S^jF$.
+A loop through $x$ first meets the $S$-orbit of $x$ after $L$ steps, and
+each further $L$ steps applies $S^d$ under $F$ and $S^{d+jL}$ under $S^jF$.
 This gives the lengths. In particular both maps have the same periodic
-rows.
+points.
 
 For any $x$ let $h(x)$ be the number of steps $F$ needs to reach a
-periodic row, and put $\Phi(x)=S^{-jh(x)}x$. Since $h$ is invariant under
-$S$, the map $\Phi$ is a bijection. It fixes periodic rows, and
-$\Phi(F(x))=S^jF(\Phi(x))$ whenever $h(x)>0$. So each periodic row
-carries the same tree of transient rows under both maps.
+periodic point, and put $\Phi(x)=S^{-jh(x)}x$. Since $h$ is invariant under
+$S$, the map $\Phi$ is a bijection. It fixes periodic points, and
+$\Phi(F(x))=S^jF(\Phi(x))$ whenever $h(x)>0$. So each periodic point
+carries the same tree of transient points under both maps.
 
-Now take the periodic rows $S^aF^b(x)$. There are $Lp$ of them, and both
+Now take the periodic points $S^aF^b(x)$. There are $Lp$ of them, and both
 maps permute them in loops of one common length, by hypothesis the same
-for both. Hence the numbers of loops agree. Trees at shifted rows are
-isomorphic, and $(S^jF)^b(x)$ is a shift of $F^b(x)$, so the loops through
+for both. Hence the numbers of loops agree. Trees at points
+of one $S$-orbit are isomorphic, and $(S^jF)^b(x)$ lies in the $S$-orbit of
+$F^b(x)$, so the loops through
 $x$ carry the same cyclic sequence of trees. All components therefore
 match.
 \end{proof}
@@ -440,7 +564,7 @@ loops of length 5 and Rule 14125 has one.
 \end{proof}
 
 \emph{The formal proof.} Lean proves parts (i) and (ii) as above. It proves
-Lemma~\ref{drift} under the hypothesis that $F^m(x)=x$ exactly when
+Lemma~\ref{drift}, in the same generality, under the hypothesis that $F^m(x)=x$ exactly when
 $(S^jF)^m(x)=x$, for every periodic $x$ and every $m$. For part (iii) it does
 not list the loops. At each width $n\le24$ it applies $F$ a fixed number of
 times to all $2^n$ rows, at most 41 times, and checks that every resulting
@@ -478,13 +602,26 @@ starting row. It returns every 5 steps on the left and only after 25 on
 the right.}\label{figdrift}
 \end{figure}
 
-The largest necessary width grows at least exponentially in $k$.
+Much larger rings are needed as $k$ grows. The next theorem bounds more than
+the largest width: it forces divisors on the whole set.
 
 \begin{theorem}\label{growth}
 Let $A$ be complete for $W_k$, where $k\ge4$, and put
 $r=\lfloor(k-2)/2\rfloor$. Every positive integer $N<2^r$ divides some width
 in $A$. In particular some width in $A$ is at least $2^r-1$.
 \end{theorem}
+\noindent
+The bound grows quickly. It reads
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Cells read, $k$ & 10 & 16 & 20 & 32 & 40 & 64\\
+\midrule
+Some width is at least & 15 & 127 & 511 & 32767 & 524287 & 2147483647\\
+\bottomrule
+\end{tabular}
+\end{center}
 \begin{proof}
 For $N=1$ there is nothing to prove, so let $N\ge2$.
 
@@ -544,7 +681,7 @@ Theorem~\ref{wide}(i) from $k=10$ on. We know no upper bound for the largest
 necessary width that is explicit in $k$.
 
 \sect{What partial information determines}\label{partial}
-\begin{theorem}
+\begin{theorem}\label{deletions}
 Deleting any coordinate of $\sig$ gives a strictly coarser partition
 of the 256 rules. In order from $A$ to $D$, the resulting numbers of
 classes are $76,82,80,51$.
@@ -589,8 +726,23 @@ and $m(s)$ are equal or lie in one of the groups
 \{0,8\},\ \{1,19\},\ \{2,24,46\},\ \{4,12\},\ \{18,126\},\\
 \{36,72\},\ \{128,136\},\ \{130,152\},\ \{132,140\},\ \{162,168\}.
 \end{gather*}
-This gives exactly 77 classes, and sizes 2 through 5 determine them.
+This gives exactly 77 classes. Sizes 5 and 6 together determine them, and no
+single size does.
 \end{theorem}
+
+So two rings suffice here too, but not the same two. By computation,
+loop lengths at sizes 3 and 4 give only 73 classes.
+\begin{center}
+\small
+\begin{tabular}{@{}lcr@{}}
+\toprule
+What is kept & Two sizes that suffice & Classes\\
+\midrule
+The full graph & $\{3,4\}$ & 88\\
+The loop lengths, or the spectrum & $\{5,6\}$ & 77\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 The theorem is formalized in Lean. The groups rest on two observations. Call
 a row \emph{recurrent} if it lies on a loop.
@@ -612,7 +764,7 @@ contains the other.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{spectra}]
-Computing the loop lengths of the 88 representatives at sizes 2 through 5
+Computing the loop lengths of the 88 representatives at sizes 5 and 6
 gives 77 different answers, and the rules left together are the ten groups.
 It remains to treat each group at every size. Recall $P$, $E$ and $\Delta$
 from Section~\ref{one}. Let $N$ be the complement, and put $Q=SP$ and
@@ -650,6 +802,15 @@ least two. So the number of ones never increases, and along a loop every gap
 has length at least two. A run of two or more ones would leave a gap of length
 one behind it. Hence the recurrent rows are the wide rows and the row of all
 ones. Rule 152 acts on them as $S^{-1}$, and Rule 130 acts on them as $S$.
+
+\emph{No single size.} At even $n$ the graphs of Rules 15 and 240 are
+isomorphic by Section~\ref{one}, and $m(240)=170$. At odd $n$ the graphs of Rules 10 and 34
+are isomorphic. To see this, let $F$ be Rule 10. Then $(SFx)_i=x_{i+2}(1-x_i)$, so the
+bijection $x\mapsto(x_{2i})_i$ carries $SF$ to Rule 34. The ones of $F(x)$ lie in
+$Sx$, so $F=S$ on recurrent rows by Lemma~\ref{swap}(ii). A recurrent row of
+least period $p$ under $S$ thus has a loop of length $p$ under $F$ and of
+length $p/\gcd(p,2)$ under $SF$. These agree because $p$ divides $n$ and is
+odd, and Lemma~\ref{drift} applies. Neither pair lies in one of the ten groups.
 \end{proof}
 In particular the graphs of Rules 24 and 46 have the same loops at every
 size. At even sizes they differ only in their transient rows.
@@ -659,45 +820,80 @@ Because $f=E\Delta$ and $g=\Delta E$ hold on every row, associativity gives
 \[
  \Delta f=(\Delta E)\Delta=g\Delta,\qquad Eg=(E\Delta)E=fE,
 \]
-so each of the two rules is a factor of the other, with $\Delta$ and $E$
-themselves as the factor maps. The map $\Delta E$ is Rule 116, which is Rule 46
-conjugated by reflection and by none of the other three transformations; this
-is where the reflection in Lemma~\ref{odd} comes from. The image of $\Delta$ is
-the set of rows of even weight, which $g$ preserves and which contains every
-recurrent row of Rule 46, so the quotient carries that rule's whole recurrent
-dynamics. None of this yields the bijection of Lemma~\ref{odd}: $\Delta$ is
-two-to-one, so the factorization holds at every width and cannot see the
-parity. Writing one system as $AB$ and the other as $BA$ is the shape of an
-elementary strong shift equivalence in the sense of Williams~\cite{williams},
-and factoring an elementary rule into two elementary rules is studied, and
-counted for each of the 88 classes, by Castillo-Ram\'irez and
-Maga\~na-Ch\'avez~\cite{castillo}. Among the pairs of Theorem~\ref{main},
-Rules 24 and 46 are the only one admitting such a
-factorization.\footnote{An enumeration of all $256^2$ ordered pairs of
-radius-one maps finds 4128 whose composite is again elementary, and none of
-them factors any other pair of Theorem~\ref{main} in the two orders. The
-identities of this remark are formalized in Lean as
-\texttt{composition\_orders}, \texttt{delta\_semiconj}, \texttt{ends\_semiconj}
-and \texttt{reflect116}.}
+so $\Delta$ and $E$ intertwine the two rules, one in each direction. Neither is a
+factor map between the full systems, because neither is onto. The image of
+$\Delta$ is the set $V$ of rows of even weight, and for $n\ge2$ the image of $E$
+is $U$, the set of rows without adjacent ones. So $\Delta$ makes $g$ restricted to $V$ a
+factor of $f$, and $E$ makes $f$ restricted to $U$ a factor of $g$. If either map
+were onto $X_n$ it would be a bijection, and the graphs would be isomorphic at that
+width, which Lemma~\ref{odd} excludes for even $n$. Since $V$ and $U$ contain the
+images of $g$ and of $f$, they contain all recurrent rows. By
+Lemma~\ref{swap}(i) the restrictions of $\Delta$ and $E$ to recurrent rows are
+bijections, hence conjugacies between the recurrent dynamics of the two rules,
+at every width.
 
-The other pairs of Theorem~\ref{main} are accounted for elsewhere, and by
-mechanisms unrelated to this one. In each of $(136,160)$ and $(10,34)$ one rule
+The map $\Delta E$ is Rule 116, which is Rule 46
+conjugated by reflection and by none of the other three transformations. This
+is where the reflection in Lemma~\ref{odd} comes from. None of this yields the
+bijection of Lemma~\ref{odd}. The identities hold at every width and cannot see
+the parity. Writing one system as $AB$ and the other as $BA$ is the shape of an
+elementary strong shift equivalence in the sense of Williams~\cite{williams}.
+Writing an elementary rule as a composite of two elementary rules is studied, and
+counted for each of the 88 classes, by Castillo-Ram\'irez and
+Maga\~na-Ch\'avez~\cite{castillo}.
+
+\emph{Comparison with other pairs.} Seven pairs of representatives have
+isomorphic graphs at infinitely many widths for reasons given in this paper or
+its formalization:
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Isomorphic at & Pairs\\
+\midrule
+Every odd width & $(10,34)$, $(24,46)$, $(136,160)$\\
+Every even width & $(15,170)$, $(23,178)$, $(77,232)$\\
+Exactly the multiples of four & $(105,150)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Of these seven, only $(24,46)$ arises by composing two elementary rules in the
+two orders, even if each rule may be replaced by any member of its classical
+orbit. Indeed, among the $256^2$ ordered pairs $(u,v)$ of elementary rules, 4128
+have an elementary composite $uv$. When $vu$ is elementary as well and
+has a different representative, the two representatives form one of
+\[
+ (0,8),\ (1,19),\ (2,46),\ (4,12),\ (18,126),\ (24,46),\ (36,72).
+\]
+By Lemma~\ref{swap}(i) each of these has equal loop lengths at every width, and
+indeed each lies in one of the groups of Theorem~\ref{spectra}. The
+enumeration is a computation outside Lean. The identities for Rules 24 and 46 are formalized as
+\texttt{composition\_orders}, \texttt{delta\_semiconj}, \texttt{ends\_semiconj}
+and \texttt{reflect116}.
+
+The other six pairs have different explanations. In each of $(136,160)$ and $(10,34)$ one rule
 reads two cells one apart and the other reads the same two cells two apart, so
 renumbering the ring by $i\mapsto ci$ with $2c\equiv1$ carries one to the other
 up to a rotation. That renumbering is a bijection of $\mathbb{Z}/n$ exactly
-when $n$ is odd, which is the parity criterion for these two pairs. This is the
+when $n$ is odd. The rotation is then removed by Lemma~\ref{drift}, as in the
+proof of Theorem~\ref{spectra} for $(10,34)$. For $(136,160)$ it does not matter,
+since at odd widths the recurrent rows of Rule 160 are constant. This is the
 scaling operator of Schaller and Svozil~\cite{schaller}, who work on the
-infinite lattice and merge precisely these classes. The even-width pairs
-$(15,170)$, $(23,178)$ and $(77,232)$ are conjugate by the alternating mask of
-Section~\ref{one}, which is Epperlein's~\cite{epperlein}, and $(105,150)$ joins
-$[90]$ by a result of Kurka.
+infinite lattice and merge precisely these classes. At even widths the alternating
+mask of Section~\ref{one}, which is Epperlein's~\cite{epperlein}, conjugates Rule
+23 to 178 and Rule 77 to 232. It conjugates Rule 15 to 240, and reflection then
+leads to 170. Finally, $(105,150)$ joins
+$[90]$ by a result of Kurka. On finite rings the criterion $4\mid n$ is formalized as
+\texttt{wolfram\_150\_105}.
 
 Rules 24 and 46 are in none of these. They are merged by no scaling class, they
 are not among Epperlein's conjugate pairs, and that classification is
-exhaustive. Since a bijective translation-invariant block map would be a
-topological conjugacy, no block map of any radius carries Rule 24 to Rule 46,
-and the isomorphism of Theorem~\ref{main} at odd widths is not the restriction
-of anything defined on $\{0,1\}^{\mathbb{Z}}$.
+exhaustive. A bijective translation-invariant block map would be a
+topological conjugacy, so no bijective block map of any radius carries Rule 24 to
+Rule 46 on $\{0,1\}^{\mathbb Z}$. Block maps that are not bijective do
+intertwine them, and $\Delta$ and $E$ are examples. The isomorphisms of
+Lemma~\ref{odd} at odd widths are therefore not the restrictions of one
+conjugacy defined on $\{0,1\}^{\mathbb{Z}}$.
 \end{remark}
 \begin{figure}[htbp]
 \centering
@@ -706,8 +902,9 @@ of anything defined on $\{0,1\}^{\mathbb{Z}}$.
 Taking differences and then marking run ends gives Rule 24; marking run ends
 and then taking differences gives Rule 116, which is Rule 46 after reflection.
 Below: the resulting square. Applying $\Delta$ to a row and to its Rule 24
-image lands on the same place, so $\Delta$ carries Rule 24 onto reflected Rule
-46. The map $E$ carries it back the other way.}\label{figorders}
+image lands on the same place, so $\Delta$ intertwines Rule 24 with reflected
+Rule 46. The map $E$ does the same in the other direction. Neither map is onto
+all rows.}\label{figorders}
 \end{figure}
 
 \sect{Verification and reproducibility}\label{verify}
@@ -746,10 +943,37 @@ pair list is obtained by retaining $r<s$ with equal $L_4$ among those
 representatives.
 
 \medskip\noindent
-\textbf{Proof map.} The source distribution uses Lean 4.36.0 and the
-matching release of Mathlib. The following modules are in
-\texttt{LeanGCT/}. The file \texttt{Audit.lean} traverses the imported
-project theorems and checks their axiom dependencies.
+\textbf{Formal statements.} The source is at
+\url{https://github.com/keithadler/lean-gct}. It uses Lean 4.36.0 and the
+matching release of Mathlib. The file \texttt{Audit.lean} goes through all
+theorems of the project and checks that they depend only on Lean's three standard axioms,
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. In
+particular no compiled code is trusted. These declarations state the
+numbered results.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Declarations\\
+\midrule
+Theorem~\ref{main} & \texttt{two\_widths}, \texttt{complete}, \texttt{classification}, \texttt{exactly\_88}\\
+Theorem~\ref{threshold} & \texttt{threshold}\\
+Theorem~\ref{single} & \texttt{one\_width\_never\_suffices}\\
+Lemma~\ref{odd} & \texttt{wolfram\_24\_46}\\
+Corollary~\ref{parity} & \texttt{both\_parities}\\
+Theorem~\ref{allwidths} & \texttt{complete\_widths}\\
+Theorem~\ref{wide} & \texttt{wider\_neighbourhoods}\\
+Lemma~\ref{drift} & \texttt{Drift.conjugate}\\
+Theorem~\ref{growth} & \texttt{every\_divisor}, \texttt{exponential}\\
+Theorem~\ref{deletions} & \texttt{irredundant}, \texttt{deletion0} to \texttt{deletion3}\\
+Theorem~\ref{spectra} & \texttt{spectral\_classification}, \texttt{exactly\_77},\\
+ & \texttt{five\_and\_six}, \texttt{one\_width\_never\_spectral}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\medskip\noindent
+\textbf{Proof map.} The following modules are in \texttt{LeanGCT/}.
 \begin{center}
 \small
 \begin{tabular}{@{}ll@{}}
@@ -766,6 +990,7 @@ Module & Result or role\\
 \texttt{PairCounts} & Width-three pair count and width-four pair list\\
 \texttt{Spectrum} & Characteristic polynomials and return counts\\
 \texttt{Spectra}, \texttt{SpectraCount} & Loop lengths, spectra and 77 classes\\
+\texttt{SpectralWidths} & Sizes 5 and 6 for spectra, and no single size\\
 \texttt{Walk}, \texttt{Counts}, \texttt{Growth} & Counts as traces, growth bounds and residues\\
 \texttt{Certificate}, \texttt{Machine}, \texttt{Pairs} & Certificate checkers for pairs of rules\\
 \texttt{Widths} & Every complete selection, Theorem~\ref{allwidths}\\
@@ -798,7 +1023,7 @@ certificates for Theorem~\ref{allwidths} with
 Theorem~\ref{wide}(iii) are written by
 \path{experiments/zoo/ring_certificates.py}. All three generators are outside the trusted proof. The finite checks in these
 modules use kernel reduction. The program \path{all_widths.py} belongs to
-the eigenvalue proof in Section~\ref{all}, and Lean does not use it. Nor does
+the second proof in Section~\ref{all}, and Lean does not use it. Nor does
 it use the two \path{four_cells} programs.
 
 \medskip\noindent
@@ -837,8 +1062,8 @@ the study of cellular automaton dynamics the state vector carried by each node
 is part of the object being compared, so two basin fields whose nodes carry
 different states are properly regarded as different, and the rules as having
 different dynamics, however their topologies may coincide. Rules 24 and 46 at
-odd widths are exactly of this kind: the fields agree in shape throughout and
-no vertex keeps its label. The agreement studied here is therefore visible
+odd widths are exactly of this kind. The fields agree in shape throughout, but
+matching vertices in general carry different states. The agreement studied here is therefore visible
 only once the labels are set aside, which is not the view the atlas was built
 to take. For the dynamics the atlas records, the labelled view is the
 appropriate default. The two readings are complementary, and the present
@@ -959,34 +1184,10 @@ Binary ring sequences.
 \href{https://arxiv.org/abs/2108.07759}{Arbitrary-length analogs to de Bruijn sequences}.
 arXiv:2108.07759 (2021).
 \end{thebibliography}
-\noindent\textit{Revision note, 29 December 2026.} Section~\ref{earlier} now credits
-the atlas of Wuensche and Lesser~\cite{wuensche}, whose tables already show the
-agreement of Rules 24 and 46 at odd sizes up to 15. It also explains why the
-129 classes of Vikrant, Bhattacharjee and Mukherjee~\cite{vikrant} are
-consistent with our 82. The theorems and proofs are unchanged.
-
-\smallskip
-\noindent\textit{Revision note, 30 December 2026.} Remark~\ref{order} is new. It
-records that $f=E\Delta$ and $g=\Delta E$ hold on every row, so that each of
-Rules 24 and 46 is a factor of the other and $\Delta E$ is Rule 116, and it
-credits Williams~\cite{williams} and Castillo-Ram\'irez and
-Maga\~na-Ch\'avez~\cite{castillo}. The \emph{Swaps} paragraph in the proof of
-Theorem~\ref{spectra} now states these identities on every row rather than on
-$U$ alone. Remark~\ref{order} also now places the other pairs of
-Theorem~\ref{main}: Rules 10 and 34 and Rules 136 and 160 are merged by the
-scaling operator of Schaller and Svozil~\cite{schaller}, the even-width pairs
-by Epperlein's conjugacy~\cite{epperlein}, and Rules 24 and 46 by neither.
-The theorems and their proofs are unchanged.
-
-\smallskip
-\noindent\textit{Revision note, 1 January 2027.} Theorems~\ref{allwidths}
-and~\ref{wide} are now formalized in Lean. Section~\ref{all} describes the
-first formal proof, which replaces the eigenvalue bounds by integer inequalities
-and congruences. Section~\ref{wider} describes the second, which replaces the
-list of loops by an identity checked on every row. Their statements and
-earlier proofs are unchanged. Theorem~\ref{growth} has been added, and is also
-formalized. The paper now credits Jen~\cite{jen} for counting by traces, for
-describing cycles by shifts and for rules built around a pattern.
+\noindent\textit{Revision note.} This version, of 1 January 2027, corrects
+Remark~\ref{order}. An earlier version said that each of Rules 24 and 46 is a factor of the
+other. The maps $\Delta$ and $E$ intertwine the two rules but are not onto. The
+earlier changes are listed in \path{paper/HISTORY.md} in the source.
 
 \smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof

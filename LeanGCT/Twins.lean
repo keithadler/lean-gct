@@ -63,8 +63,9 @@ theorem intertwine (s : Row n) (hs : Sparse s) : ends (pair s) = f s := by
 /-! ### The two rules are the two composition orders of one pair of local maps
 
 `rule24 = ends ∘ delta` is `local24`.  The other order, `delta ∘ ends`, is
-Rule 116, which is Rule 46 in reflected coordinates.  Each rule is therefore a
-factor of the other, with `delta` and `ends` themselves as the factor maps.
+Rule 116, which is Rule 46 in reflected coordinates.  So `delta` and
+`ends` intertwine the two rules, one in each direction. Neither map is onto, so neither
+rule is a factor of the other as a full system.
 This is the shape of an elementary strong shift equivalence; it does not by
 itself give a conjugacy, because `delta` is two-to-one. -/
 

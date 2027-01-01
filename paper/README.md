@@ -1,6 +1,8 @@
-# Two rings suffice to classify elementary cellular automata
+# Two rings suffice
 
-[Preprint](../docs/Two-Rings-Suffice.pdf) · [LaTeX](Two-Rings-Suffice.tex) · [Interactive comparison](https://keithadler.github.io/lean-gct/classify.html)
+A complete classification of elementary cellular automata by their state graphs.
+
+[Preprint](../docs/Two-Rings-Suffice.pdf) · [LaTeX](Two-Rings-Suffice.tex) · [Interactive comparison](https://keithadler.github.io/lean-gct/classify.html) · [Revision history](HISTORY.md)
 
 From the repository root with Elan, Git and Python 3 installed, run
 
@@ -21,7 +23,7 @@ Node.js enables the additional browser trace checks. The Lean proofs use the too
 
 `four_cells.c` shows that the four-cell Rules 7739 and 14125 have isomorphic graphs on every ring of 1 to 24 cells and different graphs on 25. `four_cells.py` compares their full graphs separately at widths 1 through 16. It also checks three pairs of rules showing that no two of the widths 1 through 14 separate every pair of four-cell rules that the fourteen separate together. Both are outside Lean, which proves the statement about Rules 7739 and 14125 separately, in Neighbourhoods.lean. The three other pairs are checked only by the Python program.
 
-`spectra.py` compares the spectra of the Koopman operators, with multiplicities, at widths 1 through 14. They give 77 classes. [SPECTRA.md](../SPECTRA.md) proves that this count is exact over all widths. The proof is formalized in Lean, in Spectrum.lean, Spectra.lean and SpectraCount.lean.
+`spectra.py` compares the spectra of the Koopman operators, with multiplicities, at widths 1 through 14. They give 77 classes. [SPECTRA.md](../SPECTRA.md) proves that this count is exact over all widths. The proof is formalized in Lean, in Spectrum.lean, Spectra.lean, SpectraCount.lean and SpectralWidths.lean.
 
 To regenerate the permutation witnesses, run `python3 experiments/zoo/small_certificates.py`, then rerun the checks. `python3 experiments/zoo/width_certificates.py` does the same for the certificates in LeanGCT/Widths, in about ten seconds, and `python3 experiments/zoo/ring_certificates.py` for the checks in LeanGCT/Rings. The two figures are drawn from computed graphs by `python3 experiments/zoo/figures.py`. To typeset the paper, run `tectonic -o docs paper/Two-Rings-Suffice.tex`.
 
@@ -42,4 +44,5 @@ All paths below are relative to LeanGCT. The small-ring results belong to the Le
 | Wider neighbourhoods need larger rings | Wide.lean, Neighbourhoods.lean | wider_neighbourhoods, no_finite_set, same_below_25, differ_at_25 |
 | Exponential growth of the largest width | Patterns.lean, Cycles.lean | Patterns.every_divisor, Patterns.exponential |
 | Spectra and 77 classes | Spectrum.lean, Spectra.lean, SpectraCount.lean | charpoly_iff, spectral_classification, five_cells, exactly_77 |
+| Widths 5 and 6 suffice for spectra, and no single width does | SpectralWidths.lean | five_and_six, one_width_never_spectral |
 | Representative pairs merged at widths 3 and 4 | PairCounts.lean | mem_ties, pairs3, pairs4 |

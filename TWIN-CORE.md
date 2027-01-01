@@ -24,7 +24,7 @@ group {2, 24, 46}.
 | | Question | Answer |
 |---|---|---|
 | 1 | Do 24 and 46 have the same minimal automaton? | Isomorphic at odd widths, not at even. Minimisation does **not** collapse the even obstruction; it preserves it and makes it 250× cheaper to see. |
-| 2 | Is there a common factor system? | **Yes, exact, and proved in Lean for every width.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each is a factor of the other. Among the seven twin pairs only 24/46 factors this way. It holds at every width, so it does *not* explain the odd-only criterion. |
+| 2 | Is there a common structure? | **Yes, exact, and proved in Lean for every width.** `F₂₄ = ends∘delta` and `rev∘F₄₆∘rev = delta∘ends`: the two rules are the two composition orders of one pair of radius-1 local maps, so each map intertwines the two rules (neither map is onto, so this is not a factor relation between the full systems). Among the seven twin pairs only 24/46 factors this way. It holds at every width, so it does *not* explain the odd-only criterion. |
 | 3 | Is the conjugacy local? | **No cellular map of radius ≤ 3 realises any conjugacy, on any ring size.** The only local intertwiners at all are the constant map and the 2-to-1 run-boundary map. |
 | 4 | Do complex rules have twins? | No. Over widths 3–20 and all 88 symmetry classes, every pair agreeing at a width ≥ 6 is either class 1/2 or additive. |
 
@@ -125,10 +125,13 @@ delta . F24  = delta . ends . delta = F46' . delta      (delta is 2-to-1)
 ends  . F46' = ends . delta . ends  = F24  . ends       (ends is onto the sparse rows)
 ```
 
-So each rule is a factor of the other, and the factor maps are the two letters
-themselves. `delta`'s image is exactly the even-weight rows, which are
+So the two letters themselves intertwine the two rules, one in each direction.
+They are not factor maps between the full systems, because neither is onto: an
+onto map between finite sets of equal size would be a bijection, and the graphs
+are not isomorphic at even widths. `delta`'s image is exactly the even-weight rows, which are
 `F₄₆'`-invariant and contain the whole of `core(F₄₆)`, so the recurrent dynamics
-of Rule 46 is a genuine quotient of Rule 24 — not merely of a fragment.
+of Rule 46 lies in a genuine quotient of Rule 24, namely `F₄₆'` on the
+even-weight rows.
 
 **What this does and does not explain.** Read plainly: the factorisation holds
 at *every* width, even widths included, so it cannot by itself be the reason for
@@ -179,7 +182,7 @@ The additions are four, and no more:
    `U`*. The identities here are **global**, on every row, which is what makes
    "one pair of maps in two orders" a statement about the rules themselves
    rather than about their recurrent parts.
-2. The two global factor maps, `Δf = gΔ` and `Eg = fE`, holding everywhere
+2. The two global intertwining maps, `Δf = gΔ` and `Eg = fE`, holding everywhere
    rather than on loops.
 3. `delta ∘ ends` is Rule 116, which is Rule 46 under reflection **and under
    none of the other three transformations** — which is where the reflection in

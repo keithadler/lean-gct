@@ -4,7 +4,7 @@
 
 {0, 8}, {1, 19}, {2, 24, 46}, {4, 12}, {18, 126}, {36, 72}, {128, 136}, {130, 152}, {132, 140}, {162, 168}.
 
-So there are exactly 77 spectral classes, and sizes 2 through 5 already separate them.
+So there are exactly 77 spectral classes, and sizes 5 and 6 already separate them. No single size does.
 
 The theorem is formalized in Lean, with spectra stated as characteristic polynomials of complex matrices. The proof below is the readable version. [spectra_proof.py](experiments/zoo/spectra_proof.py) separately tests its steps on small rings.
 
@@ -13,6 +13,7 @@ The theorem is formalized in Lean, with spectra stated as characteristic polynom
 | Equal characteristic polynomials mean equal return counts | [Spectrum.lean](LeanGCT/Spectrum.lean) | charpoly_iff |
 | The ten groups agree at every width | [Spectra.lean](LeanGCT/Spectra.lean) | p0_8 through p162_168 |
 | Widths 2 to 5 separate the rest | [SpectraCount.lean](LeanGCT/SpectraCount.lean) | five_cells |
+| Widths 5 and 6 suffice, and no single width does | [SpectralWidths.lean](LeanGCT/SpectralWidths.lean) | five_and_six, one_width_never_spectral |
 | The theorem, and the number 77 | [SpectraCount.lean](LeanGCT/SpectraCount.lean) | spectral_classification, exactly_77 |
 
 Lean counts the rows with Fᵏ(x) = x for each k in place of loops of each length. The two lists determine each other.
@@ -21,7 +22,7 @@ Lean counts the rows with Fᵏ(x) = x for each k in place of loops of each lengt
 
 The matrix of F on the 2ⁿ rows has characteristic polynomial zᵗ ∏(z^L − 1), with one factor for each loop, L its length and t the number of rows on no loop. The spectrum with multiplicities and the list of loop lengths therefore determine each other. Call a row *recurrent* if it lies on a loop. F permutes the recurrent rows.
 
-**At least 77.** Computing the loop lengths of all 88 representatives at widths 2 to 5 gives 77 different answers. The rules that remain together are the ten groups above.
+**At least 77.** Computing the loop lengths of all 88 representatives at widths 5 and 6 gives 77 different answers. The rules that remain together are the ten groups above.
 
 **At most 77.** It remains to show that the rules in each group have the same loop lengths at every width.
 
