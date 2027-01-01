@@ -31,7 +31,7 @@ pdftitle={Two rings suffice to classify elementary cellular automata},pdfauthor=
 \vspace{8pt}
 \noindent{\large Keith Adler}\par
 \vspace{3pt}
-\noindent{\small Revised 30 December 2026}\par
+\noindent{\small Revised 1 January 2027}\par
 \vspace{6pt}
 \begin{abstract}
 Two elementary cellular automata can have isomorphic state graphs on a
@@ -43,10 +43,10 @@ recover exactly the 88 classical symmetry classes. Every one of the four
 counts is necessary within this signature. No single ring size suffices,
 and every complete selection from sizes one through four contains both
 three and four. If only the lengths of the loops are kept, or equivalently
-the spectrum of the Koopman operator, exactly 77 classes remain. These results
-are formalized in Lean 4. We also determine every complete selection. One odd and one even size always suffice, except
-for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$. That last theorem has a
-computer-assisted proof outside Lean, using certified eigenvalue bounds.
+the spectrum of the Koopman operator, exactly 77 classes remain. We also
+determine every complete selection. One odd and one even size always suffice,
+except for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$. These results are
+formalized in Lean 4.
 Rings this small do not suffice for wider neighbourhoods. No fixed finite set
 of sizes works for every neighbourhood, and rules reading four cells already need a
 ring of at least 25 cells.
@@ -286,8 +286,10 @@ width $a$ and an even width $b$ with
 $\{a,b\}\notin\{\{1,2\},\{2,3\},\{1,4\}\}$.
 \end{theorem}
 
-This theorem has a computer-assisted proof that is outside Lean. The
-program is \path{all_widths.py}, in \path{experiments/zoo}.
+This theorem is formalized in Lean as \texttt{complete\_widths}. We first give a
+computer-assisted proof, which uses eigenvalues and the program
+\path{all_widths.py} in \path{experiments/zoo}. The formal proof does not
+depend on that program and is described afterwards.
 
 \begin{proof}
 Necessity follows from the parity condition and the census. A set that
@@ -331,6 +333,23 @@ one parity, its graphs differ at every width of the other parity. Hence a
 pair $\{a,b\}$ can fail only through agreement at two widths below 17, and
 the comparison leaves exactly the three listed.
 \end{proof}
+
+\emph{The formal proof.} The Lean proof also writes counts as traces, but it
+uses only integers. Let $M$ be one of the matrices above and fix a period $C$.
+If $(M^C)_{vv}\ge g$ for some vertex $v$, then
+$\operatorname{tr}M^{i+Cj}\ge g^j(M^i)_{vv}$ for all $i,j\ge0$. If a positive
+integer vector $w$ satisfies $M^Cw\le g\,w$ in every entry, then
+\[
+  \operatorname{tr}M^{i+Cj}\le g^j\sum_u\bigl\lceil (M^iw)_u/w_u\bigr\rceil .
+\]
+When a lower bound for one rule and an upper bound for another share the same
+$g$, comparing them over one period separates the two rules at every later
+width of that parity. Other pairs are separated by residues, since
+$M^{N+C}\equiv M^N\pmod m$ makes the traces periodic modulo $m$ from $N$ on.
+Smaller widths are settled by evaluating counts, and widths 1 through 4 by the
+labels of Section~\ref{verify}. The five pairs above need no separate
+treatment. A Python program proposes $v$, $w$, $g$, $C$ and $m$, and Lean's
+kernel checks every inequality and congruence.
 
 A single width can behave irregularly. Width seven merges
 $(15,105)$, $(60,90)$ and $(150,170)$ in addition to $(10,34)$, $(24,46)$
@@ -660,9 +679,13 @@ Module & Result or role\\
 \texttt{PairCounts} & Width-three pair count and width-four pair list\\
 \texttt{Spectrum} & Characteristic polynomials and return counts\\
 \texttt{Spectra}, \texttt{SpectraCount} & Loop lengths, spectra and 77 classes\\
+\texttt{Walk}, \texttt{Counts}, \texttt{Growth} & Counts as traces, growth bounds and residues\\
+\texttt{Certificate}, \texttt{Machine}, \texttt{Pairs} & Certificate checkers for pairs of rules\\
+\texttt{Widths} & Every complete selection, Theorem~\ref{allwidths}\\
 \bottomrule
 \end{tabular}
 \end{center}
+\newpage
 \noindent
 From the root of the accompanying source tree, with Lean managed by
 Elan and Python 3 available, run
@@ -679,9 +702,12 @@ python3 experiments/zoo/four_cells.py
 The first command fetches Mathlib's build cache. The second builds
 the project and runs the proof audit and project checks. The supplied
 permutations can be regenerated with
-\texttt{python3 experiments/zoo/small\_certificates.py}. Their
-generator is outside the trusted proof. The finite checks in the new
-modules use kernel reduction.
+\texttt{python3 experiments/zoo/small\_certificates.py}, and the
+certificates for Theorem~\ref{allwidths} with
+\texttt{python3 experiments/zoo/width\_certificates.py}. Both
+generators are outside the trusted proof. The finite checks in these
+modules use kernel reduction. The program \path{all_widths.py} belongs to
+the eigenvalue proof in Section~\ref{all}, and Lean does not use it.
 
 \medskip\noindent
 \textbf{Independent check.} The third command uses only Python's standard
@@ -775,7 +801,7 @@ two-width criterion. This literature comparison cannot establish
 priority. The criterion concerns elementary binary rules on synchronous
 periodic rings. Section~\ref{wider} shows that it does not extend to wider
 neighbourhoods with rings this small. We have not studied larger alphabets.
-Theorems~\ref{allwidths} and~\ref{wide} have not been formalized.
+Theorem~\ref{wide} has not been formalized.
 
 \sect{Acknowledgments}
 We thank Andrew Wuensche for helpful correspondence on this material and on
@@ -845,8 +871,14 @@ by Epperlein's conjugacy~\cite{epperlein}, and Rules 24 and 46 by neither.
 The theorems and their proofs are unchanged.
 
 \smallskip
+\noindent\textit{Revision note, 1 January 2027.} Theorem~\ref{allwidths} is now
+formalized in Lean. Section~\ref{all} describes the formal proof, which replaces
+the eigenvalue bounds by integer inequalities and congruences. The statement
+and the earlier proof are unchanged.
+
+\smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
-Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorem~\ref{spectra} and of Remark~\ref{order}, literature review and drafting.
+Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorems~\ref{allwidths} and~\ref{spectra} and of Remark~\ref{order}, literature review and drafting.
 \endgroup
 \end{document}
