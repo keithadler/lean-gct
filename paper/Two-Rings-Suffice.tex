@@ -516,6 +516,15 @@ all ones, since $C$ has distinct subwords. So $S^{-1}F$ fixes only zero, and
 the graphs differ. Hence some width in $A$ is a multiple of $N$.
 \end{proof}
 
+The patterns in the first step are not new. Binary words of every length with
+this property go back to Radchenko's unpublished thesis of 1958 and to
+Yoeli~\cite{yoeli}, and Lempel~\cite{lempel} treated every alphabet. Cutting
+them from a linear recurring sequence, as we do, is also a known method.
+Nellore and Ward~\cite{nellore} survey this history. We include a proof
+because the formalization needs one. What we add is the pair of rules that
+turns such a pattern into a bound on widths. We have not found that bound in
+the literature, but our search was limited.
+
 The theorem is formalized in Lean as \texttt{every\_divisor} and
 \texttt{exponential}, by the same proof. It improves the bound of
 Theorem~\ref{wide}(i) from $k=10$ on. We know no upper bound for the largest
@@ -918,6 +927,15 @@ PhD thesis, Technische Universit\"at Dresden, 2017.
 \bibitem{zhu} Q. Zhu and S. Richard.
 \href{https://arxiv.org/abs/2610.10967}{Elementary cellular automata: spectral properties of Koopman operator for finite periodic realizations}.
 arXiv:2610.10967 (2026).
+\bibitem{yoeli} M. Yoeli.
+Binary ring sequences.
+\emph{American Mathematical Monthly} \textbf{69} (1962), no.~9, 852--855.
+\bibitem{lempel} A. Lempel.
+\href{https://doi.org/10.1016/0097-3165(71)90029-X}{$m$-ary closed sequences}.
+\emph{Journal of Combinatorial Theory, Series A} \textbf{10} (1971), no.~3, 253--258.
+\bibitem{nellore} A. Nellore and R. Ward.
+\href{https://arxiv.org/abs/2108.07759}{Arbitrary-length analogs to de Bruijn sequences}.
+arXiv:2108.07759 (2021).
 \end{thebibliography}
 \noindent\textit{Revision note, 29 December 2026.} Section~\ref{earlier} now credits
 the atlas of Wuensche and Lesser~\cite{wuensche}, whose tables already show the
@@ -944,7 +962,7 @@ and~\ref{wide} are now formalized in Lean. Section~\ref{all} describes the
 first formal proof, which replaces the eigenvalue bounds by integer inequalities
 and congruences. Section~\ref{wider} describes the second, which replaces the
 list of loops by an identity checked on every row. Their statements and
-earlier proofs are unchanged. Theorem~\ref{growth} is new, and is also
+earlier proofs are unchanged. Theorem~\ref{growth} has been added, and is also
 formalized.
 
 \smallskip
