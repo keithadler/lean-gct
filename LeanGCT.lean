@@ -28,3 +28,4 @@ public import LeanGCT.Parity
 public import LeanGCT.Spectrum
 public import LeanGCT.Spectra
 public import LeanGCT.SpectraCount
+public import LeanGCT.Widths

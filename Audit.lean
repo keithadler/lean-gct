@@ -124,3 +124,4 @@ open LeanGCT
 #print axioms LeanGCT.Classification.Spectra.five_cells
 #print axioms LeanGCT.Classification.Spectra.spectral_classification
 #print axioms LeanGCT.Classification.Spectra.exactly_77
+#print axioms LeanGCT.Classification.complete_widths
