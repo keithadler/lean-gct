@@ -48,7 +48,8 @@ determine every complete selection. One odd and one even size always suffice,
 except for the pairs $\{1,2\}$, $\{2,3\}$ and $\{1,4\}$.
 Rings this small do not suffice for wider neighbourhoods. No fixed finite set
 of sizes works for every neighbourhood, and rules reading four cells already need a
-ring of at least 25 cells. These results are formalized in Lean 4.
+ring of at least 25 cells. The largest size needed grows at least exponentially with
+the number of cells read. These results are formalized in Lean 4.
 \end{abstract}
 
 \sect{The question}
@@ -462,8 +463,7 @@ separate together. Rules 33236 and 38396 agree at widths 1 through 13 and
 differ at 14. Rules 37020 and 51188 agree at all fourteen except 10. Rules
 2030 and 22386 agree at widths 10 and 14 and differ at 3. The program
 \path{four_cells.py} checks these three pairs by full graph comparison. We do
-not know a complete set for $W_4$, nor whether 25 is the best bound. How
-fast the largest necessary width grows with $k$ is open.
+not know a complete set for $W_4$, nor whether 25 is the best bound.
 \begin{figure}[htbp]
 \centering
 \input{fig-drift}
@@ -472,6 +472,54 @@ down from 0 to 25, and dark cells are ones. Highlighted rows equal the
 starting row. It returns every 5 steps on the left and only after 25 on
 the right.}\label{figdrift}
 \end{figure}
+
+The largest necessary width grows at least exponentially in $k$.
+
+\begin{theorem}\label{growth}
+Let $A$ be complete for $W_k$, where $k\ge4$, and put
+$r=\lfloor(k-2)/2\rfloor$. Every positive integer $N<2^r$ divides some width
+in $A$. In particular some width in $A$ is at least $2^r-1$.
+\end{theorem}
+\begin{proof}
+For $N=1$ there is nothing to prove, so let $N\ge2$.
+
+\emph{A pattern.} We first find a cyclic binary word $C$ of length $N$ whose
+$N$ cyclic subwords of length $r$ are distinct. Let $g$ generate the
+multiplicative group of the field $K$ with $2^r$ elements, and let
+$\lambda:K\to\mathbb F_2$ be linear and nonzero. Since $g$ satisfies a
+linear recurrence of order at most $r$ and its powers are all the nonzero
+elements of $K$, an element $z$ with $\lambda(zg^i)=0$ for $0\le i<r$ is zero. Choose
+$c\ne0$ with $\lambda(cg^{i+N})=\lambda(cg^i)$ for $0<i<r$. If $g^N=1$, any $c$
+works. Otherwise these are $r-1$ linear conditions on $c(g^N-1)$ in a space of
+dimension $r$. Let $C$ have letters
+$\lambda(cg),\dots,\lambda(cg^N)$. Its subwords of length $r$ are then
+$\lambda(cg^i),\dots,\lambda(cg^{i+r-1})$ for $1\le i\le N$. They are distinct
+because $g,\dots,g^N$ are.
+
+\emph{Two rules.} Let $F$ keep a one at cell $i$ when $x_i,\dots,x_{i+2r}$ is
+a subword of $C$ repeated cyclically, and write zero everywhere else. Then
+$F$ and $S^{-1}F$ both lie in $W_k$. Since $F$ only removes ones, its
+periodic rows are fixed.
+
+Let $x\ne0$ be fixed. Some $x_i=1$, and the $2r+1$ cells from $i$ on follow
+$C$. Among any $r+1$ consecutive letters of $C$ there is a one, for otherwise
+two neighbouring subwords of length $r$ would both be zero. So there is a one
+at some $i+s$ with $1\le s\le r+1$. The $2r+1$ cells from $i+s$ on also follow
+$C$, and the two stretches share at least $r$ cells, which determine the
+place in $C$. Repeating this, all of $x$ follows $C$, and $N$ divides $n$.
+
+If $N\nmid n$, the only periodic row of $F$ is therefore zero. It is fixed by
+$F$ and by $S^{-1}F$, so the two graphs are isomorphic by Lemma~\ref{drift}.
+At $n=N$ the rule $F$ fixes both $C$ and zero. A row $x$ fixed by $S^{-1}F$ satisfies
+$F(x)=Sx$, so $x_{i+1}\le x_i$ for every $i$ and $x$ is constant. It is not
+all ones, since $C$ has distinct subwords. So $S^{-1}F$ fixes only zero, and
+the graphs differ. Hence some width in $A$ is a multiple of $N$.
+\end{proof}
+
+The theorem is formalized in Lean as \texttt{every\_divisor} and
+\texttt{exponential}, by the same proof. It improves the bound of
+Theorem~\ref{wide}(i) from $k=10$ on. We know no upper bound for the largest
+necessary width that is explicit in $k$.
 
 \sect{What partial information determines}\label{partial}
 \begin{theorem}
@@ -702,6 +750,7 @@ Module & Result or role\\
 \texttt{Drift}, \texttt{Wide} & Lemma~\ref{drift}, and Theorem~\ref{wide}(i) and (ii)\\
 \texttt{Tables}, \texttt{Loops} & Rule 7739 on many rows at once, and return times\\
 \texttt{Neighbourhoods} & Widths 1 through 25 and Theorem~\ref{wide}\\
+\texttt{Patterns}, \texttt{Cycles} & Exponential growth, Theorem~\ref{growth}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -742,7 +791,6 @@ $\binom{256}{2}=32{,}640$ pairs the joint graph comparison agrees with
 both the classical orbit comparison and signature equality. The
 all-width conclusion uses the symmetry argument of Theorem~\ref{main}.
 
-\newpage
 \sect{Relation to earlier work}\label{earlier}
 Li and Packard~\cite{li} give the classical partition into 88 orbits
 under reflection and exchange of symbols. The orbit sizes are one,
@@ -895,12 +943,13 @@ The theorems and their proofs are unchanged.
 and~\ref{wide} are now formalized in Lean. Section~\ref{all} describes the
 first formal proof, which replaces the eigenvalue bounds by integer inequalities
 and congruences. Section~\ref{wider} describes the second, which replaces the
-list of loops by an identity checked on every row. The statements and the
-earlier proofs are unchanged.
+list of loops by an identity checked on every row. Their statements and
+earlier proofs are unchanged. Theorem~\ref{growth} is new, and is also
+formalized.
 
 \smallskip
 \noindent\textit{Preparation note.} OpenAI Codex assisted with proof
 development, computational checks, literature review and drafting.
-Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorems~\ref{allwidths}, \ref{wide} and~\ref{spectra} and of Remark~\ref{order}, literature review and drafting.
+Anthropic's Claude assisted with Theorems~\ref{allwidths}, \ref{wide}, \ref{growth} and~\ref{spectra}, their proofs and programs, the Lean formalization of Theorems~\ref{allwidths}, \ref{wide}, \ref{growth} and~\ref{spectra} and of Remark~\ref{order}, literature review and drafting.
 \endgroup
 \end{document}

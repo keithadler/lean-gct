@@ -30,3 +30,4 @@ public import LeanGCT.Spectra
 public import LeanGCT.SpectraCount
 public import LeanGCT.Widths
 public import LeanGCT.Neighbourhoods
+public import LeanGCT.Cycles

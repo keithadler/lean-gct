@@ -40,5 +40,6 @@ All paths below are relative to LeanGCT. The small-ring results belong to the Le
 | Every complete set of widths | Widths.lean | complete_widths, odd_even |
 | Maps that differ by a shift | Drift.lean | Drift.conjugate |
 | Wider neighbourhoods need larger rings | Wide.lean, Neighbourhoods.lean | wider_neighbourhoods, no_finite_set, same_below_25, differ_at_25 |
+| Exponential growth of the largest width | Patterns.lean, Cycles.lean | Patterns.every_divisor, Patterns.exponential |
 | Spectra and 77 classes | Spectrum.lean, Spectra.lean, SpectraCount.lean | charpoly_iff, spectral_classification, five_cells, exactly_77 |
 | Representative pairs merged at widths 3 and 4 | PairCounts.lean | mem_ties, pairs3, pairs4 |

@@ -128,3 +128,5 @@ open LeanGCT
 #print axioms LeanGCT.Wide.wider_neighbourhoods
 #print axioms LeanGCT.Wide.no_finite_set
 #print axioms LeanGCT.Drift.conjugate
+#print axioms LeanGCT.Patterns.every_divisor
+#print axioms LeanGCT.Patterns.exponential

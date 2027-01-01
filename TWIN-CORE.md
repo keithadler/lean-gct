@@ -389,7 +389,7 @@ This says nothing about widths past 20.
 
 ## The paper
 
-`paper/Two-Rings-Suffice.tex` now carries a sharpened Swaps sentence, Remark 12
+`paper/Two-Rings-Suffice.tex` now carries a sharpened Swaps sentence, Remark 13
 after it, a Williams credit on Lemma `swap`, two bibliography entries, and a
 `remark` theorem environment in the preamble (none existed). It compiles clean
 with `tectonic`: no errors, no undefined references, no over- or underfull
